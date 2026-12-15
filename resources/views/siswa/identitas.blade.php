@@ -7,9 +7,6 @@
                 <img src="{{ asset('images/logo-csbi.png') }}" alt="Logo CSBI" class="h-8 w-auto object-contain">
                 <span class="text-[14px] font-semibold text-navy-900">PKBM CSBI</span>
             </div>
-            <a href="{{ route('login') }}" class="text-[13px] text-gray-500 transition duration-150 hover:text-navy-900">
-                Masuk Admin / Guru
-            </a>
         </header>
 
         <main class="my-auto w-full py-6">
