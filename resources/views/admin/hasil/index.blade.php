@@ -12,7 +12,7 @@
             <select
                 id="paket_id"
                 name="paket_id"
-                onchange="this.form.submit()"
+                onchange="this.form.kelas_id.value=''; this.form.mata_pelajaran_id.value=''; this.form.submit()"
                 class="h-[44px] w-full rounded border border-gray-200 bg-white px-3 text-[14px] text-gray-900 transition duration-150 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
             >
                 <option value="">Semua paket</option>
@@ -29,7 +29,7 @@
             <select
                 id="kelas_id"
                 name="kelas_id"
-                onchange="this.form.submit()"
+                onchange="this.form.mata_pelajaran_id.value=''; this.form.submit()"
                 class="h-[44px] w-full rounded border border-gray-200 bg-white px-3 text-[14px] text-gray-900 transition duration-150 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
             >
                 <option value="">Semua kelas</option>

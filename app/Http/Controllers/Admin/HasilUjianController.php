@@ -22,6 +22,34 @@ class HasilUjianController extends Controller
         $mapelId = $request->integer('mata_pelajaran_id') ?: null;
         $search = trim((string) $request->query('q', ''));
 
+        $kelasQuery = Kelas::query()->orderBy('nama');
+        if ($paketId) {
+            $kelasQuery->where('paket_id', $paketId);
+        }
+        $kelasList = $kelasQuery->get();
+
+        // Reset kelas_id if it does not belong to the selected paket
+        if ($kelasId && ! $kelasList->contains('id', $kelasId)) {
+            $kelasId = null;
+        }
+
+        $mapelQuery = MataPelajaran::query()->orderBy('nama');
+        if ($paketId || $kelasId) {
+            $mapelQuery->whereHas('ujian', function ($u) use ($paketId, $kelasId) {
+                if ($paketId) {
+                    $u->where('paket_id', $paketId);
+                }
+                if ($kelasId) {
+                    $u->where('kelas_id', $kelasId);
+                }
+            });
+        }
+        $mapelList = $mapelQuery->get();
+
+        if ($mapelId && ! $mapelList->contains('id', $mapelId)) {
+            $mapelId = null;
+        }
+
         $attempts = Attempt::query()
             ->with(['user', 'ujian.paket', 'ujian.kelas', 'ujian.mataPelajaran'])
             ->when($paketId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('paket_id', $paketId)))
@@ -38,8 +66,8 @@ class HasilUjianController extends Controller
         return view('admin.hasil.index', [
             'attempts' => $attempts,
             'paketList' => Paket::orderBy('nama')->get(),
-            'kelasList' => Kelas::orderBy('nama')->get(),
-            'mapelList' => MataPelajaran::orderBy('nama')->get(),
+            'kelasList' => $kelasList,
+            'mapelList' => $mapelList,
             'filters' => [
                 'paket_id' => $paketId,
                 'kelas_id' => $kelasId,
