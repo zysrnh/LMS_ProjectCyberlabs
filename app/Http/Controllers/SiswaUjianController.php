@@ -21,15 +21,62 @@ class SiswaUjianController extends Controller
 {
     public function identitas(): View
     {
+        $paketList = Paket::query()
+            ->where('is_active', true)
+            ->with(['kelas' => fn ($q) => $q->orderBy('nama')])
+            ->orderBy('nama')
+            ->get();
+
         $siswa = $this->currentSiswa();
 
         return view('siswa.identitas', [
+            'paketList' => $paketList,
             'siswa' => $siswa,
         ]);
     }
 
     public function simpanIdentitas(Request $request): RedirectResponse
     {
+        $mode = $request->input('mode', 'terdaftar');
+
+        if ($mode === 'baru') {
+            $validated = $request->validate([
+                'name' => ['required', 'string', 'max:255'],
+                'nis' => ['required', 'string', 'max:50'],
+                'paket_id' => ['required', 'exists:paket,id'],
+                'kelas_id' => [
+                    'required',
+                    Rule::exists('kelas', 'id')->where('paket_id', $request->integer('paket_id')),
+                ],
+            ], [
+                'name.required' => 'Nama lengkap wajib diisi.',
+                'nis.required' => 'NIS wajib diisi.',
+                'paket_id.required' => 'Pilih paket terlebih dahulu.',
+                'kelas_id.required' => 'Pilih kelas terlebih dahulu.',
+                'kelas_id.exists' => 'Kelas tidak sesuai dengan paket yang dipilih.',
+            ]);
+
+            $nis = trim($validated['nis']);
+            if (User::where('nis', $nis)->exists()) {
+                return back()
+                    ->withErrors(['nis' => 'NIS sudah terdaftar. Gunakan pilihan Sudah terdaftar.'])
+                    ->withInput();
+            }
+
+            $siswa = User::create([
+                'name' => trim($validated['name']),
+                'nis' => $nis,
+                'email' => $nis.'@siswa.lms.test',
+                'password' => bcrypt($nis),
+                'role' => 'siswa',
+                'kelas_id' => (int) $validated['kelas_id'],
+            ]);
+
+            session(['siswa_id' => $siswa->id]);
+
+            return redirect()->route('ujian.mapel');
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'nis' => ['required', 'string', 'max:50'],
@@ -47,7 +94,7 @@ class SiswaUjianController extends Controller
 
         if (! $siswa || ! $siswa->kelas_id) {
             return back()
-                ->withErrors(['nis' => 'NIS tidak ditemukan atau kelas belum ditetapkan. Hubungi admin.'])
+                ->withErrors(['nis' => 'NIS belum terdaftar. Pilih "Belum pernah ujian" jika peserta baru.'])
                 ->withInput();
         }
 
