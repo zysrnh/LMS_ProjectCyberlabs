@@ -20,6 +20,7 @@ class Attempt extends Model
         'nilai_pg',
         'nilai_essay',
         'nilai_akhir',
+        'is_published',
     ];
 
     protected function casts(): array
@@ -31,6 +32,7 @@ class Attempt extends Model
             'nilai_pg' => 'float',
             'nilai_essay' => 'float',
             'nilai_akhir' => 'float',
+            'is_published' => 'boolean',
         ];
     }
 

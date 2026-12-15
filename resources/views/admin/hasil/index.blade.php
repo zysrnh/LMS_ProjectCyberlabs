@@ -1,8 +1,20 @@
 <x-admin-layout>
     <x-slot:title>Hasil ujian</x-slot:title>
 
-    <div class="mb-6">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-[24px] font-semibold text-navy-900">Hasil ujian</h1>
+        <form method="POST" action="{{ route('admin.hasil.publishAll') }}">
+            @csrf
+            <input type="hidden" name="paket_id" value="{{ $filters['paket_id'] }}">
+            <input type="hidden" name="kelas_id" value="{{ $filters['kelas_id'] }}">
+            <input type="hidden" name="mata_pelajaran_id" value="{{ $filters['mata_pelajaran_id'] }}">
+            <button
+                type="submit"
+                class="h-[44px] rounded bg-navy-900 px-5 text-[14px] font-medium text-white transition duration-150 hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2"
+            >
+                ACC tampilkan semua nilai selesai
+            </button>
+        </form>
     </div>
 
     {{-- Filter bar --}}
@@ -127,6 +139,9 @@
                                 <span class="h-2 w-2 rounded-full {{ $st['dot'] }}"></span>
                                 <span>{{ $st['label'] }}</span>
                             </span>
+                            @if ($attempt->is_published)
+                                <span class="ml-1 text-[12px] text-success">· Terbit</span>
+                            @endif
                         </td>
                         <td class="px-4 py-3 text-right">
                             <a

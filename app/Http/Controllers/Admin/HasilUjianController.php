@@ -174,4 +174,34 @@ class HasilUjianController extends Controller
             ->route('admin.hasil.show', $attempt)
             ->with('status', 'Tersimpan');
     }
+
+    public function publishAll(Request $request): RedirectResponse
+    {
+        $paketId = $request->integer('paket_id') ?: null;
+        $kelasId = $request->integer('kelas_id') ?: null;
+        $mapelId = $request->integer('mata_pelajaran_id') ?: null;
+
+        $count = Attempt::query()
+            ->where('status', 'selesai')
+            ->where('is_published', false)
+            ->when($paketId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('paket_id', $paketId)))
+            ->when($kelasId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('kelas_id', $kelasId)))
+            ->when($mapelId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('mata_pelajaran_id', $mapelId)))
+            ->update(['is_published' => true]);
+
+        return back()->with('status', $count > 0 ? "{$count} nilai diterbitkan" : 'Semua nilai selesai sudah diterbitkan');
+    }
+
+    public function togglePublish(Attempt $attempt): RedirectResponse
+    {
+        if ($attempt->status === 'berlangsung') {
+            return back()->with('status', 'Ujian masih berlangsung');
+        }
+
+        $attempt->update([
+            'is_published' => ! $attempt->is_published,
+        ]);
+
+        return back()->with('status', $attempt->is_published ? 'Nilai diterbitkan' : 'Publikasi dibatalkan');
+    }
 }

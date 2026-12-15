@@ -158,6 +158,27 @@ class SiswaUjianController extends Controller
         ]);
     }
 
+    public function nilai(): View|RedirectResponse
+    {
+        $siswa = $this->currentSiswa();
+        if (! $siswa || ! $siswa->kelas_id) {
+            return redirect()->route('ujian.identitas');
+        }
+
+        $siswa->load('kelas.paket');
+
+        $attempts = Attempt::query()
+            ->where('user_id', $siswa->id)
+            ->with(['ujian.mataPelajaran'])
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return view('siswa.nilai', [
+            'siswa' => $siswa,
+            'attempts' => $attempts,
+        ]);
+    }
+
     public function mulai(Ujian $ujian): RedirectResponse
     {
         $siswa = $this->currentSiswa();

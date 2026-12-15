@@ -10,21 +10,36 @@
         </a>
     </div>
 
-    <div class="mb-6 border-b border-gray-200 pb-4">
-        <h1 class="mb-2 text-[24px] font-semibold text-navy-900">{{ $attempt->user->name }}</h1>
-        <p class="text-[14px] text-gray-500">
-            <span>{{ $attempt->ujian->paket->nama }}</span>
-            <span class="mx-2">·</span>
-            <span>{{ $attempt->ujian->kelas->nama }}</span>
-            <span class="mx-2">·</span>
-            <span>{{ $attempt->ujian->mataPelajaran->nama }}</span>
-            <span class="mx-2">·</span>
-            <span class="tabular-nums text-gray-900">PG: {{ $attempt->nilai_pg !== null ? number_format($attempt->nilai_pg, 1) : '—' }}</span>
-            <span class="mx-2">·</span>
-            <span class="tabular-nums text-gray-900">Essay: {{ $attempt->nilai_essay !== null ? number_format($attempt->nilai_essay, 1) : '—' }}</span>
-            <span class="mx-2">·</span>
-            <span class="font-semibold tabular-nums text-navy-900">Nilai akhir: {{ $attempt->nilai_akhir !== null ? number_format($attempt->nilai_akhir, 1) : '—' }}</span>
-        </p>
+    <div class="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-gray-200 pb-4">
+        <div>
+            <h1 class="mb-2 text-[24px] font-semibold text-navy-900">{{ $attempt->user->name }}</h1>
+            <p class="text-[14px] text-gray-500">
+                <span>{{ $attempt->ujian->paket->nama }}</span>
+                <span class="mx-2">·</span>
+                <span>{{ $attempt->ujian->kelas->nama }}</span>
+                <span class="mx-2">·</span>
+                <span>{{ $attempt->ujian->mataPelajaran->nama }}</span>
+                <span class="mx-2">·</span>
+                <span class="tabular-nums text-gray-900">PG: {{ $attempt->nilai_pg !== null ? number_format($attempt->nilai_pg, 1) : '—' }}</span>
+                <span class="mx-2">·</span>
+                <span class="tabular-nums text-gray-900">Essay: {{ $attempt->nilai_essay !== null ? number_format($attempt->nilai_essay, 1) : '—' }}</span>
+                <span class="mx-2">·</span>
+                <span class="font-semibold tabular-nums text-navy-900">Nilai akhir: {{ $attempt->nilai_akhir !== null ? number_format($attempt->nilai_akhir, 1) : '—' }}</span>
+            </p>
+        </div>
+
+        @if ($attempt->status !== 'berlangsung')
+            <form method="POST" action="{{ route('admin.hasil.togglePublish', $attempt) }}">
+                @csrf
+                @method('PATCH')
+                <button
+                    type="submit"
+                    class="h-[44px] rounded border border-gray-200 bg-white px-4 text-[14px] font-medium transition duration-150 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 {{ $attempt->is_published ? 'text-success' : 'text-navy-900' }}"
+                >
+                    {{ $attempt->is_published ? '✓ Nilai diterbitkan' : 'ACC tampilkan nilai' }}
+                </button>
+            </form>
+        @endif
     </div>
 
     <form method="POST" action="{{ route('admin.hasil.nilai', $attempt) }}" class="space-y-6">

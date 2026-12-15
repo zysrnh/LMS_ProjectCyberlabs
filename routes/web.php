@@ -14,6 +14,7 @@ Route::get('/', [SiswaUjianController::class, 'identitas'])->name('ujian.identit
 Route::post('/ujian/identitas', [SiswaUjianController::class, 'simpanIdentitas'])->name('ujian.identitas.simpan');
 Route::post('/ujian/ganti-identitas', [SiswaUjianController::class, 'gantiIdentitas'])->name('ujian.identitas.ganti');
 Route::get('/ujian/mapel', [SiswaUjianController::class, 'mapel'])->name('ujian.mapel');
+Route::get('/ujian/nilai', [SiswaUjianController::class, 'nilai'])->name('ujian.nilai');
 Route::post('/ujian/{ujian}/mulai', [SiswaUjianController::class, 'mulai'])->name('ujian.mulai');
 Route::get('/ujian/{attempt}/kerjakan', [SiswaUjianController::class, 'kerjakan'])->name('ujian.kerjakan');
 Route::post('/ujian/{attempt}/simpan', [SiswaUjianController::class, 'simpanJawaban'])->name('ujian.simpan');
@@ -42,8 +43,10 @@ Route::middleware(['auth', 'role:admin,guru'])
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/hasil', [HasilUjianController::class, 'index'])->name('hasil.index');
+        Route::post('/hasil/publikasikan', [HasilUjianController::class, 'publishAll'])->name('hasil.publishAll');
         Route::get('/hasil/{attempt}', [HasilUjianController::class, 'show'])->name('hasil.show');
         Route::patch('/hasil/{attempt}/nilai', [HasilUjianController::class, 'nilaiEssay'])->name('hasil.nilai');
+        Route::patch('/hasil/{attempt}/publikasikan', [HasilUjianController::class, 'togglePublish'])->name('hasil.togglePublish');
 
         Route::get('/ujian', [UjianController::class, 'index'])->name('ujian.index');
         Route::get('/ujian/{ujian}', [UjianController::class, 'show'])->name('ujian.show');
