@@ -38,23 +38,31 @@
         @forelse ($attempt->ujian->soal as $index => $soal)
             @php
                 $jawaban = $jawabanBySoal->get($soal->id);
+                $opsiBenar = $soal->tipe === 'pg' ? $soal->opsi->firstWhere('is_benar', true) : null;
+                $opsiDipilih = $soal->tipe === 'pg' ? $jawaban?->opsi : null;
+                $isBenar = $opsiDipilih && $opsiDipilih->is_benar;
             @endphp
 
             <div class="rounded-lg border border-gray-200 bg-white p-5 sm:p-6">
                 <div class="mb-3 flex items-center justify-between text-[13px] text-gray-500">
                     <span>Soal {{ $index + 1 }} · {{ $soal->tipe === 'pg' ? 'Pilihan ganda' : 'Essay' }}</span>
-                    <span class="tabular-nums">Bobot {{ number_format($soal->bobot, 0) }}</span>
+                    <div class="flex items-center gap-3">
+                        @if ($soal->tipe === 'pg')
+                            @if (! $opsiDipilih)
+                                <span class="font-medium text-gray-500">Belum dijawab</span>
+                            @elseif ($isBenar)
+                                <span class="font-medium text-success">✓ Benar</span>
+                            @else
+                                <span class="font-medium text-danger">✕ Salah</span>
+                            @endif
+                        @endif
+                        <span class="tabular-nums">Bobot {{ number_format($soal->bobot, 0) }}</span>
+                    </div>
                 </div>
 
                 <p class="mb-4 text-[17px] leading-[1.7] text-gray-900">{{ $soal->pertanyaan }}</p>
 
                 @if ($soal->tipe === 'pg')
-                    @php
-                        $opsiBenar = $soal->opsi->firstWhere('is_benar', true);
-                        $opsiDipilih = $jawaban?->opsi;
-                        $isBenar = $opsiDipilih && $opsiDipilih->is_benar;
-                    @endphp
-
                     <div class="space-y-1.5 text-[14px]">
                         <div>
                             <span class="text-gray-500">Jawaban siswa:</span>
