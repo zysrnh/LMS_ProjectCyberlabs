@@ -55,6 +55,7 @@ Route::middleware(['auth', 'role:admin'])
     ->group(function () {
         Route::get('/paket', [PaketController::class, 'index'])->name('paket.index');
         Route::get('/siswa', [SiswaController::class, 'index'])->name('siswa.index');
+        Route::post('/siswa', [SiswaController::class, 'store'])->name('siswa.store');
     });
 
 Route::middleware('auth')->group(function () {

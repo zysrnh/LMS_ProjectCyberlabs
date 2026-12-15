@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Kelas;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 class SiswaController extends Controller
@@ -36,5 +38,32 @@ class SiswaController extends Controller
                 'q' => $search,
             ],
         ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'nis' => ['required', 'string', 'max:50', 'unique:users,nis'],
+            'kelas_id' => ['required', 'exists:kelas,id'],
+        ], [
+            'name.required' => 'Nama wajib diisi.',
+            'nis.required' => 'NIS wajib diisi.',
+            'nis.unique' => 'NIS ini sudah terdaftar.',
+            'kelas_id.required' => 'Kelas wajib dipilih.',
+        ]);
+
+        User::create([
+            'name' => trim($validated['name']),
+            'nis' => trim($validated['nis']),
+            'email' => trim($validated['nis']).'@siswa.lms.test',
+            'password' => Hash::make(trim($validated['nis'])),
+            'role' => 'siswa',
+            'kelas_id' => (int) $validated['kelas_id'],
+        ]);
+
+        return redirect()
+            ->route('admin.siswa.index')
+            ->with('status', 'Siswa ditambahkan');
     }
 }
