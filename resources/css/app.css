@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --navy-900: #1B2559;
+    --navy-800: #243070;
+    --indigo-600: #3B3FA0;
+    --indigo-50: #EEEFFA;
+    --orange-500: #F26B1D;
+    --orange-50: #FEF1E8;
+    --gray-50: #F7F8FB;
+    --gray-200: #E4E7EF;
+    --gray-500: #6B7390;
+    --gray-900: #141A33;
+    --success: #2E9E6B;
+    --danger: #D64545;
+}
