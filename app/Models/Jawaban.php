@@ -9,7 +9,7 @@ class Jawaban extends Model
 {
     protected $table = 'jawaban';
 
-    protected $fillable = ['attempt_id', 'soal_id', 'opsi_id', 'teks', 'is_ragu', 'skor', 'dinilai_oleh'];
+    protected $fillable = ['attempt_id', 'soal_id', 'opsi_id', 'teks', 'file_path', 'is_ragu', 'skor', 'dinilai_oleh'];
 
     protected function casts(): array
     {

@@ -29,7 +29,7 @@
         @forelse ($ujian->soal as $index => $soal)
             <div class="rounded-lg border border-gray-200 bg-white p-5 sm:p-6">
                 <div class="mb-3 flex items-center justify-between text-[13px] text-gray-500">
-                    <span>Soal {{ $index + 1 }} · {{ $soal->tipe === 'pg' ? 'Pilihan ganda' : 'Essay' }}</span>
+                    <span>Soal {{ $index + 1 }} · {{ $soal->tipe === 'pg' ? 'Pilihan ganda' : ($soal->tipe === 'video' ? 'Upload video' : 'Essay') }}</span>
                     <span class="tabular-nums">Bobot {{ number_format($soal->bobot, 0) }}</span>
                 </div>
 
@@ -48,6 +48,8 @@
                             </div>
                         @endforeach
                     </div>
+                @elseif ($soal->tipe === 'video')
+                    <p class="text-[13px] text-gray-500">Jawaban upload video siswa (dinilai admin/guru).</p>
                 @else
                     <p class="text-[13px] text-gray-500">Jawaban teks bebas (dinilai admin).</p>
                 @endif

@@ -85,7 +85,7 @@
                     <div>
                         <h3 class="text-[16px] font-medium text-gray-900">{{ $ujian->mataPelajaran->nama }}</h3>
                         <p class="mt-0.5 text-[13px] tabular-nums text-gray-500">
-                            {{ $ujian->pg_count + $ujian->essay_count }} soal · {{ $ujian->durasi_menit }} menit
+                            {{ $ujian->pg_count + $ujian->essay_count + ($ujian->video_count ?? 0) }} soal · {{ $ujian->durasi_menit }} menit
                         </p>
                     </div>
                     <span class="inline-flex shrink-0 items-center gap-1.5 text-[13px] text-gray-900">
@@ -103,7 +103,7 @@
                         <div>
                             <h3 class="text-[16px] font-medium text-gray-900">{{ $ujian->mataPelajaran->nama }}</h3>
                             <p class="mt-0.5 text-[13px] tabular-nums text-gray-500">
-                                {{ $ujian->pg_count + $ujian->essay_count }} soal · {{ $ujian->durasi_menit }} menit
+                                {{ $ujian->pg_count + $ujian->essay_count + ($ujian->video_count ?? 0) }} soal · {{ $ujian->durasi_menit }} menit
                             </p>
                         </div>
                         <div class="shrink-0 text-right">

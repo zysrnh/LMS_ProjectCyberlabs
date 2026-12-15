@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Attempt;
 use App\Models\Jawaban;
-use App\Models\Kelas;
 use App\Models\OpsiSoal;
 use App\Models\Paket;
 use App\Models\Soal;
@@ -14,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -37,71 +37,36 @@ class SiswaUjianController extends Controller
 
     public function simpanIdentitas(Request $request): RedirectResponse
     {
-        $mode = $request->input('mode', 'terdaftar');
-
-        if ($mode === 'baru') {
-            $validated = $request->validate([
-                'name' => ['required', 'string', 'max:255'],
-                'nis' => ['required', 'string', 'max:50'],
-                'paket_id' => ['required', 'exists:paket,id'],
-                'kelas_id' => [
-                    'required',
-                    Rule::exists('kelas', 'id')->where('paket_id', $request->integer('paket_id')),
-                ],
-            ], [
-                'name.required' => 'Nama lengkap wajib diisi.',
-                'nis.required' => 'NIS wajib diisi.',
-                'paket_id.required' => 'Pilih paket terlebih dahulu.',
-                'kelas_id.required' => 'Pilih kelas terlebih dahulu.',
-                'kelas_id.exists' => 'Kelas tidak sesuai dengan paket yang dipilih.',
-            ]);
-
-            $nis = trim($validated['nis']);
-            if (User::where('nis', $nis)->exists()) {
-                return back()
-                    ->withErrors(['nis' => 'NIS sudah terdaftar. Gunakan pilihan Sudah terdaftar.'])
-                    ->withInput();
-            }
-
-            $siswa = User::create([
-                'name' => trim($validated['name']),
-                'nis' => $nis,
-                'email' => $nis.'@siswa.lms.test',
-                'password' => bcrypt($nis),
-                'role' => 'siswa',
-                'kelas_id' => (int) $validated['kelas_id'],
-            ]);
-
-            session(['siswa_id' => $siswa->id]);
-
-            return redirect()->route('ujian.mapel');
-        }
-
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'nis' => ['required', 'string', 'max:50'],
+            'paket_id' => ['required', 'exists:paket,id'],
+            'kelas_id' => [
+                'required',
+                Rule::exists('kelas', 'id')->where('paket_id', $request->integer('paket_id')),
+            ],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
-            'nis.required' => 'NIS wajib diisi.',
+            'paket_id.required' => 'Pilih paket terlebih dahulu.',
+            'kelas_id.required' => 'Pilih kelas terlebih dahulu.',
+            'kelas_id.exists' => 'Kelas tidak sesuai dengan paket yang dipilih.',
         ]);
 
-        $nis = trim($validated['nis']);
-        $name = trim($validated['name']);
+        $name = preg_replace('/\s+/', ' ', trim($validated['name']));
+        $kelasId = (int) $validated['kelas_id'];
 
-        $siswa = User::where('nis', $nis)
+        $siswa = User::query()
             ->where('role', 'siswa')
+            ->where('kelas_id', $kelasId)
+            ->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])
             ->first();
 
-        if (! $siswa || ! $siswa->kelas_id) {
-            return back()
-                ->withErrors(['nis' => 'NIS belum terdaftar. Pilih "Belum pernah ujian" jika peserta baru.'])
-                ->withInput();
-        }
-
-        if (mb_strtolower($name) !== mb_strtolower(trim($siswa->name))) {
-            return back()
-                ->withErrors(['name' => 'Nama tidak sesuai dengan pemilik NIS ini.'])
-                ->withInput();
+        if (! $siswa) {
+            $siswa = User::create([
+                'name' => $name,
+                'role' => 'siswa',
+                'kelas_id' => $kelasId,
+                'password' => bcrypt(str()->random(16)),
+            ]);
         }
 
         session(['siswa_id' => $siswa->id]);
@@ -133,6 +98,7 @@ class SiswaUjianController extends Controller
             ->withCount([
                 'soal as pg_count' => fn ($q) => $q->where('tipe', 'pg'),
                 'soal as essay_count' => fn ($q) => $q->where('tipe', 'essay'),
+                'soal as video_count' => fn ($q) => $q->where('tipe', 'video'),
             ])
             ->orderBy('mata_pelajaran_id')
             ->get();
@@ -143,7 +109,6 @@ class SiswaUjianController extends Controller
             ->get()
             ->keyBy('ujian_id');
 
-        // Auto-finalize expired attempts if any
         foreach ($attempts as $attempt) {
             if ($attempt->status === 'berlangsung' && $attempt->ends_at && now()->gte($attempt->ends_at)) {
                 $this->finalizeAttempt($attempt);
@@ -239,12 +204,13 @@ class SiswaUjianController extends Controller
             ->where('ujian_id', $attempt->ujian_id)
             ->select(['id', 'ujian_id', 'tipe', 'pertanyaan', 'bobot', 'urutan'])
             ->with(['opsi' => fn ($q) => $q->select(['id', 'soal_id', 'label', 'teks'])->orderBy('label')])
+            ->orderByRaw("CASE tipe WHEN 'pg' THEN 1 WHEN 'essay' THEN 2 WHEN 'video' THEN 3 ELSE 4 END")
             ->orderBy('urutan')
             ->get();
 
         $jawabanList = Jawaban::query()
             ->where('attempt_id', $attempt->id)
-            ->get(['soal_id', 'opsi_id', 'teks', 'is_ragu'])
+            ->get(['soal_id', 'opsi_id', 'teks', 'file_path', 'is_ragu'])
             ->keyBy('soal_id');
 
         $questionsPayload = $soalList->map(function ($soal) use ($jawabanList) {
@@ -262,6 +228,7 @@ class SiswaUjianController extends Controller
                 ])->values(),
                 'opsi_id' => $j?->opsi_id,
                 'teks' => $j?->teks ?? '',
+                'file_url' => $j?->file_path ? asset('storage/'.$j->file_path) : null,
                 'is_ragu' => (bool) ($j?->is_ragu ?? false),
             ];
         })->values();
@@ -328,6 +295,61 @@ class SiswaUjianController extends Controller
         return response()->json([
             'ok' => true,
             'saved_at' => now()->toIso8601String(),
+        ]);
+    }
+
+    public function uploadVideo(Request $request, Attempt $attempt): JsonResponse
+    {
+        $siswa = $this->currentSiswa();
+        if (! $siswa || $attempt->user_id !== $siswa->id) {
+            return response()->json(['message' => 'Sesi siswa tidak valid.'], 403);
+        }
+
+        if ($attempt->status !== 'berlangsung') {
+            return response()->json(['message' => 'Ujian sudah selesai.'], 409);
+        }
+
+        if ($attempt->ends_at && now()->gte($attempt->ends_at)) {
+            $this->finalizeAttempt($attempt);
+
+            return response()->json(['message' => 'Waktu ujian habis.', 'expired' => true], 409);
+        }
+
+        $validated = $request->validate([
+            'soal_id' => [
+                'required',
+                Rule::exists('soal', 'id')->where('ujian_id', $attempt->ujian_id)->where('tipe', 'video'),
+            ],
+            'video' => ['required', 'file', 'mimetypes:video/mp4,video/quicktime,video/webm,video/x-m4v', 'max:102400'],
+        ], [
+            'video.required' => 'Pilih file video terlebih dahulu.',
+            'video.mimetypes' => 'Format video harus MP4, MOV, atau WEBM.',
+            'video.max' => 'Ukuran video maksimal 100 MB.',
+        ]);
+
+        $existing = Jawaban::where('attempt_id', $attempt->id)
+            ->where('soal_id', $validated['soal_id'])
+            ->first();
+
+        if ($existing && $existing->file_path) {
+            Storage::disk('public')->delete($existing->file_path);
+        }
+
+        $path = $request->file('video')->store("jawaban-video/{$attempt->id}", 'public');
+
+        Jawaban::updateOrCreate(
+            [
+                'attempt_id' => $attempt->id,
+                'soal_id' => $validated['soal_id'],
+            ],
+            [
+                'file_path' => $path,
+            ]
+        );
+
+        return response()->json([
+            'ok' => true,
+            'file_url' => asset('storage/'.$path),
         ]);
     }
 
@@ -400,13 +422,13 @@ class SiswaUjianController extends Controller
                 }
             }
 
-            $adaEssay = $locked->ujian->soal->contains('tipe', 'essay');
+            $adaManual = $locked->ujian->soal->whereIn('tipe', ['essay', 'video'])->isNotEmpty();
             $totalBobot = (float) $locked->ujian->soal->sum('bobot');
             $nilaiAkhir = $totalBobot > 0 ? round(($nilaiPg / $totalBobot) * 100, 2) : 0.0;
 
             $locked->update([
                 'submitted_at' => now(),
-                'status' => $adaEssay ? 'menunggu_penilaian' : 'selesai',
+                'status' => $adaManual ? 'menunggu_penilaian' : 'selesai',
                 'nilai_pg' => $nilaiPg,
                 'nilai_akhir' => $nilaiAkhir,
             ]);

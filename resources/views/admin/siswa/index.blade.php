@@ -41,7 +41,7 @@
                         type="text"
                         name="q"
                         value="{{ $filters['q'] }}"
-                        placeholder="Nama atau NIS"
+                        placeholder="Nama siswa"
                         class="h-[44px] w-full rounded border border-gray-200 bg-white px-3 text-[14px] text-gray-900 placeholder:text-gray-500 transition duration-150 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
                     >
                     <button
@@ -58,7 +58,6 @@
             <table class="w-full border-collapse text-left">
                 <thead>
                     <tr class="border-b border-gray-200 bg-gray-50 text-[13px] font-medium text-gray-500">
-                        <th class="px-4 py-3">NIS</th>
                         <th class="px-4 py-3">Nama</th>
                         <th class="px-4 py-3">Paket</th>
                         <th class="px-4 py-3">Kelas</th>
@@ -68,7 +67,6 @@
                 <tbody class="divide-y divide-gray-200 text-[14px]">
                     @forelse ($siswaList as $siswa)
                         <tr class="h-[52px] transition duration-150 hover:bg-gray-50">
-                            <td class="px-4 py-3 tabular-nums text-gray-500">{{ $siswa->nis ?? '—' }}</td>
                             <td class="px-4 py-3 font-medium text-gray-900">{{ $siswa->name }}</td>
                             <td class="px-4 py-3 text-gray-900">{{ $siswa->kelas?->paket?->nama ?? '—' }}</td>
                             <td class="px-4 py-3 text-gray-900">{{ $siswa->kelas?->nama ?? '—' }}</td>
@@ -76,7 +74,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-4 py-12 text-center text-[14px] text-gray-500">
+                            <td colspan="4" class="px-4 py-12 text-center text-[14px] text-gray-500">
                                 Belum ada data siswa.
                             </td>
                         </tr>
@@ -115,21 +113,6 @@
                             class="h-[44px] w-full rounded border {{ $errors->has('name') ? 'border-danger' : 'border-gray-200' }} bg-white px-3 text-[15px] text-gray-900 transition duration-150 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
                         >
                         @error('name')
-                            <p class="mt-1 text-[13px] text-danger">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <div>
-                        <label for="add_nis" class="mb-1.5 block text-[13px] font-medium text-gray-900">NIS (kode unik)</label>
-                        <input
-                            id="add_nis"
-                            type="text"
-                            name="nis"
-                            value="{{ old('nis') }}"
-                            required
-                            class="h-[44px] w-full rounded border {{ $errors->has('nis') ? 'border-danger' : 'border-gray-200' }} bg-white px-3 text-[15px] tabular-nums text-gray-900 transition duration-150 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
-                        >
-                        @error('nis')
                             <p class="mt-1 text-[13px] text-danger">{{ $message }}</p>
                         @enderror
                     </div>

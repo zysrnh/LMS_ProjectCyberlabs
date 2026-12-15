@@ -47,7 +47,7 @@
         @method('PATCH')
 
         @php
-            $adaEssay = $attempt->ujian->soal->contains('tipe', 'essay');
+            $adaManual = $attempt->ujian->soal->whereIn('tipe', ['essay', 'video'])->isNotEmpty();
         @endphp
 
         @forelse ($attempt->ujian->soal as $index => $soal)
@@ -60,14 +60,72 @@
 
             <div class="rounded-lg border border-gray-200 bg-white p-5 sm:p-6">
                 <div class="mb-3 flex items-center justify-between text-[13px] text-gray-500">
-                    <span>Soal {{ $index + 1 }} · {{ $soal->tipe === 'pg' ? 'Pilihan ganda' : 'Essay' }}</span>
+                    <span>Soal {{ $index + 1 }} · {{ $soal->tipe === 'pg' ? 'Pilihan ganda' : ($soal->tipe === 'video' ? 'Upload video' : 'Essay') }}</span>
                     <div class="flex items-center gap-3">
                         @if ($soal->tipe === 'pg')
                             @if (! $opsiDipilih)
                                 <span class="font-medium text-gray-500">Belum dijawab</span>
-                            @elseif ($isBenar)
+                            @elseif ($soal->tipe === 'video')
+                    @if ($jawaban?->file_path)
+                        <div class="mb-4">
+                            <video src="{{ asset('storage/'.$jawaban->file_path) }}" controls class="max-h-72 w-full rounded border border-gray-200 bg-gray-50"></video>
+                        </div>
+                    @else
+                        <div class="mb-4 rounded border border-gray-200 bg-gray-50 p-4 text-[14px] text-gray-500">
+                            Siswa belum mengunggah video.
+                        </div>
+                    @endif
+
+                    <div class="max-w-[200px]">
+                        <label for="skor_{{ $soal->id }}" class="mb-1.5 block text-[13px] font-medium text-gray-900">
+                            Skor (0–{{ number_format($soal->bobot, 0) }})
+                        </label>
+                        <input
+                            id="skor_{{ $soal->id }}"
+                            type="number"
+                            name="skor[{{ $soal->id }}]"
+                            value="{{ old('skor.'.$soal->id, $jawaban?->skor) }}"
+                            min="0"
+                            max="{{ $soal->bobot }}"
+                            step="0.5"
+                            class="h-[44px] w-full rounded border {{ $errors->has('skor.'.$soal->id) ? 'border-danger' : 'border-gray-200' }} bg-white px-3 text-[15px] tabular-nums text-gray-900 transition duration-150 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                        >
+                        @error('skor.'.$soal->id)
+                            <p class="mt-1 text-[13px] text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @elseif ($isBenar)
                                 <span class="font-medium text-success">✓ Benar</span>
-                            @else
+                            @elseif ($soal->tipe === 'video')
+                    @if ($jawaban?->file_path)
+                        <div class="mb-4">
+                            <video src="{{ asset('storage/'.$jawaban->file_path) }}" controls class="max-h-72 w-full rounded border border-gray-200 bg-gray-50"></video>
+                        </div>
+                    @else
+                        <div class="mb-4 rounded border border-gray-200 bg-gray-50 p-4 text-[14px] text-gray-500">
+                            Siswa belum mengunggah video.
+                        </div>
+                    @endif
+
+                    <div class="max-w-[200px]">
+                        <label for="skor_{{ $soal->id }}" class="mb-1.5 block text-[13px] font-medium text-gray-900">
+                            Skor (0–{{ number_format($soal->bobot, 0) }})
+                        </label>
+                        <input
+                            id="skor_{{ $soal->id }}"
+                            type="number"
+                            name="skor[{{ $soal->id }}]"
+                            value="{{ old('skor.'.$soal->id, $jawaban?->skor) }}"
+                            min="0"
+                            max="{{ $soal->bobot }}"
+                            step="0.5"
+                            class="h-[44px] w-full rounded border {{ $errors->has('skor.'.$soal->id) ? 'border-danger' : 'border-gray-200' }} bg-white px-3 text-[15px] tabular-nums text-gray-900 transition duration-150 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                        >
+                        @error('skor.'.$soal->id)
+                            <p class="mt-1 text-[13px] text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @else
                                 <span class="font-medium text-danger">✕ Salah</span>
                             @endif
                         @endif
@@ -85,7 +143,36 @@
                                 <span class="font-medium {{ $isBenar ? 'text-success' : 'text-danger' }}">
                                     {{ $opsiDipilih->label }}. {{ $opsiDipilih->teks }}
                                 </span>
-                            @else
+                            @elseif ($soal->tipe === 'video')
+                    @if ($jawaban?->file_path)
+                        <div class="mb-4">
+                            <video src="{{ asset('storage/'.$jawaban->file_path) }}" controls class="max-h-72 w-full rounded border border-gray-200 bg-gray-50"></video>
+                        </div>
+                    @else
+                        <div class="mb-4 rounded border border-gray-200 bg-gray-50 p-4 text-[14px] text-gray-500">
+                            Siswa belum mengunggah video.
+                        </div>
+                    @endif
+
+                    <div class="max-w-[200px]">
+                        <label for="skor_{{ $soal->id }}" class="mb-1.5 block text-[13px] font-medium text-gray-900">
+                            Skor (0–{{ number_format($soal->bobot, 0) }})
+                        </label>
+                        <input
+                            id="skor_{{ $soal->id }}"
+                            type="number"
+                            name="skor[{{ $soal->id }}]"
+                            value="{{ old('skor.'.$soal->id, $jawaban?->skor) }}"
+                            min="0"
+                            max="{{ $soal->bobot }}"
+                            step="0.5"
+                            class="h-[44px] w-full rounded border {{ $errors->has('skor.'.$soal->id) ? 'border-danger' : 'border-gray-200' }} bg-white px-3 text-[15px] tabular-nums text-gray-900 transition duration-150 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                        >
+                        @error('skor.'.$soal->id)
+                            <p class="mt-1 text-[13px] text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @else
                                 <span class="text-gray-500">Tidak dijawab</span>
                             @endif
                         </div>
@@ -95,13 +182,100 @@
                             <span class="font-medium text-success">
                                 @if ($opsiBenar)
                                     {{ $opsiBenar->label }}. {{ $opsiBenar->teks }}
-                                @elseif ($soal->kunci)
+                                @elseif ($soal->tipe === 'video')
+                    @if ($jawaban?->file_path)
+                        <div class="mb-4">
+                            <video src="{{ asset('storage/'.$jawaban->file_path) }}" controls class="max-h-72 w-full rounded border border-gray-200 bg-gray-50"></video>
+                        </div>
+                    @else
+                        <div class="mb-4 rounded border border-gray-200 bg-gray-50 p-4 text-[14px] text-gray-500">
+                            Siswa belum mengunggah video.
+                        </div>
+                    @endif
+
+                    <div class="max-w-[200px]">
+                        <label for="skor_{{ $soal->id }}" class="mb-1.5 block text-[13px] font-medium text-gray-900">
+                            Skor (0–{{ number_format($soal->bobot, 0) }})
+                        </label>
+                        <input
+                            id="skor_{{ $soal->id }}"
+                            type="number"
+                            name="skor[{{ $soal->id }}]"
+                            value="{{ old('skor.'.$soal->id, $jawaban?->skor) }}"
+                            min="0"
+                            max="{{ $soal->bobot }}"
+                            step="0.5"
+                            class="h-[44px] w-full rounded border {{ $errors->has('skor.'.$soal->id) ? 'border-danger' : 'border-gray-200' }} bg-white px-3 text-[15px] tabular-nums text-gray-900 transition duration-150 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                        >
+                        @error('skor.'.$soal->id)
+                            <p class="mt-1 text-[13px] text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @elseif ($soal->kunci)
                                     {{ $soal->kunci }}
-                                @else
+                                @elseif ($soal->tipe === 'video')
+                    @if ($jawaban?->file_path)
+                        <div class="mb-4">
+                            <video src="{{ asset('storage/'.$jawaban->file_path) }}" controls class="max-h-72 w-full rounded border border-gray-200 bg-gray-50"></video>
+                        </div>
+                    @else
+                        <div class="mb-4 rounded border border-gray-200 bg-gray-50 p-4 text-[14px] text-gray-500">
+                            Siswa belum mengunggah video.
+                        </div>
+                    @endif
+
+                    <div class="max-w-[200px]">
+                        <label for="skor_{{ $soal->id }}" class="mb-1.5 block text-[13px] font-medium text-gray-900">
+                            Skor (0–{{ number_format($soal->bobot, 0) }})
+                        </label>
+                        <input
+                            id="skor_{{ $soal->id }}"
+                            type="number"
+                            name="skor[{{ $soal->id }}]"
+                            value="{{ old('skor.'.$soal->id, $jawaban?->skor) }}"
+                            min="0"
+                            max="{{ $soal->bobot }}"
+                            step="0.5"
+                            class="h-[44px] w-full rounded border {{ $errors->has('skor.'.$soal->id) ? 'border-danger' : 'border-gray-200' }} bg-white px-3 text-[15px] tabular-nums text-gray-900 transition duration-150 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                        >
+                        @error('skor.'.$soal->id)
+                            <p class="mt-1 text-[13px] text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @else
                                     —
                                 @endif
                             </span>
                         </div>
+                    </div>
+                @elseif ($soal->tipe === 'video')
+                    @if ($jawaban?->file_path)
+                        <div class="mb-4">
+                            <video src="{{ asset('storage/'.$jawaban->file_path) }}" controls class="max-h-72 w-full rounded border border-gray-200 bg-gray-50"></video>
+                        </div>
+                    @else
+                        <div class="mb-4 rounded border border-gray-200 bg-gray-50 p-4 text-[14px] text-gray-500">
+                            Siswa belum mengunggah video.
+                        </div>
+                    @endif
+
+                    <div class="max-w-[200px]">
+                        <label for="skor_{{ $soal->id }}" class="mb-1.5 block text-[13px] font-medium text-gray-900">
+                            Skor (0–{{ number_format($soal->bobot, 0) }})
+                        </label>
+                        <input
+                            id="skor_{{ $soal->id }}"
+                            type="number"
+                            name="skor[{{ $soal->id }}]"
+                            value="{{ old('skor.'.$soal->id, $jawaban?->skor) }}"
+                            min="0"
+                            max="{{ $soal->bobot }}"
+                            step="0.5"
+                            class="h-[44px] w-full rounded border {{ $errors->has('skor.'.$soal->id) ? 'border-danger' : 'border-gray-200' }} bg-white px-3 text-[15px] tabular-nums text-gray-900 transition duration-150 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                        >
+                        @error('skor.'.$soal->id)
+                            <p class="mt-1 text-[13px] text-danger">{{ $message }}</p>
+                        @enderror
                     </div>
                 @else
                     <div class="mb-4 rounded border border-gray-200 bg-gray-50 p-4 text-[15px] leading-[1.6] text-gray-900">
@@ -134,7 +308,7 @@
             </div>
         @endforelse
 
-        @if ($adaEssay)
+        @if ($adaManual)
             <div class="flex justify-end pt-2">
                 <button
                     type="submit"

@@ -100,18 +100,18 @@ class HasilUjianController extends Controller
     {
         $attempt->load(['ujian.soal.opsi', 'jawaban']);
 
-        $essaySoal = $attempt->ujian->soal->where('tipe', 'essay');
+        $manualSoal = $attempt->ujian->soal->whereIn('tipe', ['essay', 'video']);
 
         $rules = [];
-        foreach ($essaySoal as $soal) {
+        foreach ($manualSoal as $soal) {
             $rules["skor.{$soal->id}"] = ['nullable', 'numeric', 'min:0', 'max:'.$soal->bobot];
         }
 
         $validated = $request->validate($rules);
         $skorInput = $validated['skor'] ?? [];
 
-        DB::transaction(function () use ($attempt, $essaySoal, $skorInput, $request) {
-            foreach ($essaySoal as $soal) {
+        DB::transaction(function () use ($attempt, $manualSoal, $skorInput, $request) {
+            foreach ($manualSoal as $soal) {
                 if (! array_key_exists($soal->id, $skorInput)) {
                     continue;
                 }
@@ -142,11 +142,11 @@ class HasilUjianController extends Controller
             }
 
             $nilaiEssay = 0.0;
-            $semuaEssayDinilai = true;
-            foreach ($essaySoal as $soalEs) {
-                $jawab = $jawabanBySoal->get($soalEs->id);
+            $semuaDinilai = true;
+            foreach ($manualSoal as $soalManual) {
+                $jawab = $jawabanBySoal->get($soalManual->id);
                 if (! $jawab || $jawab->skor === null) {
-                    $semuaEssayDinilai = false;
+                    $semuaDinilai = false;
                 } else {
                     $nilaiEssay += (float) $jawab->skor;
                 }
@@ -159,7 +159,7 @@ class HasilUjianController extends Controller
 
             $status = $attempt->status;
             if ($status !== 'berlangsung') {
-                $status = $semuaEssayDinilai ? 'selesai' : 'menunggu_penilaian';
+                $status = $semuaDinilai ? 'selesai' : 'menunggu_penilaian';
             }
 
             $attempt->update([

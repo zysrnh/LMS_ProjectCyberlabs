@@ -34,7 +34,7 @@
                         </a>
                     @endforeach
                 </div>
-                <span class="truncate text-[13px] tabular-nums text-gray-500">{{ $siswa->name }}</span>
+                <span class="truncate text-[13px] text-gray-500">{{ $siswa->name }}</span>
             </nav>
         </header>
 
@@ -59,7 +59,6 @@
 
             <div class="border-t border-gray-200 pt-4">
                 <p class="truncate px-3 text-[13px] font-medium text-gray-900">{{ $siswa->name }}</p>
-                <p class="truncate px-3 text-[12px] tabular-nums text-gray-500">{{ $siswa->nis }}</p>
                 <p class="mb-3 truncate px-3 text-[12px] text-gray-500">
                     {{ $siswa->kelas->paket->nama }} · {{ $siswa->kelas->nama }}
                 </p>

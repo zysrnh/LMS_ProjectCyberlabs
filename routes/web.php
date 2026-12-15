@@ -18,6 +18,7 @@ Route::get('/ujian/nilai', [SiswaUjianController::class, 'nilai'])->name('ujian.
 Route::post('/ujian/{ujian}/mulai', [SiswaUjianController::class, 'mulai'])->name('ujian.mulai');
 Route::get('/ujian/{attempt}/kerjakan', [SiswaUjianController::class, 'kerjakan'])->name('ujian.kerjakan');
 Route::post('/ujian/{attempt}/simpan', [SiswaUjianController::class, 'simpanJawaban'])->name('ujian.simpan');
+Route::post('/ujian/{attempt}/upload-video', [SiswaUjianController::class, 'uploadVideo'])->name('ujian.uploadVideo');
 Route::post('/ujian/{attempt}/selesai', [SiswaUjianController::class, 'submitUjian'])->name('ujian.submit');
 Route::get('/ujian/{attempt}/selesai', [SiswaUjianController::class, 'selesaiView'])->name('ujian.selesai.view');
 

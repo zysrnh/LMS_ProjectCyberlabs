@@ -22,10 +22,7 @@ class SiswaController extends Controller
             ->with(['kelas.paket'])
             ->withCount('attempts')
             ->when($kelasId, fn ($q) => $q->where('kelas_id', $kelasId))
-            ->when($search !== '', fn ($q) => $q->where(function ($u) use ($search) {
-                $u->where('name', 'like', "%{$search}%")
-                    ->orWhere('nis', 'like', "%{$search}%");
-            }))
+            ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
             ->orderBy('name')
             ->paginate(20)
             ->withQueryString();
@@ -44,22 +41,31 @@ class SiswaController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'nis' => ['required', 'string', 'max:50', 'unique:users,nis'],
             'kelas_id' => ['required', 'exists:kelas,id'],
         ], [
             'name.required' => 'Nama wajib diisi.',
-            'nis.required' => 'NIS wajib diisi.',
-            'nis.unique' => 'NIS ini sudah terdaftar.',
             'kelas_id.required' => 'Kelas wajib dipilih.',
         ]);
 
+        $name = preg_replace('/\s+/', ' ', trim($validated['name']));
+        $kelasId = (int) $validated['kelas_id'];
+
+        $exists = User::where('role', 'siswa')
+            ->where('kelas_id', $kelasId)
+            ->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])
+            ->exists();
+
+        if ($exists) {
+            return back()
+                ->withErrors(['name' => 'Siswa dengan nama ini sudah ada di kelas tersebut.'])
+                ->withInput();
+        }
+
         User::create([
-            'name' => trim($validated['name']),
-            'nis' => trim($validated['nis']),
-            'email' => trim($validated['nis']).'@siswa.lms.test',
-            'password' => Hash::make(trim($validated['nis'])),
+            'name' => $name,
+            'password' => Hash::make(str()->random(16)),
             'role' => 'siswa',
-            'kelas_id' => (int) $validated['kelas_id'],
+            'kelas_id' => $kelasId,
         ]);
 
         return redirect()
