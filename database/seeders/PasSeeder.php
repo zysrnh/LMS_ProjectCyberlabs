@@ -130,6 +130,23 @@ class PasSeeder extends Seeder
                     $urutan++;
                 }
 
+                foreach ($item['video'] ?? [] as $video) {
+                    Soal::updateOrCreate(
+                        [
+                            'ujian_id' => $ujian->id,
+                            'urutan' => $urutan,
+                        ],
+                        [
+                            'tipe' => 'video',
+                            'pertanyaan' => $video['pertanyaan'],
+                            'bobot' => 5,
+                            'kunci' => null,
+                        ]
+                    );
+
+                    $urutan++;
+                }
+
                 // Hapus soal sisa jika urutan sebelumnya lebih panjang
                 Soal::where('ujian_id', $ujian->id)
                     ->where('urutan', '>=', $urutan)
