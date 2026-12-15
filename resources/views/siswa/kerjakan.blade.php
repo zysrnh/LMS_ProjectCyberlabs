@@ -370,10 +370,6 @@
                         }
                     });
 
-                    window.addEventListener('blur', () => {
-                        this.registerViolation();
-                    });
-
                     this.countdownTimer = setInterval(() => {
                         if (this.remaining > 0) {
                             this.remaining--;
