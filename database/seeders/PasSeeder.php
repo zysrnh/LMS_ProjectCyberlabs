@@ -29,13 +29,22 @@ class PasSeeder extends Seeder
         $items = json_decode(file_get_contents($jsonPath), true) ?? [];
 
         DB::transaction(function () use ($items) {
-            // 1. Admin & Demo Siswa
+            // 1. Admin, Guru & Demo Siswa
             $admin = User::updateOrCreate(
                 ['email' => 'admin@lms.test'],
                 [
                     'name' => 'Admin',
                     'password' => Hash::make('password'),
                     'role' => 'admin',
+                ]
+            );
+
+            User::updateOrCreate(
+                ['email' => 'guru@lms.test'],
+                [
+                    'name' => 'Guru Penilai',
+                    'password' => Hash::make('password'),
+                    'role' => 'guru',
                 ]
             );
 

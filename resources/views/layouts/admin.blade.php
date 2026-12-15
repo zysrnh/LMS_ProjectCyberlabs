@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'Admin' }} — {{ config('app.name', 'LMS Sekolah') }}</title>
+    <title>{{ $title ?? 'Admin' }} — {{ config('app.name', 'LMS CSBI') }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-csbi.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -12,19 +13,25 @@
 </head>
 <body class="min-h-screen bg-white font-sans text-[15px] leading-[1.6] text-gray-900 antialiased">
     @php
+        $user = auth()->user();
         $navItems = [
-            ['route' => 'admin.hasil.index', 'match' => 'admin.hasil.*', 'label' => 'Hasil ujian'],
-            ['route' => 'admin.ujian.index', 'match' => 'admin.ujian.*', 'label' => 'Ujian & Soal'],
-            ['route' => 'admin.paket.index', 'match' => 'admin.paket.*', 'label' => 'Paket & Kelas'],
-            ['route' => 'admin.siswa.index', 'match' => 'admin.siswa.*', 'label' => 'Siswa'],
+            ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'label' => 'Dashboard', 'roles' => ['admin', 'guru']],
+            ['route' => 'admin.hasil.index', 'match' => 'admin.hasil.*', 'label' => 'Hasil ujian', 'roles' => ['admin', 'guru']],
+            ['route' => 'admin.ujian.index', 'match' => 'admin.ujian.*', 'label' => 'Ujian & Soal', 'roles' => ['admin', 'guru']],
+            ['route' => 'admin.paket.index', 'match' => 'admin.paket.*', 'label' => 'Paket & Kelas', 'roles' => ['admin']],
+            ['route' => 'admin.siswa.index', 'match' => 'admin.siswa.*', 'label' => 'Siswa', 'roles' => ['admin']],
         ];
+        $navItems = array_filter($navItems, fn ($item) => in_array($user->role, $item['roles'], true));
     @endphp
 
     <div class="flex min-h-screen flex-col lg:flex-row">
         {{-- Header mobile --}}
         <header class="border-b border-gray-200 bg-white px-4 py-3 lg:hidden">
             <div class="mb-2 flex items-center justify-between">
-                <span class="text-[15px] font-semibold text-navy-900">{{ config('app.name', 'LMS Sekolah') }}</span>
+                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
+                    <img src="{{ asset('images/logo-csbi.png') }}" alt="Logo CSBI" class="h-7 w-auto object-contain">
+                    <span class="text-[15px] font-semibold text-navy-900">LMS CSBI</span>
+                </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="text-[14px] text-gray-500 hover:text-navy-900">Keluar</button>
@@ -45,9 +52,10 @@
         {{-- Sidebar desktop --}}
         <aside class="hidden w-[200px] shrink-0 flex-col justify-between border-r border-gray-200 bg-white p-4 lg:flex">
             <div>
-                <div class="mb-6 px-3 pt-2">
-                    <span class="text-[15px] font-semibold text-navy-900">{{ config('app.name', 'LMS Sekolah') }}</span>
-                </div>
+                <a href="{{ route('admin.dashboard') }}" class="mb-6 flex items-center gap-2.5 px-3 pt-2">
+                    <img src="{{ asset('images/logo-csbi.png') }}" alt="Logo CSBI" class="h-8 w-auto object-contain">
+                    <span class="text-[15px] font-semibold text-navy-900">LMS CSBI</span>
+                </a>
                 <nav class="space-y-1">
                     @foreach ($navItems as $item)
                         <a
@@ -61,7 +69,8 @@
             </div>
 
             <div class="border-t border-gray-200 pt-4">
-                <p class="mb-2 truncate px-3 text-[13px] text-gray-500">{{ auth()->user()->name }}</p>
+                <p class="truncate px-3 text-[13px] font-medium text-gray-900">{{ $user->name }}</p>
+                <p class="mb-2 px-3 text-[12px] capitalize text-gray-500">{{ $user->role }}</p>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button

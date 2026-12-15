@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HasilUjianController;
 use App\Http\Controllers\Admin\PaketController;
 use App\Http\Controllers\Admin\SiswaController;
@@ -16,24 +17,37 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', function () {
-    if (auth()->user()->isAdmin()) {
+    $user = auth()->user();
+
+    if ($user->isAdmin()) {
+        return redirect()->route('admin.dashboard');
+    }
+
+    if ($user->isGuru()) {
         return redirect()->route('admin.hasil.index');
     }
 
     return view('dashboard');
 })->middleware(['auth'])->name('dashboard');
 
-Route::middleware(['auth', 'role:admin'])
+Route::middleware(['auth', 'role:admin,guru'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
         Route::get('/hasil', [HasilUjianController::class, 'index'])->name('hasil.index');
         Route::get('/hasil/{attempt}', [HasilUjianController::class, 'show'])->name('hasil.show');
         Route::patch('/hasil/{attempt}/nilai', [HasilUjianController::class, 'nilaiEssay'])->name('hasil.nilai');
 
         Route::get('/ujian', [UjianController::class, 'index'])->name('ujian.index');
         Route::get('/ujian/{ujian}', [UjianController::class, 'show'])->name('ujian.show');
+    });
 
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
         Route::get('/paket', [PaketController::class, 'index'])->name('paket.index');
         Route::get('/siswa', [SiswaController::class, 'index'])->name('siswa.index');
     });
