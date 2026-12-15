@@ -11,19 +11,35 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-white font-sans text-[15px] leading-[1.6] text-gray-900 antialiased">
+    @php
+        $navItems = [
+            ['route' => 'admin.hasil.index', 'match' => 'admin.hasil.*', 'label' => 'Hasil ujian'],
+            ['route' => 'admin.ujian.index', 'match' => 'admin.ujian.*', 'label' => 'Ujian & Soal'],
+            ['route' => 'admin.paket.index', 'match' => 'admin.paket.*', 'label' => 'Paket & Kelas'],
+            ['route' => 'admin.siswa.index', 'match' => 'admin.siswa.*', 'label' => 'Siswa'],
+        ];
+    @endphp
+
     <div class="flex min-h-screen flex-col lg:flex-row">
         {{-- Header mobile --}}
-        <header class="flex h-14 items-center justify-between border-b border-gray-200 bg-white px-4 lg:hidden">
-            <span class="text-[15px] font-semibold text-navy-900">{{ config('app.name', 'LMS Sekolah') }}</span>
-            <div class="flex items-center gap-4">
-                <a href="{{ route('admin.hasil.index') }}" class="text-[14px] font-medium {{ request()->routeIs('admin.hasil.*') ? 'text-indigo-600' : 'text-gray-500' }}">
-                    Hasil ujian
-                </a>
+        <header class="border-b border-gray-200 bg-white px-4 py-3 lg:hidden">
+            <div class="mb-2 flex items-center justify-between">
+                <span class="text-[15px] font-semibold text-navy-900">{{ config('app.name', 'LMS Sekolah') }}</span>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="text-[14px] text-gray-500 hover:text-navy-900">Keluar</button>
                 </form>
             </div>
+            <nav class="flex flex-wrap gap-3">
+                @foreach ($navItems as $item)
+                    <a
+                        href="{{ route($item['route']) }}"
+                        class="text-[14px] font-medium {{ request()->routeIs($item['match']) ? 'text-indigo-600' : 'text-gray-500' }}"
+                    >
+                        {{ $item['label'] }}
+                    </a>
+                @endforeach
+            </nav>
         </header>
 
         {{-- Sidebar desktop --}}
@@ -33,12 +49,14 @@
                     <span class="text-[15px] font-semibold text-navy-900">{{ config('app.name', 'LMS Sekolah') }}</span>
                 </div>
                 <nav class="space-y-1">
-                    <a
-                        href="{{ route('admin.hasil.index') }}"
-                        class="block rounded px-3 py-2 text-[14px] font-medium transition duration-150 {{ request()->routeIs('admin.hasil.*') ? 'bg-indigo-50 text-indigo-600' : 'text-gray-500 hover:bg-gray-50 hover:text-navy-900' }}"
-                    >
-                        Hasil ujian
-                    </a>
+                    @foreach ($navItems as $item)
+                        <a
+                            href="{{ route($item['route']) }}"
+                            class="block rounded px-3 py-2 text-[14px] font-medium transition duration-150 {{ request()->routeIs($item['match']) ? 'bg-indigo-50 text-indigo-600' : 'text-gray-500 hover:bg-gray-50 hover:text-navy-900' }}"
+                        >
+                            {{ $item['label'] }}
+                        </a>
+                    @endforeach
                 </nav>
             </div>
 

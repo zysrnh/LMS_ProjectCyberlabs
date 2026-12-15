@@ -23,7 +23,343 @@
             "teks": "k, l, m, n, p"
           }
         ],
-        "kunci": null
+        "kunci": "A"
+      },
+      {
+        "nomor": 2,
+        "tipe": "pg",
+        "pertanyaan": "Huruf yang termasuk huruf konsonan adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "a"
+          },
+          {
+            "label": "B",
+            "teks": "i"
+          },
+          {
+            "label": "C",
+            "teks": "b"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 3,
+        "tipe": "pg",
+        "pertanyaan": "Kata yang diawali dengan suku kata ba- adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "bola"
+          },
+          {
+            "label": "B",
+            "teks": "batu"
+          },
+          {
+            "label": "C",
+            "teks": "buku"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 4,
+        "tipe": "pg",
+        "pertanyaan": "Bacalah cerita berikut! Pada sore hari, Citra datang ke rumah Cici. Citra mengajak Cici bermain di taman. Namun, Cici tidak boleh pergi karena pekerjaan rumahnya belum selesai. Kapan Citra datang ke rumah Cici?",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Pagi hari"
+          },
+          {
+            "label": "B",
+            "teks": "Siang hari"
+          },
+          {
+            "label": "C",
+            "teks": "Sore hari"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 5,
+        "tipe": "pg",
+        "pertanyaan": "Kalimat yang tepat menggunakan tanda tanya adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Siapa namamu?"
+          },
+          {
+            "label": "B",
+            "teks": "Wah, indah sekali!"
+          },
+          {
+            "label": "C",
+            "teks": "Aku suka membaca."
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 6,
+        "tipe": "pg",
+        "pertanyaan": "Kata yang diawali dengan suku kata ha- adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "hati"
+          },
+          {
+            "label": "B",
+            "teks": "meja"
+          },
+          {
+            "label": "C",
+            "teks": "kuda"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 7,
+        "tipe": "pg",
+        "pertanyaan": "Kata yang diawali dengan huruf c adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "cicak"
+          },
+          {
+            "label": "B",
+            "teks": "bola"
+          },
+          {
+            "label": "C",
+            "teks": "rumah"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 8,
+        "tipe": "pg",
+        "pertanyaan": "Mengapa Cici tidak boleh bermain ke taman?",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Karena sedang tidur"
+          },
+          {
+            "label": "B",
+            "teks": "Karena pekerjaan rumahnya belum selesai"
+          },
+          {
+            "label": "C",
+            "teks": "Karena sedang sakit"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 9,
+        "tipe": "pg",
+        "pertanyaan": "Kata yang diawali dengan suku kata ka- adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "kaki"
+          },
+          {
+            "label": "B",
+            "teks": "meja"
+          },
+          {
+            "label": "C",
+            "teks": "buku"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 10,
+        "tipe": "pg",
+        "pertanyaan": "Kata yang diawali dengan suku kata ku- adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "kuda"
+          },
+          {
+            "label": "B",
+            "teks": "kipas"
+          },
+          {
+            "label": "C",
+            "teks": "kelapa"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 11,
+        "tipe": "pg",
+        "pertanyaan": "Kata yang diawali dengan suku kata la- adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "lemari"
+          },
+          {
+            "label": "B",
+            "teks": "lapangan"
+          },
+          {
+            "label": "C",
+            "teks": "lihat"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 12,
+        "tipe": "pg",
+        "pertanyaan": "Kata yang diawali dengan suku kata ma- adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "mawar"
+          },
+          {
+            "label": "B",
+            "teks": "meja"
+          },
+          {
+            "label": "C",
+            "teks": "mobil"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 13,
+        "tipe": "pg",
+        "pertanyaan": "Kata yang diawali dengan suku kata gu- adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "gitar"
+          },
+          {
+            "label": "B",
+            "teks": "gayung"
+          },
+          {
+            "label": "C",
+            "teks": "gunung"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 14,
+        "tipe": "pg",
+        "pertanyaan": "Gerakan mengangkat kedua kaki dan berpindah ke atas disebut ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "duduk"
+          },
+          {
+            "label": "B",
+            "teks": "lompat"
+          },
+          {
+            "label": "C",
+            "teks": "berdiri"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 15,
+        "tipe": "pg",
+        "pertanyaan": "Saat menceritakan kembali sebuah cerita, hal yang sebaiknya dilakukan adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Menceritakan secara runtut menggunakan kata-kata sendiri"
+          },
+          {
+            "label": "B",
+            "teks": "Mengubah semua isi cerita"
+          },
+          {
+            "label": "C",
+            "teks": "Menceritakan bagian akhir saja"
+          },
+          {
+            "label": "B",
+            "teks": "Esai / Jawaban Singkat"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 2,
+        "tipe": "pg",
+        "pertanyaan": "Lengkapilah kata-kata berikut dengan huruf yang tepat!",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "b _ t u"
+          },
+          {
+            "label": "B",
+            "teks": "k _ p a s"
+          },
+          {
+            "label": "C",
+            "teks": "m _ j a"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 3,
+        "tipe": "pg",
+        "pertanyaan": "Dengarkan cerita yang dibacakan oleh guru! Pada pagi hari, Beni melihat halaman rumahnya kotor. Ia mengambil sapu dan membersihkan halaman. Setelah selesai, halaman rumah menjadi bersih. Jawablah pertanyaan berikut!",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Siapa yang membersihkan halaman rumah?"
+          },
+          {
+            "label": "B",
+            "teks": "Apa yang digunakan Beni untuk membersihkan halaman?"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 4,
+        "tipe": "pg",
+        "pertanyaan": "Tuliskan tanda baca yang tepat pada akhir kalimat berikut!",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Siapa nama temanmu __"
+          },
+          {
+            "label": "B",
+            "teks": "Wah, bagus sekali __"
+          }
+        ],
+        "kunci": "A"
       }
     ],
     "essay": []
@@ -423,7 +759,7 @@
       {
         "nomor": 20,
         "tipe": "essay",
-        "pertanyaan": "Sebutkan tiga jenis bangun datar yang kamu ketahui dan berikan masing-masing satu contoh benda di sekitarmu!",
+        "pertanyaan": "Sebutkan tiga jenis bangun datar yang kamu ketahui dan berikan masing-masing satu contoh benda di sekitarmu! C. Kunci Jawaban",
         "opsi": []
       }
     ]
@@ -452,7 +788,387 @@
             "teks": "Burung Elang"
           }
         ],
-        "kunci": null
+        "kunci": "B"
+      },
+      {
+        "nomor": 2,
+        "tipe": "pg",
+        "pertanyaan": "Semboyan yang tertulis pada pita Garuda Pancasila adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Tut Wuri Handayani"
+          },
+          {
+            "label": "B",
+            "teks": "Bhinneka Tunggal Ika"
+          },
+          {
+            "label": "C",
+            "teks": "Indonesia Raya"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 3,
+        "tipe": "pg",
+        "pertanyaan": "Simbol sila pertama Pancasila adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Bintang"
+          },
+          {
+            "label": "B",
+            "teks": "Rantai"
+          },
+          {
+            "label": "C",
+            "teks": "Pohon beringin"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 4,
+        "tipe": "pg",
+        "pertanyaan": "Simbol rantai merupakan lambang sila ke ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Satu"
+          },
+          {
+            "label": "B",
+            "teks": "Dua"
+          },
+          {
+            "label": "C",
+            "teks": "Tiga"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 5,
+        "tipe": "pg",
+        "pertanyaan": "Pohon beringin merupakan simbol sila ke ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Dua"
+          },
+          {
+            "label": "B",
+            "teks": "Tiga"
+          },
+          {
+            "label": "C",
+            "teks": "Empat"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 6,
+        "tipe": "pg",
+        "pertanyaan": "Simbol kepala banteng merupakan lambang sila ke ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Tiga"
+          },
+          {
+            "label": "B",
+            "teks": "Empat"
+          },
+          {
+            "label": "C",
+            "teks": "Lima"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 7,
+        "tipe": "pg",
+        "pertanyaan": "Padi dan kapas merupakan simbol sila ke ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Tiga"
+          },
+          {
+            "label": "B",
+            "teks": "Empat"
+          },
+          {
+            "label": "C",
+            "teks": "Lima"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 8,
+        "tipe": "pg",
+        "pertanyaan": "Contoh perilaku yang sesuai dengan sila pertama adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Rajin berdoa"
+          },
+          {
+            "label": "B",
+            "teks": "Bertengkar dengan teman"
+          },
+          {
+            "label": "C",
+            "teks": "Mengganggu orang lain"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 9,
+        "tipe": "pg",
+        "pertanyaan": "Ketika bermain bersama teman, kita tidak boleh membeda-bedakan teman. Perilaku tersebut sesuai dengan nilai sila ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Kedua dan ketiga"
+          },
+          {
+            "label": "B",
+            "teks": "Keempat saja"
+          },
+          {
+            "label": "C",
+            "teks": "Kelima saja"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 10,
+        "tipe": "pg",
+        "pertanyaan": "Ketika berdiskusi bersama keluarga, kita sebaiknya ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Memaksakan kehendak"
+          },
+          {
+            "label": "B",
+            "teks": "Bermusyawarah"
+          },
+          {
+            "label": "C",
+            "teks": "Tidak mau mendengarkan"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 11,
+        "tipe": "pg",
+        "pertanyaan": "Aturan adalah sesuatu yang harus ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Dilanggar"
+          },
+          {
+            "label": "B",
+            "teks": "Dilupakan"
+          },
+          {
+            "label": "C",
+            "teks": "Dilakukan dan ditaati"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 12,
+        "tipe": "pg",
+        "pertanyaan": "Aturan yang berlaku di rumah biasanya dibuat oleh ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Orang tua"
+          },
+          {
+            "label": "B",
+            "teks": "Teman"
+          },
+          {
+            "label": "C",
+            "teks": "Tetangga"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 13,
+        "tipe": "pg",
+        "pertanyaan": "Contoh aturan di rumah adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Merapikan tempat tidur"
+          },
+          {
+            "label": "B",
+            "teks": "Membuang sampah sembarangan"
+          },
+          {
+            "label": "C",
+            "teks": "Mengotori lantai"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 14,
+        "tipe": "pg",
+        "pertanyaan": "Sebelum pergi bermain ke luar rumah, kita harus ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Langsung pergi"
+          },
+          {
+            "label": "B",
+            "teks": "Meminta izin orang tua"
+          },
+          {
+            "label": "C",
+            "teks": "Bersembunyi dari orang tua"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 15,
+        "tipe": "pg",
+        "pertanyaan": "Setelah bangun tidur, tempat tidur sebaiknya ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Dibiarkan berantakan"
+          },
+          {
+            "label": "B",
+            "teks": "Dirapikan kembali"
+          },
+          {
+            "label": "C",
+            "teks": "Dirusak"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 16,
+        "tipe": "pg",
+        "pertanyaan": "Sebelum makan, kita harus ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Mencuci tangan"
+          },
+          {
+            "label": "B",
+            "teks": "Bermain dahulu"
+          },
+          {
+            "label": "C",
+            "teks": "Berlari-lari"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 17,
+        "tipe": "pg",
+        "pertanyaan": "Saat bermain bersama teman, kita sebaiknya ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Berebut mainan"
+          },
+          {
+            "label": "B",
+            "teks": "Menunggu giliran"
+          },
+          {
+            "label": "C",
+            "teks": "Mengambil mainan teman"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 18,
+        "tipe": "pg",
+        "pertanyaan": "Jika semua anggota keluarga mematuhi aturan, kehidupan di rumah menjadi ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Tidak teratur"
+          },
+          {
+            "label": "B",
+            "teks": "Sering bertengkar"
+          },
+          {
+            "label": "C",
+            "teks": "Tertib dan rukun"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 19,
+        "tipe": "pg",
+        "pertanyaan": "Contoh mematuhi aturan di sekolah adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Datang tepat waktu"
+          },
+          {
+            "label": "B",
+            "teks": "Mengganggu guru"
+          },
+          {
+            "label": "C",
+            "teks": "Membuang sampah di kelas"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 20,
+        "tipe": "pg",
+        "pertanyaan": "Setelah selesai bermain, mainan harus ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Dibiarkan berserakan"
+          },
+          {
+            "label": "B",
+            "teks": "Dirapikan kembali"
+          },
+          {
+            "label": "C",
+            "teks": "Dibuang"
+          }
+        ],
+        "kunci": "B"
       }
     ],
     "essay": [
@@ -1108,7 +1824,7 @@
       {
         "nomor": 20,
         "tipe": "essay",
-        "pertanyaan": "Sebutkan satu bahan bekas yang dapat digunakan untuk membuat model tiga dimensi sederhana! III. Tugas Praktik melalui Video Tugas praktik Membuat Karya Seni dengan Teknik Potong dan Tempel Buatlah sebuah karya sederhana menggunakan kertas warna dengan langkah berikut: Siapkan kertas, gunting, dan lem. Gunting atau sobek kertas menjadi beberapa bentuk. Susun bentuk-bentuk tersebut menjadi gambar sederhana, misalnya rumah, bunga, atau pohon. Tempelkan bentuk-bentuk tersebut pada kertas gambar. Rekam proses pembuatan karya dan tunjukkan hasil akhirnya melalui video. Ketentuan video: Tampilkan proses pembuatan karya. Tunjukkan hasil karya yang sudah selesai. Peserta didik menyebutkan nama karya dan alat atau bahan yang digunakan. Video dibuat singkat dan jelas.",
+        "pertanyaan": "Sebutkan satu bahan bekas yang dapat digunakan untuk membuat model tiga dimensi sederhana! III. Tugas Praktik melalui Video Tugas praktik Membuat Karya Seni dengan Teknik Potong dan Tempel Buatlah sebuah karya sederhana menggunakan kertas warna dengan langkah berikut: Siapkan kertas, gunting, dan lem. Gunting atau sobek kertas menjadi beberapa bentuk. Susun bentuk-bentuk tersebut menjadi gambar sederhana, misalnya rumah, bunga, atau pohon. Tempelkan bentuk-bentuk tersebut pada kertas gambar. Rekam proses pembuatan karya dan tunjukkan hasil akhirnya melalui video. Ketentuan video: Tampilkan proses pembuatan karya. Tunjukkan hasil karya yang sudah selesai. Peserta didik menyebutkan nama karya dan alat atau bahan yang digunakan. Video dibuat singkat dan jelas. D. Kunci Jawaban",
         "opsi": []
       }
     ]
@@ -1627,6 +2343,406 @@
           }
         ],
         "kunci": "B"
+      },
+      {
+        "nomor": 2,
+        "tipe": "pg",
+        "pertanyaan": "Ketika mainan kesayangan rusak, kita mungkin merasa ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Sedih"
+          },
+          {
+            "label": "B",
+            "teks": "Bangga"
+          },
+          {
+            "label": "C",
+            "teks": "Senang"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 3,
+        "tipe": "pg",
+        "pertanyaan": "Rani berhasil menjadi juara lomba mewarnai. Rani merasa ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Malu"
+          },
+          {
+            "label": "B",
+            "teks": "Takut"
+          },
+          {
+            "label": "C",
+            "teks": "Bangga"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 4,
+        "tipe": "pg",
+        "pertanyaan": "Saat mendengar suara petir yang keras, seseorang dapat merasa ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Terkejut"
+          },
+          {
+            "label": "B",
+            "teks": "Bangga"
+          },
+          {
+            "label": "C",
+            "teks": "Senang"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 5,
+        "tipe": "pg",
+        "pertanyaan": "Kalimat yang merupakan pujian adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Tolong tutup pintu itu!"
+          },
+          {
+            "label": "B",
+            "teks": "Wah, indah sekali gambarmu!"
+          },
+          {
+            "label": "C",
+            "teks": "Besok kita belajar bersama."
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 6,
+        "tipe": "pg",
+        "pertanyaan": "Kalimat pemberitahuan adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Beni, kamu ditunjuk menjadi petugas upacara."
+          },
+          {
+            "label": "B",
+            "teks": "Wah, bagus sekali sepatumu!"
+          },
+          {
+            "label": "C",
+            "teks": "Tolong ambilkan buku!"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 7,
+        "tipe": "pg",
+        "pertanyaan": "Ucapan petunjuk biasanya berisi ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Cara melakukan sesuatu"
+          },
+          {
+            "label": "B",
+            "teks": "Nama-nama orang"
+          },
+          {
+            "label": "C",
+            "teks": "Perasaan seseorang"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 8,
+        "tipe": "pg",
+        "pertanyaan": "Perhatikan kalimat berikut! \"Gambarlah bunga di kertas. Selanjutnya, warnailah gambar itu.\" Kalimat tersebut berisi ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Pujian"
+          },
+          {
+            "label": "B",
+            "teks": "Petunjuk"
+          },
+          {
+            "label": "C",
+            "teks": "Penolakan"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 9,
+        "tipe": "pg",
+        "pertanyaan": "Kalimat pujian yang tepat untuk bunga yang harum adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Wah, harum sekali bunga ini!"
+          },
+          {
+            "label": "B",
+            "teks": "Jangan memetik bunga itu!"
+          },
+          {
+            "label": "C",
+            "teks": "Di mana bunga itu tumbuh?"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 10,
+        "tipe": "pg",
+        "pertanyaan": "Ucapan untuk mengajak teman bermain adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Ayo, kita bermain bersama!"
+          },
+          {
+            "label": "B",
+            "teks": "Maaf, aku menjatuhkan pensilmu."
+          },
+          {
+            "label": "C",
+            "teks": "Tolong rapikan meja!"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 11,
+        "tipe": "pg",
+        "pertanyaan": "Kalimat imbauan berupa perintah adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Gunakan helm saat bersepeda!"
+          },
+          {
+            "label": "B",
+            "teks": "Wah, sepedamu bagus!"
+          },
+          {
+            "label": "C",
+            "teks": "Ayo, kita pulang."
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 12,
+        "tipe": "pg",
+        "pertanyaan": "Kalimat meminta tolong yang santun adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Cepat ambilkan bukuku!"
+          },
+          {
+            "label": "B",
+            "teks": "Tolong bantu aku membawa buku ini."
+          },
+          {
+            "label": "C",
+            "teks": "Aku tidak mau membantumu."
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 13,
+        "tipe": "pg",
+        "pertanyaan": "Jika tidak dapat menerima ajakan teman, kita sebaiknya mengatakan ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Pergi saja!"
+          },
+          {
+            "label": "B",
+            "teks": "Maaf, aku tidak bisa ikut."
+          },
+          {
+            "label": "C",
+            "teks": "Aku tidak peduli."
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 14,
+        "tipe": "pg",
+        "pertanyaan": "Ucapan permintaan maaf ketika tidak sengaja menjatuhkan pensil teman adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Maaf, aku tidak sengaja menjatuhkan pensilmu."
+          },
+          {
+            "label": "B",
+            "teks": "Ayo, kita bermain."
+          },
+          {
+            "label": "C",
+            "teks": "Wah, pensilmu bagus."
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 15,
+        "tipe": "pg",
+        "pertanyaan": "Kalimat yang berisi ajakan adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Tolong tutup jendela."
+          },
+          {
+            "label": "B",
+            "teks": "Ayo, kita pulang bersama."
+          },
+          {
+            "label": "C",
+            "teks": "Maaf, aku terlambat."
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 16,
+        "tipe": "pg",
+        "pertanyaan": "Kalimat penolakan yang santun adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Tidak mau! Jangan ajak aku!"
+          },
+          {
+            "label": "B",
+            "teks": "Maaf, aku belum bisa ikut bermain."
+          },
+          {
+            "label": "C",
+            "teks": "Pergi dari sini!"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 17,
+        "tipe": "pg",
+        "pertanyaan": "Penulisan huruf kapital yang benar pada awal kalimat adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "ibu memasak nasi."
+          },
+          {
+            "label": "B",
+            "teks": "Ibu memasak nasi."
+          },
+          {
+            "label": "C",
+            "teks": "ibu Memasak nasi."
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 18,
+        "tipe": "pg",
+        "pertanyaan": "Kalimat yang menggunakan huruf kapital dengan benar adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "hari ini cuaca cerah."
+          },
+          {
+            "label": "B",
+            "teks": "Hari ini cuaca cerah."
+          },
+          {
+            "label": "C",
+            "teks": "Hari ini Cuaca cerah."
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 19,
+        "tipe": "pg",
+        "pertanyaan": "Penulisan nama orang yang benar adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "citra"
+          },
+          {
+            "label": "B",
+            "teks": "CITRA"
+          },
+          {
+            "label": "C",
+            "teks": "Citra"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 20,
+        "tipe": "pg",
+        "pertanyaan": "Kalimat dengan penggunaan huruf kapital yang tepat adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "beni pergi ke sekolah."
+          },
+          {
+            "label": "B",
+            "teks": "Beni pergi ke sekolah."
+          },
+          {
+            "label": "C",
+            "teks": "Beni Pergi ke sekolah."
+          },
+          {
+            "label": "B",
+            "teks": "Esai"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 25,
+        "tipe": "pg",
+        "pertanyaan": "Perbaikilah penggunaan huruf kapital pada kalimat berikut! \"budi bermain bersama citra.\" Jawaban: Budi bermain bersama Citra.",
+        "opsi": [
+          {
+            "label": "C",
+            "teks": "Rekapitulasi Kunci Jawaban Pilihan Ganda"
+          },
+          {
+            "label": "D",
+            "teks": "Pedoman Penskoran"
+          }
+        ],
+        "kunci": null
       }
     ],
     "essay": []
@@ -1866,7 +2982,7 @@
       {
         "nomor": 15,
         "tipe": "essay",
-        "pertanyaan": "Ibu memiliki 350 buah jeruk. Sebanyak 125 buah jeruk diberikan kepada tetangga. Sisa jeruk ibu adalah ... buah. Jawab: .................................... III. Uraian Jawablah pertanyaan berikut dengan benar dan tuliskan cara pengerjaannya!",
+        "pertanyaan": "Ibu memiliki 350 buah jeruk. Sebanyak 125 buah jeruk diberikan kepada tetangga. Sisa jeruk ibu adalah ... buah. Jawab: ....................................",
         "opsi": []
       },
       {
@@ -1896,7 +3012,7 @@
       {
         "nomor": 20,
         "tipe": "essay",
-        "pertanyaan": "Pak Budi memiliki 650 buah mangga. Sebanyak 235 buah mangga dijual. Berapa sisa mangga Pak Budi? Cara pengerjaan: .................................................................... .................................................................... Jawaban: ....................................",
+        "pertanyaan": "Pak Budi memiliki 650 buah mangga. Sebanyak 235 buah mangga dijual. Berapa sisa mangga Pak Budi? Cara pengerjaan: .................................................................... .................................................................... Jawaban: .................................... C. KUNCI JAWABAN",
         "opsi": []
       }
     ]
@@ -3999,7 +5115,7 @@
       {
         "nomor": 5,
         "tipe": "essay",
-        "pertanyaan": "Jelaskan perbedaan perkembangbiakan generatif dan vegetatif pada tumbuhan!",
+        "pertanyaan": "Jelaskan perbedaan perkembangbiakan generatif dan vegetatif pada tumbuhan! C. Kunci Jawaban",
         "opsi": []
       },
       {
@@ -5312,7 +6428,7 @@
       {
         "nomor": 20,
         "tipe": "essay",
-        "pertanyaan": "Tuliskan lima contoh penerapan nilai-nilai Pancasila dalam kehidupan sehari-hari!",
+        "pertanyaan": "Tuliskan lima contoh penerapan nilai-nilai Pancasila dalam kehidupan sehari-hari! C. Kunci Jawaban",
         "opsi": []
       },
       {
@@ -5375,7 +6491,7 @@
             "teks": "melompat setinggi mungkin"
           }
         ],
-        "kunci": "B"
+        "kunci": null
       },
       {
         "nomor": 2,
@@ -5399,7 +6515,7 @@
             "teks": "menjaga bola agar tidak bergerak"
           }
         ],
-        "kunci": "B"
+        "kunci": null
       },
       {
         "nomor": 3,
@@ -5423,7 +6539,7 @@
             "teks": "lompat jauh"
           }
         ],
-        "kunci": "A"
+        "kunci": null
       },
       {
         "nomor": 4,
@@ -5447,7 +6563,7 @@
             "teks": "keseimbangan"
           }
         ],
-        "kunci": "C"
+        "kunci": null
       },
       {
         "nomor": 5,
@@ -5471,7 +6587,7 @@
             "teks": "heading"
           }
         ],
-        "kunci": "B"
+        "kunci": null
       },
       {
         "nomor": 6,
@@ -5495,7 +6611,7 @@
             "teks": "blocking"
           }
         ],
-        "kunci": "C"
+        "kunci": null
       },
       {
         "nomor": 7,
@@ -5519,7 +6635,7 @@
             "teks": "catching"
           }
         ],
-        "kunci": "C"
+        "kunci": null
       },
       {
         "nomor": 8,
@@ -5543,7 +6659,7 @@
             "teks": "siku"
           }
         ],
-        "kunci": "B"
+        "kunci": null
       },
       {
         "nomor": 9,
@@ -5567,7 +6683,7 @@
             "teks": "heading"
           }
         ],
-        "kunci": "C"
+        "kunci": null
       },
       {
         "nomor": 10,
@@ -5591,7 +6707,7 @@
             "teks": "berhenti bergerak sepanjang permainan"
           }
         ],
-        "kunci": "B"
+        "kunci": null
       },
       {
         "nomor": 11,
@@ -5615,7 +6731,7 @@
             "teks": "sengaja memberikan bola kepada lawan"
           }
         ],
-        "kunci": "A"
+        "kunci": null
       },
       {
         "nomor": 12,
@@ -5639,7 +6755,7 @@
             "teks": "Agar pemain bebas melakukan apa saja"
           }
         ],
-        "kunci": "A"
+        "kunci": null
       },
       {
         "nomor": 13,
@@ -5663,7 +6779,7 @@
             "teks": "melanggar aturan agar menang"
           }
         ],
-        "kunci": "C"
+        "kunci": null
       },
       {
         "nomor": 14,
@@ -5687,7 +6803,7 @@
             "teks": "merebut bola dari teman satu tim"
           }
         ],
-        "kunci": "B"
+        "kunci": null
       },
       {
         "nomor": 15,
@@ -5711,7 +6827,7 @@
             "teks": "meninggalkannya"
           }
         ],
-        "kunci": "C"
+        "kunci": null
       }
     ],
     "essay": []
@@ -6113,7 +7229,7 @@
             "teks": "mengajak pembaca membeli suatu barang"
           }
         ],
-        "kunci": "B"
+        "kunci": null
       },
       {
         "nomor": 2,
@@ -6137,7 +7253,7 @@
             "teks": "sulit menerima sentuhan"
           }
         ],
-        "kunci": "C"
+        "kunci": null
       },
       {
         "nomor": 3,
@@ -6161,7 +7277,7 @@
             "teks": "hewan predator menyukai tumbuhan putri malu"
           }
         ],
-        "kunci": "A"
+        "kunci": null
       },
       {
         "nomor": 4,
@@ -6185,7 +7301,7 @@
             "teks": "putri malu tidak memiliki kemampuan beradaptasi"
           }
         ],
-        "kunci": "A"
+        "kunci": null
       },
       {
         "nomor": 5,
@@ -6209,7 +7325,7 @@
             "teks": "putri malu hanya dapat bertahan hidup dengan bantuan manusia"
           }
         ],
-        "kunci": "B"
+        "kunci": null
       },
       {
         "nomor": 6,
@@ -6233,7 +7349,7 @@
             "teks": "pendapat pribadi dan harapan penulis"
           }
         ],
-        "kunci": "B"
+        "kunci": null
       },
       {
         "nomor": 7,
@@ -6257,7 +7373,7 @@
             "teks": "menghindari kegiatan pengamatan secara langsung"
           }
         ],
-        "kunci": "A"
+        "kunci": null
       },
       {
         "nomor": 8,
@@ -6281,7 +7397,7 @@
             "teks": "berisi percakapan antara dua orang tokoh"
           }
         ],
-        "kunci": "B"
+        "kunci": null
       },
       {
         "nomor": 9,
@@ -6305,7 +7421,7 @@
             "teks": "karena Agus Salim ingin tinggal di negara-negara Timur Tengah"
           }
         ],
-        "kunci": "C"
+        "kunci": null
       },
       {
         "nomor": 10,
@@ -6329,7 +7445,7 @@
             "teks": "berisi langkah-langkah melakukan suatu pekerjaan"
           }
         ],
-        "kunci": "B"
+        "kunci": null
       },
       {
         "nomor": 11,
@@ -6353,7 +7469,7 @@
             "teks": "mitos dan fakta memiliki arti yang sama"
           }
         ],
-        "kunci": "C"
+        "kunci": null
       },
       {
         "nomor": 12,
@@ -6377,7 +7493,7 @@
             "teks": "negeri"
           }
         ],
-        "kunci": "D"
+        "kunci": null
       },
       {
         "nomor": 13,
@@ -6401,7 +7517,7 @@
             "teks": "Di Padang Panjang melanjutkan pendidikan Pesantren Diniyah School Putri."
           }
         ],
-        "kunci": "B"
+        "kunci": null
       },
       {
         "nomor": 14,
@@ -6425,7 +7541,7 @@
             "teks": "asosiasi"
           }
         ],
-        "kunci": "C"
+        "kunci": null
       },
       {
         "nomor": 15,
@@ -6449,7 +7565,7 @@
             "teks": "menyalin seluruh informasi tanpa menyusun kerangka tulisan"
           }
         ],
-        "kunci": "B"
+        "kunci": null
       },
       {
         "nomor": 4,
@@ -6469,7 +7585,7 @@
             "teks": "“Melanjutkan pendidikannya di Pesantren Diniyah School Putri di Padang Panjang.”"
           }
         ],
-        "kunci": "A"
+        "kunci": null
       }
     ],
     "essay": []
@@ -6502,7 +7618,467 @@
             "teks": "Menghasilkan oksigen"
           }
         ],
-        "kunci": null
+        "kunci": "B"
+      },
+      {
+        "nomor": 2,
+        "tipe": "pg",
+        "pertanyaan": "Tulang yang melindungi otak manusia adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Tulang rusuk"
+          },
+          {
+            "label": "B",
+            "teks": "Tulang paha"
+          },
+          {
+            "label": "C",
+            "teks": "Tulang tengkorak"
+          },
+          {
+            "label": "D",
+            "teks": "Tulang belakang"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 3,
+        "tipe": "pg",
+        "pertanyaan": "Rangka dada memiliki fungsi penting untuk melindungi organ ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Jantung dan paru-paru"
+          },
+          {
+            "label": "B",
+            "teks": "Otak dan mata"
+          },
+          {
+            "label": "C",
+            "teks": "Lambung dan usus"
+          },
+          {
+            "label": "D",
+            "teks": "Telinga dan hidung"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 4,
+        "tipe": "pg",
+        "pertanyaan": "Tulang paha termasuk jenis tulang ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Pipih"
+          },
+          {
+            "label": "B",
+            "teks": "Pendek"
+          },
+          {
+            "label": "C",
+            "teks": "Tidak beraturan"
+          },
+          {
+            "label": "D",
+            "teks": "Pipa"
+          }
+        ],
+        "kunci": "D"
+      },
+      {
+        "nomor": 5,
+        "tipe": "pg",
+        "pertanyaan": "Sendi yang memungkinkan kepala bergerak menoleh ke kanan dan kiri disebut sendi ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Engsel"
+          },
+          {
+            "label": "B",
+            "teks": "Putar"
+          },
+          {
+            "label": "C",
+            "teks": "Peluru"
+          },
+          {
+            "label": "D",
+            "teks": "Pelana"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 6,
+        "tipe": "pg",
+        "pertanyaan": "Sendi peluru terdapat pada bagian ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Leher"
+          },
+          {
+            "label": "B",
+            "teks": "Pergelangan kaki"
+          },
+          {
+            "label": "C",
+            "teks": "Pangkal paha"
+          },
+          {
+            "label": "D",
+            "teks": "Siku"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 7,
+        "tipe": "pg",
+        "pertanyaan": "Sendi yang memungkinkan gerakan satu arah seperti pintu disebut sendi ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Engsel"
+          },
+          {
+            "label": "B",
+            "teks": "Putar"
+          },
+          {
+            "label": "C",
+            "teks": "Peluru"
+          },
+          {
+            "label": "D",
+            "teks": "Geser"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 8,
+        "tipe": "pg",
+        "pertanyaan": "Otot disebut sebagai alat gerak aktif karena ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Melindungi organ tubuh"
+          },
+          {
+            "label": "B",
+            "teks": "Menghasilkan sel darah"
+          },
+          {
+            "label": "C",
+            "teks": "Menopang bentuk tubuh"
+          },
+          {
+            "label": "D",
+            "teks": "Dapat berkontraksi untuk menggerakkan tulang"
+          }
+        ],
+        "kunci": "D"
+      },
+      {
+        "nomor": 9,
+        "tipe": "pg",
+        "pertanyaan": "Otot yang bekerja secara tidak sadar dan terdapat pada dinding organ pencernaan adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Otot lurik"
+          },
+          {
+            "label": "B",
+            "teks": "Otot polos"
+          },
+          {
+            "label": "C",
+            "teks": "Otot rangka"
+          },
+          {
+            "label": "D",
+            "teks": "Otot lengan"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 10,
+        "tipe": "pg",
+        "pertanyaan": "Ketika seseorang menekuk dan meluruskan lengannya, otot bekerja dengan cara ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Menghasilkan darah"
+          },
+          {
+            "label": "B",
+            "teks": "Melindungi tulang"
+          },
+          {
+            "label": "C",
+            "teks": "Berkontraksi dan menarik tulang"
+          },
+          {
+            "label": "D",
+            "teks": "Mengubah tulang menjadi otot"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 11,
+        "tipe": "pg",
+        "pertanyaan": "Sistem saraf pusat manusia terdiri atas ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Otak dan sumsum tulang belakang"
+          },
+          {
+            "label": "B",
+            "teks": "Jantung dan paru-paru"
+          },
+          {
+            "label": "C",
+            "teks": "Tulang dan otot"
+          },
+          {
+            "label": "D",
+            "teks": "Hidung dan telinga"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 12,
+        "tipe": "pg",
+        "pertanyaan": "Fungsi utama sistem saraf dalam tubuh manusia adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Membentuk tulang baru"
+          },
+          {
+            "label": "B",
+            "teks": "Menghasilkan makanan"
+          },
+          {
+            "label": "C",
+            "teks": "Mengedarkan oksigen"
+          },
+          {
+            "label": "D",
+            "teks": "Mengatur dan mengendalikan aktivitas tubuh"
+          }
+        ],
+        "kunci": "D"
+      },
+      {
+        "nomor": 13,
+        "tipe": "pg",
+        "pertanyaan": "Gangguan tulang yang menyebabkan tulang belakang melengkung ke samping disebut ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Lordosis"
+          },
+          {
+            "label": "B",
+            "teks": "Skoliosis"
+          },
+          {
+            "label": "C",
+            "teks": "Kifosis"
+          },
+          {
+            "label": "D",
+            "teks": "Osteoporosis"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 14,
+        "tipe": "pg",
+        "pertanyaan": "Kelainan tulang belakang yang menyebabkan punggung membungkuk atau melengkung ke belakang disebut ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Skoliosis"
+          },
+          {
+            "label": "B",
+            "teks": "Lordosis"
+          },
+          {
+            "label": "C",
+            "teks": "Kifosis"
+          },
+          {
+            "label": "D",
+            "teks": "Rakitis"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 15,
+        "tipe": "pg",
+        "pertanyaan": "Osteoporosis merupakan gangguan tulang yang ditandai dengan ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Berkurangnya kepadatan tulang sehingga tulang mudah patah"
+          },
+          {
+            "label": "B",
+            "teks": "Tulang belakang melengkung ke samping"
+          },
+          {
+            "label": "C",
+            "teks": "Tulang tumbuh tidak normal karena kekurangan vitamin D"
+          },
+          {
+            "label": "D",
+            "teks": "Otot mengalami kontraksi terus-menerus"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 16,
+        "tipe": "pg",
+        "pertanyaan": "Penyakit polio disebabkan oleh virus yang menyerang ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Sistem pencernaan"
+          },
+          {
+            "label": "B",
+            "teks": "Sistem pernapasan"
+          },
+          {
+            "label": "C",
+            "teks": "Sistem peredaran darah"
+          },
+          {
+            "label": "D",
+            "teks": "Sistem saraf"
+          }
+        ],
+        "kunci": "D"
+      },
+      {
+        "nomor": 17,
+        "tipe": "pg",
+        "pertanyaan": "Gangguan pada persendian yang dapat menyebabkan rasa nyeri dan pembengkakan disebut ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Kram"
+          },
+          {
+            "label": "B",
+            "teks": "Rematik"
+          },
+          {
+            "label": "C",
+            "teks": "Patah tulang"
+          },
+          {
+            "label": "D",
+            "teks": "Rakitis"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 18,
+        "tipe": "pg",
+        "pertanyaan": "Salah satu cara menjaga kesehatan tulang adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Jarang bergerak"
+          },
+          {
+            "label": "B",
+            "teks": "Duduk dengan posisi membungkuk"
+          },
+          {
+            "label": "C",
+            "teks": "Mengonsumsi makanan yang mengandung kalsium"
+          },
+          {
+            "label": "D",
+            "teks": "Membawa beban berat hanya pada satu bahu"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 19,
+        "tipe": "pg",
+        "pertanyaan": "Kebiasaan yang tepat ketika membawa tas adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Menggunakan kedua tali tas pada bahu"
+          },
+          {
+            "label": "B",
+            "teks": "Menggunakan satu tali tas terus-menerus"
+          },
+          {
+            "label": "C",
+            "teks": "Membawa tas dengan posisi miring"
+          },
+          {
+            "label": "D",
+            "teks": "Membawa beban melebihi kemampuan tubuh"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 20,
+        "tipe": "pg",
+        "pertanyaan": "Agar otot tidak mudah mengalami kram saat berolahraga, sebaiknya kita ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Langsung melakukan gerakan berat"
+          },
+          {
+            "label": "B",
+            "teks": "Tidak perlu bergerak sebelum olahraga"
+          },
+          {
+            "label": "C",
+            "teks": "Menghindari semua aktivitas fisik"
+          },
+          {
+            "label": "D",
+            "teks": "Melakukan pemanasan sebelum berolahraga"
+          },
+          {
+            "label": "B",
+            "teks": "Esai"
+          }
+        ],
+        "kunci": "D"
       }
     ],
     "essay": []
@@ -6535,7 +8111,463 @@
             "teks": "852.134"
           }
         ],
-        "kunci": null
+        "kunci": "B"
+      },
+      {
+        "nomor": 2,
+        "tipe": "pg",
+        "pertanyaan": "Nilai tempat angka 7 pada bilangan 473.215 adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Puluhan"
+          },
+          {
+            "label": "B",
+            "teks": "Ribuan"
+          },
+          {
+            "label": "C",
+            "teks": "Puluh ribuan"
+          },
+          {
+            "label": "D",
+            "teks": "Ratus ribuan"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 3,
+        "tipe": "pg",
+        "pertanyaan": "Tanda perbandingan yang tepat untuk 625.430 ... 625.340 adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": ">"
+          },
+          {
+            "label": "B",
+            "teks": "<"
+          },
+          {
+            "label": "C",
+            "teks": "="
+          },
+          {
+            "label": "D",
+            "teks": "≠"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 4,
+        "tipe": "pg",
+        "pertanyaan": "Urutan bilangan berikut dari yang terkecil adalah: 745.210, 754.120, 745.120, 754.210.",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "745.120, 745.210, 754.120, 754.210"
+          },
+          {
+            "label": "B",
+            "teks": "745.210, 745.120, 754.210, 754.120"
+          },
+          {
+            "label": "C",
+            "teks": "754.120, 754.210, 745.120, 745.210"
+          },
+          {
+            "label": "D",
+            "teks": "745.120, 754.120, 745.210, 754.210"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 5,
+        "tipe": "pg",
+        "pertanyaan": "Hasil dari 35.675 + 24.125 adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "59.700"
+          },
+          {
+            "label": "B",
+            "teks": "59.800"
+          },
+          {
+            "label": "C",
+            "teks": "60.700"
+          },
+          {
+            "label": "D",
+            "teks": "60.800"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 6,
+        "tipe": "pg",
+        "pertanyaan": "Hasil dari 125 × 24 adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "2.500"
+          },
+          {
+            "label": "B",
+            "teks": "2.750"
+          },
+          {
+            "label": "C",
+            "teks": "3.000"
+          },
+          {
+            "label": "D",
+            "teks": "3.250"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 7,
+        "tipe": "pg",
+        "pertanyaan": "Hasil dari 8.640 : 24 adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "340"
+          },
+          {
+            "label": "B",
+            "teks": "350"
+          },
+          {
+            "label": "C",
+            "teks": "360"
+          },
+          {
+            "label": "D",
+            "teks": "370"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 8,
+        "tipe": "pg",
+        "pertanyaan": "Sebuah toko memiliki 125 kotak pensil. Setiap kotak berisi 24 pensil. Jumlah seluruh pensil di toko tersebut adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "2.500 pensil"
+          },
+          {
+            "label": "B",
+            "teks": "2.750 pensil"
+          },
+          {
+            "label": "C",
+            "teks": "3.000 pensil"
+          },
+          {
+            "label": "D",
+            "teks": "3.250 pensil"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 9,
+        "tipe": "pg",
+        "pertanyaan": "Hasil dari ²⁄₇ + ³⁄₇ adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "⁵⁄₇"
+          },
+          {
+            "label": "B",
+            "teks": "⁵⁄₁₄"
+          },
+          {
+            "label": "C",
+            "teks": "⁶⁄₇"
+          },
+          {
+            "label": "D",
+            "teks": "¹⁄₇"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 10,
+        "tipe": "pg",
+        "pertanyaan": "Hasil dari ¹⁄₂ + ¹⁄₄ adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "¹⁄₆"
+          },
+          {
+            "label": "B",
+            "teks": "²⁄₆"
+          },
+          {
+            "label": "C",
+            "teks": "³⁄₄"
+          },
+          {
+            "label": "D",
+            "teks": "²⁄₄"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 11,
+        "tipe": "pg",
+        "pertanyaan": "Hasil dari ⁵⁄₆ − ¹⁄₃ adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "¹⁄₆"
+          },
+          {
+            "label": "B",
+            "teks": "¹⁄₂"
+          },
+          {
+            "label": "C",
+            "teks": "²⁄₃"
+          },
+          {
+            "label": "D",
+            "teks": "⁵⁄₃"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 12,
+        "tipe": "pg",
+        "pertanyaan": "Hasil dari 2¼ + 1½ adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "3¼"
+          },
+          {
+            "label": "B",
+            "teks": "3½"
+          },
+          {
+            "label": "C",
+            "teks": "3¾"
+          },
+          {
+            "label": "D",
+            "teks": "4¼"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 13,
+        "tipe": "pg",
+        "pertanyaan": "Hasil dari 3 × ¼ adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "¹⁄₁₂"
+          },
+          {
+            "label": "B",
+            "teks": "²⁄₄"
+          },
+          {
+            "label": "C",
+            "teks": "³⁄₄"
+          },
+          {
+            "label": "D",
+            "teks": "⁴⁄₃"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 14,
+        "tipe": "pg",
+        "pertanyaan": "Hasil dari ⅖ × 10 adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "2"
+          },
+          {
+            "label": "B",
+            "teks": "4"
+          },
+          {
+            "label": "C",
+            "teks": "5"
+          },
+          {
+            "label": "D",
+            "teks": "8"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 15,
+        "tipe": "pg",
+        "pertanyaan": "Hasil dari ⅔ × ¾ adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "½"
+          },
+          {
+            "label": "B",
+            "teks": "²⁄₇"
+          },
+          {
+            "label": "C",
+            "teks": "⁵⁄₇"
+          },
+          {
+            "label": "D",
+            "teks": "⁶⁄₇"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 16,
+        "tipe": "pg",
+        "pertanyaan": "Hasil dari ¾ : ½ adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "⅜"
+          },
+          {
+            "label": "B",
+            "teks": "⅔"
+          },
+          {
+            "label": "C",
+            "teks": "1½"
+          },
+          {
+            "label": "D",
+            "teks": "2"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 17,
+        "tipe": "pg",
+        "pertanyaan": "Pada bilangan desimal 2,35, angka 3 menempati nilai tempat ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Satuan"
+          },
+          {
+            "label": "B",
+            "teks": "Persepuluhan"
+          },
+          {
+            "label": "C",
+            "teks": "Perseratusan"
+          },
+          {
+            "label": "D",
+            "teks": "Perseribuan"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 18,
+        "tipe": "pg",
+        "pertanyaan": "Bentuk desimal dari pecahan ¾ adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "0,25"
+          },
+          {
+            "label": "B",
+            "teks": "0,50"
+          },
+          {
+            "label": "C",
+            "teks": "0,75"
+          },
+          {
+            "label": "D",
+            "teks": "0,80"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 19,
+        "tipe": "pg",
+        "pertanyaan": "Bentuk pecahan paling sederhana dari 0,25 adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "½"
+          },
+          {
+            "label": "B",
+            "teks": "⅓"
+          },
+          {
+            "label": "C",
+            "teks": "¼"
+          },
+          {
+            "label": "D",
+            "teks": "⅖"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 20,
+        "tipe": "pg",
+        "pertanyaan": "Urutan bilangan desimal dari yang terkecil adalah: 0,8; 0,35; 0,5; 0,25.",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "0,25; 0,35; 0,5; 0,8"
+          },
+          {
+            "label": "B",
+            "teks": "0,35; 0,25; 0,8; 0,5"
+          },
+          {
+            "label": "C",
+            "teks": "0,8; 0,5; 0,35; 0,25"
+          },
+          {
+            "label": "D",
+            "teks": "0,25; 0,5; 0,35; 0,8"
+          }
+        ],
+        "kunci": "A"
       }
     ],
     "essay": [
@@ -6575,7 +8607,463 @@
             "teks": "pedoman untuk satu kelompok masyarakat"
           }
         ],
-        "kunci": null
+        "kunci": "A"
+      },
+      {
+        "nomor": 2,
+        "tipe": "pg",
+        "pertanyaan": "Pancasila sebagai pandangan hidup bangsa berfungsi sebagai ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "alat untuk membedakan masyarakat"
+          },
+          {
+            "label": "B",
+            "teks": "pedoman dalam bersikap dan bertindak"
+          },
+          {
+            "label": "C",
+            "teks": "aturan yang hanya digunakan saat upacara"
+          },
+          {
+            "label": "D",
+            "teks": "dasar untuk mengutamakan kepentingan pribadi"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 3,
+        "tipe": "pg",
+        "pertanyaan": "Menghormati teman yang sedang menjalankan ibadah merupakan penerapan nilai sila ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "pertama"
+          },
+          {
+            "label": "B",
+            "teks": "kedua"
+          },
+          {
+            "label": "C",
+            "teks": "ketiga"
+          },
+          {
+            "label": "D",
+            "teks": "kelima"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 4,
+        "tipe": "pg",
+        "pertanyaan": "Sikap yang mencerminkan nilai kemanusiaan sesuai sila kedua Pancasila adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "memilih teman berdasarkan kekayaan"
+          },
+          {
+            "label": "B",
+            "teks": "membantu orang yang mengalami kesulitan"
+          },
+          {
+            "label": "C",
+            "teks": "memaksakan pendapat kepada orang lain"
+          },
+          {
+            "label": "D",
+            "teks": "mengutamakan kepentingan sendiri"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 5,
+        "tipe": "pg",
+        "pertanyaan": "Menggunakan produk dalam negeri merupakan salah satu bentuk ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "cinta tanah air"
+          },
+          {
+            "label": "B",
+            "teks": "persaingan antardaerah"
+          },
+          {
+            "label": "C",
+            "teks": "sikap mementingkan diri sendiri"
+          },
+          {
+            "label": "D",
+            "teks": "penolakan terhadap budaya Indonesia"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 6,
+        "tipe": "pg",
+        "pertanyaan": "Dalam kegiatan musyawarah, setiap peserta sebaiknya ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "memaksakan pendapatnya"
+          },
+          {
+            "label": "B",
+            "teks": "meninggalkan kegiatan"
+          },
+          {
+            "label": "C",
+            "teks": "mendengarkan pendapat orang lain"
+          },
+          {
+            "label": "D",
+            "teks": "menolak semua usulan peserta lain"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 7,
+        "tipe": "pg",
+        "pertanyaan": "Contoh penerapan sila kelima Pancasila adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "bersikap adil terhadap semua orang"
+          },
+          {
+            "label": "B",
+            "teks": "membeda-bedakan teman"
+          },
+          {
+            "label": "C",
+            "teks": "mengambil hak orang lain"
+          },
+          {
+            "label": "D",
+            "teks": "memaksakan kehendak sendiri"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 8,
+        "tipe": "pg",
+        "pertanyaan": "Menghormati perbedaan agama dapat menciptakan persatuan dan kedamaian. Hal ini menunjukkan bahwa ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "sila pertama berhubungan dengan sila ketiga"
+          },
+          {
+            "label": "B",
+            "teks": "sila pertama hanya berlaku untuk keluarga"
+          },
+          {
+            "label": "C",
+            "teks": "setiap orang harus memiliki agama yang sama"
+          },
+          {
+            "label": "D",
+            "teks": "perbedaan agama harus dihilangkan"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 9,
+        "tipe": "pg",
+        "pertanyaan": "Hubungan nilai kemanusiaan dan persatuan dapat ditunjukkan melalui sikap ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "membantu sesama tanpa membedakan suku"
+          },
+          {
+            "label": "B",
+            "teks": "hanya membantu orang dari daerah sendiri"
+          },
+          {
+            "label": "C",
+            "teks": "menghindari teman yang berbeda budaya"
+          },
+          {
+            "label": "D",
+            "teks": "mengutamakan kelompok sendiri"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 10,
+        "tipe": "pg",
+        "pertanyaan": "Salah satu kewajiban warga negara adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "melanggar peraturan lalu lintas"
+          },
+          {
+            "label": "B",
+            "teks": "menaati hukum yang berlaku"
+          },
+          {
+            "label": "C",
+            "teks": "merusak fasilitas umum"
+          },
+          {
+            "label": "D",
+            "teks": "mengabaikan aturan pemerintah"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 11,
+        "tipe": "pg",
+        "pertanyaan": "Mematuhi peraturan lalu lintas dapat memberikan manfaat berupa ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "meningkatnya kemacetan"
+          },
+          {
+            "label": "B",
+            "teks": "terciptanya keamanan dan ketertiban"
+          },
+          {
+            "label": "C",
+            "teks": "bertambahnya pelanggaran"
+          },
+          {
+            "label": "D",
+            "teks": "terganggunya pengguna jalan"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 12,
+        "tipe": "pg",
+        "pertanyaan": "Apabila hasil musyawarah sudah disepakati bersama, kita sebaiknya ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "menolak hasilnya karena berbeda pendapat"
+          },
+          {
+            "label": "B",
+            "teks": "menerima dan melaksanakan hasilnya dengan tanggung jawab"
+          },
+          {
+            "label": "C",
+            "teks": "memaksakan keputusan pribadi"
+          },
+          {
+            "label": "D",
+            "teks": "meninggalkan kelompok"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 13,
+        "tipe": "pg",
+        "pertanyaan": "Indonesia memiliki keberagaman masyarakat yang terdiri atas ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "satu suku dan satu budaya"
+          },
+          {
+            "label": "B",
+            "teks": "berbagai suku, budaya, dan agama"
+          },
+          {
+            "label": "C",
+            "teks": "masyarakat dengan bahasa yang sama saja"
+          },
+          {
+            "label": "D",
+            "teks": "satu kelompok masyarakat"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 14,
+        "tipe": "pg",
+        "pertanyaan": "Masyarakat yang saling menghormati perbedaan akan menciptakan kehidupan yang ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "penuh pertengkaran"
+          },
+          {
+            "label": "B",
+            "teks": "tidak teratur"
+          },
+          {
+            "label": "C",
+            "teks": "rukun dan damai"
+          },
+          {
+            "label": "D",
+            "teks": "saling bermusuhan"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 15,
+        "tipe": "pg",
+        "pertanyaan": "Ketika tetangga yang berbeda agama sedang merayakan hari besar keagamaannya, sikap kita sebaiknya ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "mengganggu kegiatan ibadahnya"
+          },
+          {
+            "label": "B",
+            "teks": "menghormati dan menjaga ketenangan"
+          },
+          {
+            "label": "C",
+            "teks": "mengejek perayaannya"
+          },
+          {
+            "label": "D",
+            "teks": "melarang mereka merayakannya"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 16,
+        "tipe": "pg",
+        "pertanyaan": "Salah satu cara melestarikan budaya daerah adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "mempelajari kesenian daerah"
+          },
+          {
+            "label": "B",
+            "teks": "melupakan bahasa daerah"
+          },
+          {
+            "label": "C",
+            "teks": "menganggap budaya sendiri paling baik"
+          },
+          {
+            "label": "D",
+            "teks": "menolak kesenian tradisional"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 17,
+        "tipe": "pg",
+        "pertanyaan": "Indonesia terbentang dari Sabang sampai Merauke. Oleh karena itu, seluruh masyarakat harus ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "menjaga keutuhan NKRI"
+          },
+          {
+            "label": "B",
+            "teks": "mementingkan daerah sendiri"
+          },
+          {
+            "label": "C",
+            "teks": "menghindari kerja sama antardaerah"
+          },
+          {
+            "label": "D",
+            "teks": "membedakan masyarakat berdasarkan asal daerah"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 18,
+        "tipe": "pg",
+        "pertanyaan": "Salah satu cara mencegah perpecahan bangsa adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "menyebarkan permusuhan"
+          },
+          {
+            "label": "B",
+            "teks": "menghargai perbedaan dan mempererat persatuan"
+          },
+          {
+            "label": "C",
+            "teks": "memaksakan budaya sendiri"
+          },
+          {
+            "label": "D",
+            "teks": "menolak bekerja sama dengan orang lain"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 19,
+        "tipe": "pg",
+        "pertanyaan": "Contoh gotong royong di lingkungan masyarakat adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "membersihkan lingkungan bersama warga"
+          },
+          {
+            "label": "B",
+            "teks": "membiarkan sampah menumpuk"
+          },
+          {
+            "label": "C",
+            "teks": "menghindari kegiatan warga"
+          },
+          {
+            "label": "D",
+            "teks": "menyerahkan semua pekerjaan kepada satu orang"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 20,
+        "tipe": "pg",
+        "pertanyaan": "Dalam kegiatan gotong royong, terdapat warga dari berbagai suku. Sikap yang tepat adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "bekerja hanya dengan warga satu suku"
+          },
+          {
+            "label": "B",
+            "teks": "membeda-bedakan tugas berdasarkan asal daerah"
+          },
+          {
+            "label": "C",
+            "teks": "bekerja sama tanpa membedakan suku"
+          },
+          {
+            "label": "D",
+            "teks": "menolak bantuan warga yang berbeda budaya"
+          }
+        ],
+        "kunci": "C"
       }
     ],
     "essay": [
@@ -6615,7 +9103,463 @@
             "teks": "menangkap bola yang datang"
           }
         ],
-        "kunci": null
+        "kunci": "B"
+      },
+      {
+        "nomor": 2,
+        "tipe": "pg",
+        "pertanyaan": "Ketika bola datang menggelinding ke arah seorang pemain, pemain tersebut melakukan gerakan menghentikan bola agar ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "bola tidak bergerak menjauh"
+          },
+          {
+            "label": "B",
+            "teks": "bola semakin cepat"
+          },
+          {
+            "label": "C",
+            "teks": "bola melambung tinggi"
+          },
+          {
+            "label": "D",
+            "teks": "bola keluar lapangan"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 3,
+        "tipe": "pg",
+        "pertanyaan": "Dalam permainan bola luber, kombinasi gerakan yang dilakukan pemain adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "melompat, menangkap, dan melempar"
+          },
+          {
+            "label": "B",
+            "teks": "menggiring, menghentikan, dan menendang bola"
+          },
+          {
+            "label": "C",
+            "teks": "berlari, memukul, dan menangkap"
+          },
+          {
+            "label": "D",
+            "teks": "berjalan, melompat, dan melempar"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 4,
+        "tipe": "pg",
+        "pertanyaan": "Permainan berburu bola dalam sangkar melatih kombinasi gerakan ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "berlari, menggiring, dan menendang bola"
+          },
+          {
+            "label": "B",
+            "teks": "melempar, menangkap, dan melompat"
+          },
+          {
+            "label": "C",
+            "teks": "memukul, berlari, dan menangkap"
+          },
+          {
+            "label": "D",
+            "teks": "berjalan, berguling, dan melompat"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 5,
+        "tipe": "pg",
+        "pertanyaan": "Berikut ini yang termasuk bentuk modifikasi permainan sepak bola adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "menambah jumlah peraturan tanpa tujuan"
+          },
+          {
+            "label": "B",
+            "teks": "mengubah alat, jumlah pemain, atau lama permainan"
+          },
+          {
+            "label": "C",
+            "teks": "menghilangkan semua gerakan dasar"
+          },
+          {
+            "label": "D",
+            "teks": "hanya memperbolehkan satu pemain bergerak"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 6,
+        "tipe": "pg",
+        "pertanyaan": "Dalam permainan lempar bola berantai, para pemain perlu bekerja sama agar ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "bola dapat berpindah dari satu pemain ke pemain lain dengan baik"
+          },
+          {
+            "label": "B",
+            "teks": "setiap pemain bermain sendiri-sendiri"
+          },
+          {
+            "label": "C",
+            "teks": "bola tidak boleh berpindah tempat"
+          },
+          {
+            "label": "D",
+            "teks": "permainan segera dihentikan"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 7,
+        "tipe": "pg",
+        "pertanyaan": "Dua gerakan dasar yang banyak digunakan dalam permainan bola tangan adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "menendang dan menghentikan bola"
+          },
+          {
+            "label": "B",
+            "teks": "melempar dan menangkap bola"
+          },
+          {
+            "label": "C",
+            "teks": "memukul dan menendang bola"
+          },
+          {
+            "label": "D",
+            "teks": "menyundul dan menggiring bola"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 8,
+        "tipe": "pg",
+        "pertanyaan": "Dalam permainan double play, pemain melakukan kombinasi gerakan ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "melempar, menangkap, menggiring sambil berlari"
+          },
+          {
+            "label": "B",
+            "teks": "menendang, menyundul, dan melompat"
+          },
+          {
+            "label": "C",
+            "teks": "memukul, menangkap, dan berguling"
+          },
+          {
+            "label": "D",
+            "teks": "berjalan, menendang, dan menghentikan bola"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 9,
+        "tipe": "pg",
+        "pertanyaan": "Dalam latihan lempar bola berantai, pemain akan melempar bola ke arah target. Agar lemparan lebih tepat, pemain sebaiknya ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "melempar tanpa memperhatikan arah target"
+          },
+          {
+            "label": "B",
+            "teks": "memperhatikan posisi target sebelum melempar"
+          },
+          {
+            "label": "C",
+            "teks": "membelakangi target saat melempar"
+          },
+          {
+            "label": "D",
+            "teks": "melempar bola sambil memejamkan mata"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 10,
+        "tipe": "pg",
+        "pertanyaan": "Sikap yang menunjukkan keaktifan saat mengikuti latihan bola tangan adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "tidak mau mencoba gerakan"
+          },
+          {
+            "label": "B",
+            "teks": "meninggalkan kelompok saat latihan"
+          },
+          {
+            "label": "C",
+            "teks": "mengikuti latihan dan mencoba gerakan sesuai arahan"
+          },
+          {
+            "label": "D",
+            "teks": "mengganggu teman yang sedang berlatih"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 11,
+        "tipe": "pg",
+        "pertanyaan": "Gerakan passing bawah dalam permainan bola voli dilakukan dengan menggunakan ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "kedua lengan bagian bawah"
+          },
+          {
+            "label": "B",
+            "teks": "ujung kaki"
+          },
+          {
+            "label": "C",
+            "teks": "kepala"
+          },
+          {
+            "label": "D",
+            "teks": "satu tangan dengan posisi mengepal"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 12,
+        "tipe": "pg",
+        "pertanyaan": "Latihan passing menggunakan net dapat membantu pemain untuk ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "memperkirakan tinggi bola saat melewati net"
+          },
+          {
+            "label": "B",
+            "teks": "menghindari penggunaan kedua tangan"
+          },
+          {
+            "label": "C",
+            "teks": "menghentikan permainan"
+          },
+          {
+            "label": "D",
+            "teks": "memindahkan posisi net"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 13,
+        "tipe": "pg",
+        "pertanyaan": "Perbedaan servis atas dan servis bawah dalam permainan bola voli adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "servis atas dilakukan dengan pukulan dari atas, sedangkan servis bawah dari bawah"
+          },
+          {
+            "label": "B",
+            "teks": "servis atas menggunakan kaki, sedangkan servis bawah menggunakan tangan"
+          },
+          {
+            "label": "C",
+            "teks": "servis atas dilakukan sambil duduk, sedangkan servis bawah sambil berdiri"
+          },
+          {
+            "label": "D",
+            "teks": "servis atas tidak menggunakan bola, sedangkan servis bawah menggunakan bola"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 14,
+        "tipe": "pg",
+        "pertanyaan": "Dalam latihan servis bola voli, pemain berlatih melakukan servis atas dan servis bawah secara bergantian. Tujuan latihan tersebut adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "membiasakan pemain melakukan kedua jenis servis"
+          },
+          {
+            "label": "B",
+            "teks": "menghindari latihan menggunakan bola"
+          },
+          {
+            "label": "C",
+            "teks": "mengganti permainan bola voli menjadi sepak bola"
+          },
+          {
+            "label": "D",
+            "teks": "mengurangi gerakan tangan pemain"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 15,
+        "tipe": "pg",
+        "pertanyaan": "Salah satu bentuk modifikasi permainan bola voli yang terdapat dalam materi adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "menggunakan bola plastik"
+          },
+          {
+            "label": "B",
+            "teks": "mengganti bola dengan batu"
+          },
+          {
+            "label": "C",
+            "teks": "menghilangkan seluruh pemain"
+          },
+          {
+            "label": "D",
+            "teks": "bermain tanpa menggunakan lapangan"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 16,
+        "tipe": "pg",
+        "pertanyaan": "Dalam latihan serpuk 1 bulu tangkis, gerakan yang dilakukan adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "servis pendek backhand dan pukulan panjang forehand"
+          },
+          {
+            "label": "B",
+            "teks": "servis panjang forehand dan pukulan pendek backhand"
+          },
+          {
+            "label": "C",
+            "teks": "servis atas dan passing bawah"
+          },
+          {
+            "label": "D",
+            "teks": "pukulan bola menggunakan kaki"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 17,
+        "tipe": "pg",
+        "pertanyaan": "Dalam latihan serpuk 2 bulu tangkis, setelah melakukan servis panjang forehand, pemain bergerak ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "mundur tiga langkah"
+          },
+          {
+            "label": "B",
+            "teks": "maju tiga langkah"
+          },
+          {
+            "label": "C",
+            "teks": "berlari ke samping lapangan"
+          },
+          {
+            "label": "D",
+            "teks": "diam di tempat"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 18,
+        "tipe": "pg",
+        "pertanyaan": "Pegangan raket yang digunakan pada latihan serpuk 1 dan serpuk 2 secara berurutan adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "forehand dan forehand"
+          },
+          {
+            "label": "B",
+            "teks": "backhand dan forehand"
+          },
+          {
+            "label": "C",
+            "teks": "backhand dan backhand"
+          },
+          {
+            "label": "D",
+            "teks": "forehand dan backhand"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 19,
+        "tipe": "pg",
+        "pertanyaan": "Salah satu aturan modifikasi permainan bulu tangkis dalam materi adalah ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "permainan harus dilakukan oleh satu orang saja"
+          },
+          {
+            "label": "B",
+            "teks": "kok boleh dioper dua kali antarteman sebelum dikembalikan ke lapangan lawan"
+          },
+          {
+            "label": "C",
+            "teks": "pemain tidak boleh bekerja sama"
+          },
+          {
+            "label": "D",
+            "teks": "permainan tidak menggunakan kok"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 20,
+        "tipe": "pg",
+        "pertanyaan": "Dalam permainan bulu tangkis yang dimodifikasi menjadi tiga pemain dalam satu tim, kerja sama dapat dilakukan dengan cara ....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "setiap pemain berusaha menguasai kok sendiri"
+          },
+          {
+            "label": "B",
+            "teks": "mengoper kok kepada teman satu tim sebelum mengembalikannya ke lawan"
+          },
+          {
+            "label": "C",
+            "teks": "membiarkan kok jatuh tanpa usaha"
+          },
+          {
+            "label": "D",
+            "teks": "meninggalkan lapangan saat permainan berlangsung"
+          }
+        ],
+        "kunci": "B"
       }
     ],
     "essay": []
@@ -7136,6 +10080,36 @@
         "nomor": 25,
         "tipe": "essay",
         "pertanyaan": "Jelaskan pengertian relief, sebutkan dua jenis relief, dan jelaskan dua teknik untuk membuat relief!",
+        "opsi": []
+      },
+      {
+        "nomor": 21,
+        "tipe": "essay",
+        "pertanyaan": "Proporsi adalah perbandingan ukuran antarbagian objek agar tampak sesuai dan seimbang. Komposisi adalah pengaturan atau penempatan objek dalam bidang gambar. Komposisi dapat berupa simetris, asimetris, atau sentral.",
+        "opsi": []
+      },
+      {
+        "nomor": 22,
+        "tipe": "essay",
+        "pertanyaan": "Contoh jawaban: (1) Arsir: membuat garis sejajar atau menyilang berulang untuk memberi kesan gelap terang. (2) Dussel: menggosok goresan pensil agar menghasilkan gradasi. (3) Pointilis: membentuk objek dengan titik-titik berulang. Jawaban lain yang sesuai, seperti blok, garis/linier, atau sketsa, dapat diterima.",
+        "opsi": []
+      },
+      {
+        "nomor": 23,
+        "tipe": "essay",
+        "pertanyaan": "Kolase adalah karya seni dengan menempelkan berbagai bahan pada suatu bidang. Bahan alam: daun kering, biji-bijian, kulit kayu, kulit buah, atau bebatuan. Manfaat: meningkatkan kreativitas, melatih ketekunan, dan menumbuhkan kepedulian terhadap lingkungan.",
+        "opsi": []
+      },
+      {
+        "nomor": 24,
+        "tipe": "essay",
+        "pertanyaan": "Menyiapkan alat dan bahan; mengumpulkan serta menyiapkan daun; membuat pola burung pada kertas; memotong daun sesuai pola; menempelkan potongan daun mengikuti pola hingga selesai. Urutan dan uraian yang setara dapat diterima.",
+        "opsi": []
+      },
+      {
+        "nomor": 25,
+        "tipe": "essay",
+        "pertanyaan": "Relief adalah karya seni ukir pada media yang umumnya memiliki permukaan keras. Jenisnya antara lain relief tinggi, rendah, dangkal, dan tenggelam. Tekniknya antara lain memahat pada bahan keras, membutsir pada bahan lunak, atau mencetak dengan bahan cair yang dapat mengeras. C. Pedoman Penskoran",
         "opsi": []
       }
     ]

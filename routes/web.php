@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\HasilUjianController;
+use App\Http\Controllers\Admin\PaketController;
+use App\Http\Controllers\Admin\SiswaController;
+use App\Http\Controllers\Admin\UjianController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +30,12 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/hasil', [HasilUjianController::class, 'index'])->name('hasil.index');
         Route::get('/hasil/{attempt}', [HasilUjianController::class, 'show'])->name('hasil.show');
         Route::patch('/hasil/{attempt}/nilai', [HasilUjianController::class, 'nilaiEssay'])->name('hasil.nilai');
+
+        Route::get('/ujian', [UjianController::class, 'index'])->name('ujian.index');
+        Route::get('/ujian/{ujian}', [UjianController::class, 'show'])->name('ujian.show');
+
+        Route::get('/paket', [PaketController::class, 'index'])->name('paket.index');
+        Route::get('/siswa', [SiswaController::class, 'index'])->name('siswa.index');
     });
 
 Route::middleware('auth')->group(function () {

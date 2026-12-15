@@ -120,6 +120,11 @@ class PasSeeder extends Seeder
 
                     $urutan++;
                 }
+
+                // Hapus soal sisa jika urutan sebelumnya lebih panjang
+                Soal::where('ujian_id', $ujian->id)
+                    ->where('urutan', '>=', $urutan)
+                    ->delete();
             }
 
             // 3. Demo Siswa
