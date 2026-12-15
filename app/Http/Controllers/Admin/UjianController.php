@@ -7,6 +7,7 @@ use App\Models\Kelas;
 use App\Models\MataPelajaran;
 use App\Models\Paket;
 use App\Models\Ujian;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -56,6 +57,7 @@ class UjianController extends Controller
             ->when($mapelId, fn ($q) => $q->where('mata_pelajaran_id', $mapelId))
             ->orderBy('paket_id')
             ->orderBy('kelas_id')
+            ->orderBy('urutan')
             ->orderBy('mata_pelajaran_id')
             ->paginate(20)
             ->withQueryString();
@@ -85,5 +87,21 @@ class UjianController extends Controller
         return view('admin.ujian.show', [
             'ujian' => $ujian,
         ]);
+    }
+
+    public function updateUrutan(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'urutan' => ['required', 'array'],
+            'urutan.*' => ['required', 'integer', 'min:1'],
+        ]);
+
+        foreach ($validated['urutan'] as $ujianId => $urutan) {
+            Ujian::where('id', (int) $ujianId)->update([
+                'urutan' => (int) $urutan,
+            ]);
+        }
+
+        return back()->with('status', 'Urutan ujian disimpan');
     }
 }

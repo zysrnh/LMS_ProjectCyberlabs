@@ -7,14 +7,6 @@
             return $a && in_array($a->status, ['selesai', 'menunggu_penilaian'], true);
         })->count();
         $belumCount = $totalMapel - $berlangsungCount - $selesaiCount;
-
-        $sortedUjian = $ujianList->sortBy(function ($u) use ($attempts) {
-            $a = $attempts->get($u->id);
-            if (! $a) {
-                return 1;
-            }
-            return $a->status === 'berlangsung' ? 0 : 2;
-        })->values();
     @endphp
 
     <div class="mb-6">
@@ -61,7 +53,7 @@
     </div>
 
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        @forelse ($sortedUjian as $ujian)
+        @forelse ($ujianList as $ujian)
             @php
                 $attempt = $attempts->get($ujian->id);
                 $status = $attempt ? $attempt->status : 'belum';

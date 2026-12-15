@@ -100,6 +100,7 @@ class SiswaUjianController extends Controller
                 'soal as essay_count' => fn ($q) => $q->where('tipe', 'essay'),
                 'soal as video_count' => fn ($q) => $q->where('tipe', 'video'),
             ])
+            ->orderBy('urutan')
             ->orderBy('mata_pelajaran_id')
             ->get();
 

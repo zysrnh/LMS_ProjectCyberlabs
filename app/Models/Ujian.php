@@ -10,7 +10,7 @@ class Ujian extends Model
 {
     protected $table = 'ujian';
 
-    protected $fillable = ['paket_id', 'kelas_id', 'mata_pelajaran_id', 'durasi_menit', 'is_active'];
+    protected $fillable = ['paket_id', 'kelas_id', 'mata_pelajaran_id', 'durasi_menit', 'urutan', 'is_active'];
 
     protected function casts(): array
     {
