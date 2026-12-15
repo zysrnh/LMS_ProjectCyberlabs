@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ $title ?? 'Admin' }} — {{ config('app.name', 'LMS Sekolah') }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="min-h-screen bg-white font-sans text-[15px] leading-[1.6] text-gray-900 antialiased">
+    <div class="flex min-h-screen flex-col lg:flex-row">
+        {{-- Header mobile --}}
+        <header class="flex h-14 items-center justify-between border-b border-gray-200 bg-white px-4 lg:hidden">
+            <span class="text-[15px] font-semibold text-navy-900">{{ config('app.name', 'LMS Sekolah') }}</span>
+            <div class="flex items-center gap-4">
+                <a href="{{ route('admin.hasil.index') }}" class="text-[14px] font-medium {{ request()->routeIs('admin.hasil.*') ? 'text-indigo-600' : 'text-gray-500' }}">
+                    Hasil ujian
+                </a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="text-[14px] text-gray-500 hover:text-navy-900">Keluar</button>
+                </form>
+            </div>
+        </header>
+
+        {{-- Sidebar desktop --}}
+        <aside class="hidden w-[200px] shrink-0 flex-col justify-between border-r border-gray-200 bg-white p-4 lg:flex">
+            <div>
+                <div class="mb-6 px-3 pt-2">
+                    <span class="text-[15px] font-semibold text-navy-900">{{ config('app.name', 'LMS Sekolah') }}</span>
+                </div>
+                <nav class="space-y-1">
+                    <a
+                        href="{{ route('admin.hasil.index') }}"
+                        class="block rounded px-3 py-2 text-[14px] font-medium transition duration-150 {{ request()->routeIs('admin.hasil.*') ? 'bg-indigo-50 text-indigo-600' : 'text-gray-500 hover:bg-gray-50 hover:text-navy-900' }}"
+                    >
+                        Hasil ujian
+                    </a>
+                </nav>
+            </div>
+
+            <div class="border-t border-gray-200 pt-4">
+                <p class="mb-2 truncate px-3 text-[13px] text-gray-500">{{ auth()->user()->name }}</p>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button
+                        type="submit"
+                        class="w-full rounded px-3 py-2 text-left text-[14px] text-gray-500 transition duration-150 hover:bg-gray-50 hover:text-navy-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2"
+                    >
+                        Keluar
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        {{-- Main content --}}
+        <main class="flex-1 p-4 sm:p-8">
+            <div class="mx-auto w-full max-w-admin">
+                {{ $slot }}
+            </div>
+        </main>
+    </div>
+
+    @if (session('status'))
+        <div
+            x-data="{ show: true }"
+            x-init="setTimeout(() => show = false, 3000)"
+            x-show="show"
+            x-transition.opacity.duration.150ms
+            class="fixed bottom-6 right-6 z-50 rounded bg-navy-900 px-4 py-2.5 text-[14px] font-medium text-white"
+        >
+            {{ session('status') }}
+        </div>
+    @endif
+</body>
+</html>
