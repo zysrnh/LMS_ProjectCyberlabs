@@ -1,0 +1,362 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Attempt;
+use App\Models\Jawaban;
+use App\Models\Kelas;
+use App\Models\OpsiSoal;
+use App\Models\Paket;
+use App\Models\Soal;
+use App\Models\Ujian;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class SiswaUjianController extends Controller
+{
+    public function identitas(): View
+    {
+        $paketList = Paket::query()
+            ->where('is_active', true)
+            ->with(['kelas' => fn ($q) => $q->orderBy('nama')])
+            ->orderBy('nama')
+            ->get();
+
+        $siswa = $this->currentSiswa();
+
+        return view('siswa.identitas', [
+            'paketList' => $paketList,
+            'siswa' => $siswa,
+        ]);
+    }
+
+    public function simpanIdentitas(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'nis' => ['required', 'string', 'max:50'],
+            'paket_id' => ['required', 'exists:paket,id'],
+            'kelas_id' => [
+                'required',
+                Rule::exists('kelas', 'id')->where('paket_id', $request->integer('paket_id')),
+            ],
+        ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'nis.required' => 'NIS wajib diisi.',
+            'paket_id.required' => 'Pilih paket terlebih dahulu.',
+            'kelas_id.required' => 'Pilih kelas terlebih dahulu.',
+            'kelas_id.exists' => 'Kelas tidak sesuai dengan paket yang dipilih.',
+        ]);
+
+        $nis = trim($validated['nis']);
+        $existing = User::where('nis', $nis)->first();
+
+        if ($existing && $existing->role !== 'siswa') {
+            return back()
+                ->withErrors(['nis' => 'NIS ini sudah terdaftar untuk akun non-siswa.'])
+                ->withInput();
+        }
+
+        $siswa = User::updateOrCreate(
+            ['nis' => $nis],
+            [
+                'name' => trim($validated['name']),
+                'role' => 'siswa',
+                'kelas_id' => (int) $validated['kelas_id'],
+                'password' => $existing?->password ?? bcrypt($nis),
+            ]
+        );
+
+        session(['siswa_id' => $siswa->id]);
+
+        return redirect()->route('ujian.mapel');
+    }
+
+    public function gantiIdentitas(): RedirectResponse
+    {
+        session()->forget('siswa_id');
+
+        return redirect()->route('ujian.identitas');
+    }
+
+    public function mapel(): View|RedirectResponse
+    {
+        $siswa = $this->currentSiswa();
+        if (! $siswa || ! $siswa->kelas_id) {
+            return redirect()->route('ujian.identitas');
+        }
+
+        $siswa->load('kelas.paket');
+
+        $ujianList = Ujian::query()
+            ->where('kelas_id', $siswa->kelas_id)
+            ->where('is_active', true)
+            ->whereHas('soal')
+            ->with(['mataPelajaran'])
+            ->withCount([
+                'soal as pg_count' => fn ($q) => $q->where('tipe', 'pg'),
+                'soal as essay_count' => fn ($q) => $q->where('tipe', 'essay'),
+            ])
+            ->orderBy('mata_pelajaran_id')
+            ->get();
+
+        $attempts = Attempt::query()
+            ->where('user_id', $siswa->id)
+            ->whereIn('ujian_id', $ujianList->pluck('id'))
+            ->get()
+            ->keyBy('ujian_id');
+
+        // Auto-finalize expired attempts if any
+        foreach ($attempts as $attempt) {
+            if ($attempt->status === 'berlangsung' && $attempt->ends_at && now()->gte($attempt->ends_at)) {
+                $this->finalizeAttempt($attempt);
+                $attempt->refresh();
+            }
+        }
+
+        return view('siswa.mapel', [
+            'siswa' => $siswa,
+            'ujianList' => $ujianList,
+            'attempts' => $attempts,
+        ]);
+    }
+
+    public function mulai(Ujian $ujian): RedirectResponse
+    {
+        $siswa = $this->currentSiswa();
+        if (! $siswa || ! $siswa->kelas_id) {
+            return redirect()->route('ujian.identitas');
+        }
+
+        if (! $ujian->is_active || $ujian->kelas_id !== $siswa->kelas_id) {
+            abort(403, 'Ujian tidak tersedia untuk kelas Anda.');
+        }
+
+        $attempt = Attempt::firstOrCreate(
+            [
+                'user_id' => $siswa->id,
+                'ujian_id' => $ujian->id,
+            ],
+            [
+                'started_at' => now(),
+                'ends_at' => now()->addMinutes($ujian->durasi_menit),
+                'status' => 'berlangsung',
+            ]
+        );
+
+        if ($attempt->status !== 'berlangsung') {
+            return redirect()->route('ujian.mapel');
+        }
+
+        if ($attempt->ends_at && now()->gte($attempt->ends_at)) {
+            $this->finalizeAttempt($attempt);
+
+            return redirect()->route('ujian.selesai.view', $attempt);
+        }
+
+        return redirect()->route('ujian.kerjakan', $attempt);
+    }
+
+    public function kerjakan(Attempt $attempt): View|RedirectResponse
+    {
+        $siswa = $this->currentSiswa();
+        if (! $siswa || $attempt->user_id !== $siswa->id) {
+            return redirect()->route('ujian.identitas');
+        }
+
+        if ($attempt->status !== 'berlangsung') {
+            return redirect()->route('ujian.selesai.view', $attempt);
+        }
+
+        if ($attempt->ends_at && now()->gte($attempt->ends_at)) {
+            $this->finalizeAttempt($attempt);
+
+            return redirect()->route('ujian.selesai.view', $attempt);
+        }
+
+        $attempt->load(['ujian.mataPelajaran', 'ujian.kelas', 'ujian.paket']);
+
+        // Never send kunci, pembahasan, or is_benar to the student browser
+        $soalList = Soal::query()
+            ->where('ujian_id', $attempt->ujian_id)
+            ->select(['id', 'ujian_id', 'tipe', 'pertanyaan', 'bobot', 'urutan'])
+            ->with(['opsi' => fn ($q) => $q->select(['id', 'soal_id', 'label', 'teks'])->orderBy('label')])
+            ->orderBy('urutan')
+            ->get();
+
+        $jawabanList = Jawaban::query()
+            ->where('attempt_id', $attempt->id)
+            ->get(['soal_id', 'opsi_id', 'teks', 'is_ragu'])
+            ->keyBy('soal_id');
+
+        $questionsPayload = $soalList->map(function ($soal) use ($jawabanList) {
+            $j = $jawabanList->get($soal->id);
+
+            return [
+                'id' => $soal->id,
+                'urutan' => $soal->urutan,
+                'tipe' => $soal->tipe,
+                'pertanyaan' => $soal->pertanyaan,
+                'opsi' => $soal->opsi->map(fn ($o) => [
+                    'id' => $o->id,
+                    'label' => $o->label,
+                    'teks' => $o->teks,
+                ])->values(),
+                'opsi_id' => $j?->opsi_id,
+                'teks' => $j?->teks ?? '',
+                'is_ragu' => (bool) ($j?->is_ragu ?? false),
+            ];
+        })->values();
+
+        $remainingSeconds = max(0, (int) now()->diffInSeconds($attempt->ends_at, false));
+
+        return view('siswa.kerjakan', [
+            'siswa' => $siswa,
+            'attempt' => $attempt,
+            'questions' => $questionsPayload,
+            'remainingSeconds' => $remainingSeconds,
+        ]);
+    }
+
+    public function simpanJawaban(Request $request, Attempt $attempt): JsonResponse
+    {
+        $siswa = $this->currentSiswa();
+        if (! $siswa || $attempt->user_id !== $siswa->id) {
+            return response()->json(['message' => 'Sesi siswa tidak valid.'], 403);
+        }
+
+        if ($attempt->status !== 'berlangsung') {
+            return response()->json(['message' => 'Ujian sudah selesai.'], 409);
+        }
+
+        if ($attempt->ends_at && now()->gte($attempt->ends_at)) {
+            $this->finalizeAttempt($attempt);
+
+            return response()->json(['message' => 'Waktu ujian habis.', 'expired' => true], 409);
+        }
+
+        $validated = $request->validate([
+            'soal_id' => [
+                'required',
+                Rule::exists('soal', 'id')->where('ujian_id', $attempt->ujian_id),
+            ],
+            'opsi_id' => ['nullable', 'integer'],
+            'teks' => ['nullable', 'string'],
+            'is_ragu' => ['sometimes', 'boolean'],
+        ]);
+
+        if (! empty($validated['opsi_id'])) {
+            $validOpsi = OpsiSoal::where('id', $validated['opsi_id'])
+                ->where('soal_id', $validated['soal_id'])
+                ->exists();
+
+            if (! $validOpsi) {
+                return response()->json(['message' => 'Opsi tidak valid untuk soal ini.'], 422);
+            }
+        }
+
+        Jawaban::updateOrCreate(
+            [
+                'attempt_id' => $attempt->id,
+                'soal_id' => $validated['soal_id'],
+            ],
+            [
+                'opsi_id' => $validated['opsi_id'] ?? null,
+                'teks' => $validated['teks'] ?? null,
+                'is_ragu' => (bool) ($validated['is_ragu'] ?? false),
+            ]
+        );
+
+        return response()->json([
+            'ok' => true,
+            'saved_at' => now()->toIso8601String(),
+        ]);
+    }
+
+    public function submitUjian(Request $request, Attempt $attempt): RedirectResponse|JsonResponse
+    {
+        $siswa = $this->currentSiswa();
+        if (! $siswa || $attempt->user_id !== $siswa->id) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Sesi siswa tidak valid.'], 403);
+            }
+
+            return redirect()->route('ujian.identitas');
+        }
+
+        if ($attempt->status === 'berlangsung') {
+            $this->finalizeAttempt($attempt);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'redirect' => route('ujian.selesai.view', $attempt),
+            ]);
+        }
+
+        return redirect()->route('ujian.selesai.view', $attempt);
+    }
+
+    public function selesaiView(Attempt $attempt): View|RedirectResponse
+    {
+        $siswa = $this->currentSiswa();
+        if (! $siswa || $attempt->user_id !== $siswa->id) {
+            return redirect()->route('ujian.identitas');
+        }
+
+        $attempt->load(['ujian.mataPelajaran', 'ujian.kelas', 'ujian.paket']);
+
+        return view('siswa.selesai', [
+            'siswa' => $siswa,
+            'attempt' => $attempt,
+        ]);
+    }
+
+    private function currentSiswa(): ?User
+    {
+        $siswaId = session('siswa_id');
+        if (! $siswaId) {
+            return null;
+        }
+
+        return User::where('id', $siswaId)->where('role', 'siswa')->first();
+    }
+
+    private function finalizeAttempt(Attempt $attempt): void
+    {
+        DB::transaction(function () use ($attempt) {
+            $locked = Attempt::where('id', $attempt->id)->lockForUpdate()->first();
+            if (! $locked || $locked->status !== 'berlangsung') {
+                return;
+            }
+
+            $locked->load(['ujian.soal', 'jawaban.opsi']);
+            $jawabanBySoal = $locked->jawaban->keyBy('soal_id');
+
+            $nilaiPg = 0.0;
+            foreach ($locked->ujian->soal->where('tipe', 'pg') as $soalPg) {
+                $jawab = $jawabanBySoal->get($soalPg->id);
+                if ($jawab && $jawab->opsi && $jawab->opsi->is_benar) {
+                    $nilaiPg += (float) $soalPg->bobot;
+                }
+            }
+
+            $adaEssay = $locked->ujian->soal->contains('tipe', 'essay');
+            $totalBobot = (float) $locked->ujian->soal->sum('bobot');
+            $nilaiAkhir = $totalBobot > 0 ? round(($nilaiPg / $totalBobot) * 100, 2) : 0.0;
+
+            $locked->update([
+                'submitted_at' => now(),
+                'status' => $adaEssay ? 'menunggu_penilaian' : 'selesai',
+                'nilai_pg' => $nilaiPg,
+                'nilai_akhir' => $nilaiAkhir,
+            ]);
+        });
+    }
+}

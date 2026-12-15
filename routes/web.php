@@ -6,16 +6,21 @@ use App\Http\Controllers\Admin\PaketController;
 use App\Http\Controllers\Admin\SiswaController;
 use App\Http\Controllers\Admin\UjianController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SiswaUjianController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    if (auth()->check()) {
-        return redirect()->route('dashboard');
-    }
+// Alur Ujian Siswa (tanpa login password, pakai NIS sebagai kode unik)
+Route::get('/', [SiswaUjianController::class, 'identitas'])->name('ujian.identitas');
+Route::post('/ujian/identitas', [SiswaUjianController::class, 'simpanIdentitas'])->name('ujian.identitas.simpan');
+Route::post('/ujian/ganti-identitas', [SiswaUjianController::class, 'gantiIdentitas'])->name('ujian.identitas.ganti');
+Route::get('/ujian/mapel', [SiswaUjianController::class, 'mapel'])->name('ujian.mapel');
+Route::post('/ujian/{ujian}/mulai', [SiswaUjianController::class, 'mulai'])->name('ujian.mulai');
+Route::get('/ujian/{attempt}/kerjakan', [SiswaUjianController::class, 'kerjakan'])->name('ujian.kerjakan');
+Route::post('/ujian/{attempt}/simpan', [SiswaUjianController::class, 'simpanJawaban'])->name('ujian.simpan');
+Route::post('/ujian/{attempt}/selesai', [SiswaUjianController::class, 'submitUjian'])->name('ujian.submit');
+Route::get('/ujian/{attempt}/selesai', [SiswaUjianController::class, 'selesaiView'])->name('ujian.selesai.view');
 
-    return redirect()->route('login');
-});
-
+// Redirect dashboard setelah login Breeze (Admin / Guru)
 Route::get('/dashboard', function () {
     $user = auth()->user();
 
@@ -27,7 +32,7 @@ Route::get('/dashboard', function () {
         return redirect()->route('admin.hasil.index');
     }
 
-    return view('dashboard');
+    return redirect()->route('ujian.identitas');
 })->middleware(['auth'])->name('dashboard');
 
 Route::middleware(['auth', 'role:admin,guru'])
