@@ -3,6 +3,7 @@
 
     <div
         x-data="examApp({
+            attemptId: {{ $attempt->id }},
             questions: @js($questions),
             remainingSeconds: {{ $remainingSeconds }},
             saveUrl: @js(route('ujian.simpan', $attempt)),
@@ -23,6 +24,12 @@
                 </div>
 
                 <div class="flex shrink-0 items-center gap-4">
+                    <span
+                        x-show="violations > 0"
+                        x-cloak
+                        class="text-[13px] font-medium tabular-nums text-orange-500"
+                        x-text="'Pelanggaran ' + violations + '/3'"
+                    ></span>
                     <span class="text-[13px] text-gray-500" x-text="saveLabel"></span>
                     <span
                         class="text-[16px] font-semibold tabular-nums"
@@ -248,6 +255,32 @@
             </div>
         </div>
 
+        {{-- Modal peringatan pelanggaran (1/3 dan 2/3) --}}
+        <div
+            x-show="showViolationModal"
+            x-cloak
+            class="fixed inset-0 z-50 flex items-center justify-center bg-navy-900/40 p-4"
+        >
+            <div class="w-full max-w-[400px] rounded-lg bg-white p-6">
+                <div class="mb-3 rounded border border-orange-500 bg-orange-50 px-3 py-2 text-[13px] font-medium text-orange-500">
+                    Peringatan pelanggaran (<span class="tabular-nums" x-text="violations"></span>/3)
+                </div>
+                <h2 class="mb-2 text-[18px] font-semibold text-navy-900">Jangan tinggalkan halaman ujian</h2>
+                <p class="mb-6 text-[14px] text-gray-500">
+                    Anda terdeteksi berpindah tab atau keluar dari jendela ujian. Jika mencapai 3 pelanggaran, ujian akan otomatis dikirim tanpa pengecualian.
+                </p>
+                <div class="flex justify-end">
+                    <button
+                        type="button"
+                        @click="showViolationModal = false"
+                        class="h-[44px] rounded bg-navy-900 px-5 text-[14px] font-medium text-white transition duration-150 hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2"
+                    >
+                        Saya mengerti
+                    </button>
+                </div>
+            </div>
+        </div>
+
         {{-- Modal konfirmasi submit --}}
         <div
             x-show="showSubmitModal"
@@ -291,6 +324,7 @@
     <script>
         function examApp(config) {
             return {
+                attemptId: config.attemptId,
                 questions: config.questions,
                 currentIndex: 0,
                 remaining: config.remainingSeconds,
@@ -299,6 +333,9 @@
                 countdownTimer: null,
                 showMobileNav: false,
                 showSubmitModal: false,
+                showViolationModal: false,
+                violations: Number(localStorage.getItem('exam_violations_' + config.attemptId) || 0),
+                lastViolationAt: 0,
                 submitting: false,
 
                 get currentQuestion() {
@@ -322,6 +359,21 @@
                 },
 
                 init() {
+                    if (this.violations >= 3) {
+                        this.submitExam(true);
+                        return;
+                    }
+
+                    document.addEventListener('visibilitychange', () => {
+                        if (document.hidden) {
+                            this.registerViolation();
+                        }
+                    });
+
+                    window.addEventListener('blur', () => {
+                        this.registerViolation();
+                    });
+
                     this.countdownTimer = setInterval(() => {
                         if (this.remaining > 0) {
                             this.remaining--;
@@ -331,6 +383,25 @@
                             this.submitExam(true);
                         }
                     }, 1000);
+                },
+
+                registerViolation() {
+                    if (this.submitting) return;
+                    const now = Date.now();
+                    if (now - this.lastViolationAt < 500) return;
+                    this.lastViolationAt = now;
+
+                    this.violations += 1;
+                    localStorage.setItem('exam_violations_' + this.attemptId, String(this.violations));
+
+                    if (this.violations >= 3) {
+                        this.showViolationModal = false;
+                        this.showSubmitModal = false;
+                        this.submitExam(true);
+                        return;
+                    }
+
+                    this.showViolationModal = true;
                 },
 
                 isAnswered(q) {
@@ -423,6 +494,7 @@
                         });
                         const data = await res.json();
                         if (data.redirect) {
+                            localStorage.removeItem('exam_violations_' + this.attemptId);
                             window.location.href = data.redirect;
                             return;
                         }
