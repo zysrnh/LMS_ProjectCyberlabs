@@ -94,10 +94,8 @@
             <thead>
                 <tr class="border-b border-[#E5ECF6] bg-[#F7F9FC] text-[12px] font-semibold uppercase tracking-wide text-gray-500">
                     <th class="px-5 py-3.5">Siswa</th>
-                    <th class="px-4 py-3.5">Kelas</th>
-                    <th class="px-4 py-3.5">Mata pelajaran</th>
-                    <th class="px-4 py-3.5 text-right">PG</th>
-                    <th class="px-4 py-3.5 text-right">Essay</th>
+                    <th class="px-4 py-3.5">Ujian</th>
+                    <th class="px-4 py-3.5 text-right">PG / Essay</th>
                     <th class="px-4 py-3.5 text-right">Nilai akhir</th>
                     <th class="px-4 py-3.5">Status</th>
                     <th class="px-5 py-3.5 text-right">Aksi</th>
@@ -105,17 +103,18 @@
             </thead>
             <tbody class="divide-y divide-[#E5ECF6] text-[14px]">
                 @forelse ($attempts as $attempt)
-                    <tr class="h-[56px] transition duration-150 hover:bg-[#F7F9FC]">
+                    <tr class="h-[58px] transition duration-150 hover:bg-[#F7F9FC]">
                         <td class="px-5 py-3 font-medium text-gray-900">
                             {{ $attempt->user->name }}
                         </td>
-                        <td class="px-4 py-3 text-gray-600">{{ $attempt->ujian->kelas->nama }}</td>
-                        <td class="px-4 py-3 text-gray-900">{{ $attempt->ujian->mataPelajaran->nama }}</td>
-                        <td class="px-4 py-3 text-right tabular-nums text-gray-700">
-                            {{ $attempt->nilai_pg !== null ? number_format($attempt->nilai_pg, 1) : '—' }}
+                        <td class="px-4 py-3">
+                            <div class="font-medium text-gray-900">{{ $attempt->ujian->mataPelajaran->nama }}</div>
+                            <div class="text-[12px] text-gray-500">{{ $attempt->ujian->kelas->nama }}</div>
                         </td>
-                        <td class="px-4 py-3 text-right tabular-nums text-gray-700">
-                            {{ $attempt->nilai_essay !== null ? number_format($attempt->nilai_essay, 1) : '—' }}
+                        <td class="px-4 py-3 text-right text-[13px] tabular-nums text-gray-600">
+                            <span>{{ $attempt->nilai_pg !== null ? number_format($attempt->nilai_pg, 1) : '—' }}</span>
+                            <span class="mx-1 text-gray-300">/</span>
+                            <span>{{ $attempt->nilai_essay !== null ? number_format($attempt->nilai_essay, 1) : '—' }}</span>
                         </td>
                         <td class="px-4 py-3 text-right font-semibold tabular-nums text-navy-900">
                             {{ $attempt->nilai_akhir !== null ? number_format($attempt->nilai_akhir, 1) : '—' }}
@@ -149,7 +148,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="px-5 py-12 text-center text-[14px] text-gray-500">
+                        <td colspan="6" class="px-5 py-12 text-center text-[14px] text-gray-500">
                             Belum ada data hasil ujian.
                         </td>
                     </tr>
@@ -159,8 +158,32 @@
     </div>
 
     @if ($attempts->hasPages())
-        <div class="mt-4">
-            {{ $attempts->links() }}
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-[13px] text-gray-500">
+                Menampilkan {{ $attempts->firstItem() }}–{{ $attempts->lastItem() }} dari {{ $attempts->total() }} hasil
+            </p>
+            <div class="flex items-center gap-1.5">
+                @if ($attempts->onFirstPage())
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5ECF6] bg-white text-gray-300">‹</span>
+                @else
+                    <a href="{{ $attempts->previousPageUrl() }}" class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5ECF6] bg-white text-gray-600 transition hover:border-[#71A9DB] hover:text-[#1860C3]">‹</a>
+                @endif
+
+                @for ($p = 1; $p <= $attempts->lastPage(); $p++)
+                    <a
+                        href="{{ $attempts->url($p) }}"
+                        class="flex h-9 w-9 items-center justify-center rounded-xl text-[13px] font-semibold transition {{ $p === $attempts->currentPage() ? 'bg-[#1860C3] text-white' : 'border border-[#E5ECF6] bg-white text-gray-700 hover:border-[#71A9DB] hover:text-[#1860C3]' }}"
+                    >
+                        {{ $p }}
+                    </a>
+                @endfor
+
+                @if ($attempts->hasMorePages())
+                    <a href="{{ $attempts->nextPageUrl() }}" class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5ECF6] bg-white text-gray-600 transition hover:border-[#71A9DB] hover:text-[#1860C3]">›</a>
+                @else
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5ECF6] bg-white text-gray-300">›</span>
+                @endif
+            </div>
         </div>
     @endif
 </x-admin-layout>

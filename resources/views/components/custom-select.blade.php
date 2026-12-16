@@ -14,7 +14,8 @@
 
 @php
     $inputId = $id ?? $name;
-    $valExpr = $modelExpr ?: 'localValue';
+    $jsValExpr = $modelExpr ?: 'this.localValue';
+    $tplValExpr = $modelExpr ?: 'localValue';
     $optsExpr = $optionsExpr ?: 'staticOptions';
     $isSearchable = $searchable ?? (count($options) > 6);
 @endphp
@@ -35,16 +36,16 @@
             return this.allOptions.filter(o => String(o.label).toLowerCase().includes(q));
         },
         get selectedLabel() {
-            const val = String({{ $valExpr }} ?? '');
+            const val = String({{ $jsValExpr }} ?? '');
             const found = this.allOptions.find(o => String(o.value) === val);
             return found ? found.label : @js($placeholder);
         },
         get hasSelection() {
-            const val = String({{ $valExpr }} ?? '');
+            const val = String({{ $jsValExpr }} ?? '');
             return this.allOptions.some(o => String(o.value) === val && val !== '');
         },
         pick(opt) {
-            {{ $valExpr }} = String(opt.value);
+            {{ $jsValExpr }} = String(opt.value);
             this.open = false;
             this.search = '';
             this.$nextTick(() => {
@@ -55,7 +56,7 @@
     @click.outside="open = false; search = ''"
     @keydown.escape.window="open = false; search = ''"
 >
-    <input type="hidden" id="{{ $inputId }}" name="{{ $name }}" :value="{{ $valExpr }}">
+    <input type="hidden" id="{{ $inputId }}" name="{{ $name }}" :value="{{ $tplValExpr }}">
 
     <button
         type="button"
@@ -114,13 +115,13 @@
                     type="button"
                     @click="pick(opt)"
                     class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[13px] transition duration-100"
-                    :class="String({{ $valExpr }} ?? '') === String(opt.value)
+                    :class="String({{ $tplValExpr }} ?? '') === String(opt.value)
                         ? 'bg-[#EEF5FC] font-semibold text-[#1860C3]'
                         : 'text-gray-700 hover:bg-[#F7F9FC] hover:text-navy-900'"
                 >
                     <span class="truncate" x-text="opt.label"></span>
                     <svg
-                        x-show="String({{ $valExpr }} ?? '') === String(opt.value)"
+                        x-show="String({{ $tplValExpr }} ?? '') === String(opt.value)"
                         class="h-4 w-4 shrink-0 text-[#1860C3]"
                         fill="none"
                         viewBox="0 0 24 24"
