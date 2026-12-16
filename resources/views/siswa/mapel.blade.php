@@ -314,15 +314,19 @@
 
                             <div class="flex shrink-0 items-center gap-2.5">
                                 @if ($isDone)
-                                    <span class="inline-flex items-center gap-1 rounded-full bg-[#ECFDF3] px-2.5 py-1 text-[12px] font-medium text-success">
-                                        Selesai
+                                    <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#ECFDF3] text-[13px] font-semibold text-success" title="Selesai" aria-label="Selesai">
+                                        ✓
                                     </span>
                                 @elseif ($isUnlocked)
                                     <form method="POST" action="{{ route('ujian.mulai', $ujian) }}">
                                         @csrf
-                                        <button type="submit" class="inline-flex items-center gap-1 rounded-full {{ $isProgress ? 'bg-[#FFF6E8] text-[#9A5300] hover:bg-[#FFBF6B]/50' : 'bg-[#EEF5FC] text-[#1860C3] hover:bg-[#1860C3] hover:text-white' }} px-3.5 py-1 text-[12px] font-semibold transition">
-                                            <span>{{ $isProgress ? 'Lanjutkan' : 'Mulai' }}</span>
-                                            <span class="transition-transform group-hover:translate-x-0.5">→</span>
+                                        <button
+                                            type="submit"
+                                            title="{{ $isProgress ? 'Lanjutkan ujian' : 'Mulai ujian' }}"
+                                            aria-label="{{ $isProgress ? 'Lanjutkan ujian' : 'Mulai ujian' }}"
+                                            class="inline-flex h-8 w-8 items-center justify-center rounded-full {{ $isProgress ? 'bg-[#FFF6E8] text-[#9A5300] hover:bg-[#FFBF6B]/50' : 'bg-[#EEF5FC] text-[#1860C3] hover:bg-[#1860C3] hover:text-white' }} text-[14px] font-semibold transition duration-150 group-hover:translate-x-0.5"
+                                        >
+                                            →
                                         </button>
                                     </form>
                                 @else
