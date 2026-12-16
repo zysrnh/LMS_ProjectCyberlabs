@@ -78,12 +78,21 @@
         {{-- Sidebar desktop putih bersih --}}
         <aside
             :class="sidebarCollapsed ? 'w-[78px] px-3' : 'w-[228px] px-4'"
-            class="relative hidden shrink-0 flex-col justify-between border-r border-[#E5ECF6] bg-white py-5 text-gray-700 transition-all duration-300 ease-in-out lg:flex"
+            class="relative hidden shrink-0 flex-col justify-between overflow-hidden border-r border-[#E5ECF6] bg-white py-5 text-gray-700 transition-all duration-300 ease-in-out lg:flex"
         >
-            <div>
-                {{-- Header logo + tombol collapse --}}
+            {{-- Ornamen halus background sidebar --}}
+            <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+                <div class="absolute -left-10 -top-10 h-32 w-32 rounded-full bg-[#EEF5FC]/80"></div>
+                <div class="absolute -right-8 top-1/3 h-20 w-20 rounded-full border border-[#71A9DB]/20 bg-[#F7F9FC]/60"></div>
+                <div class="absolute left-6 bottom-24 h-2.5 w-2.5 rounded-full bg-[#FFBF6B]/35"></div>
+                <div class="absolute -bottom-10 -right-10 h-36 w-36 rounded-full bg-[#EEF5FC]/70"></div>
+                <div class="absolute bottom-14 left-10 h-14 w-14 rounded-2xl border border-[#E5ECF6]/80 rotate-12"></div>
+            </div>
+
+            <div class="relative z-10">
+                {{-- Header logo rata tengah + tombol collapse --}}
                 <div
-                    :class="sidebarCollapsed ? 'flex-col gap-3' : 'flex-row justify-between'"
+                    :class="sidebarCollapsed ? 'flex-col gap-3' : 'relative justify-center'"
                     class="mb-7 flex items-center px-1"
                 >
                     <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-center">
@@ -99,7 +108,7 @@
                         type="button"
                         @click="toggleSidebar()"
                         class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E5ECF6] bg-[#F7F9FC] text-gray-500 transition-all duration-200 hover:border-[#71A9DB] hover:bg-[#EEF5FC] hover:text-[#1860C3] focus:outline-none"
-                        :class="sidebarCollapsed ? 'rotate-180' : ''"
+                        :class="sidebarCollapsed ? 'rotate-180' : 'absolute right-0 top-1/2 -translate-y-1/2'"
                         :title="sidebarCollapsed ? 'Buka sidebar' : 'Tutup sidebar'"
                         aria-label="Toggle sidebar"
                     >
@@ -212,7 +221,7 @@
                 </nav>
             </div>
 
-            <div class="border-t border-[#E5ECF6] pt-3">
+            <div class="relative z-10 border-t border-[#E5ECF6] pt-3">
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button
@@ -270,6 +279,44 @@
                         <rect x="12" y="14" width="44" height="36" rx="10" transform="rotate(-10 34 32)" fill="#EEF5FC" stroke="#71A9DB" stroke-width="2.5"/>
                         <circle cx="60" cy="16" r="5" fill="#FFBF6B"/>
                     </svg>
+                </div>
+
+                {{-- Ornamen tambahan --}}
+                <div
+                    class="hidden md:block absolute left-14 top-10 opacity-45 transition-transform duration-500 ease-out"
+                    :style="`transform: translate3d(${mx * 0.45}px, ${my * 0.45}px, 0)`"
+                >
+                    <svg class="h-10 w-10 animate-float-slow" viewBox="0 0 48 48" fill="none">
+                        <circle cx="24" cy="24" r="16" stroke="#71A9DB" stroke-width="2" stroke-dasharray="5 5"/>
+                        <circle cx="24" cy="24" r="5" fill="#FFD6B3"/>
+                    </svg>
+                </div>
+
+                <div
+                    class="hidden lg:block absolute left-1/3 top-4 opacity-50 transition-transform duration-300 ease-out"
+                    :style="`transform: translate3d(${-mx * 0.35}px, ${my * 0.35}px, 0)`"
+                >
+                    <svg class="h-6 w-14 animate-float-reverse" viewBox="0 0 64 28" fill="none">
+                        <circle cx="10" cy="14" r="4" fill="#71A9DB" fill-opacity="0.45"/>
+                        <circle cx="28" cy="10" r="2.5" fill="#FFBF6B" fill-opacity="0.7"/>
+                        <circle cx="46" cy="18" r="3.5" fill="#71A9DB" fill-opacity="0.35"/>
+                    </svg>
+                </div>
+
+                <div
+                    class="hidden md:block absolute left-6 top-1/2 opacity-50 transition-transform duration-300 ease-out"
+                    :style="`transform: translate3d(${mx * 0.55}px, ${-my * 0.55}px, 0)`"
+                >
+                    <svg class="h-6 w-6 animate-twinkle text-[#71A9DB]" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z"/>
+                    </svg>
+                </div>
+
+                <div
+                    class="hidden md:block absolute right-10 bottom-12 opacity-45 transition-transform duration-500 ease-out"
+                    :style="`transform: translate3d(${-mx * 0.55}px, ${-my * 0.55}px, 0)`"
+                >
+                    <div class="h-16 w-16 rounded-full border-2 border-dashed border-[#71A9DB]/40"></div>
                 </div>
             </div>
 
