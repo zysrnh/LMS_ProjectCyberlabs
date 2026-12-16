@@ -27,13 +27,8 @@
 
     <div x-data="{ search: '' }">
         {{-- Top header + search --}}
-        <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h1 class="text-[24px] font-semibold text-navy-900">Dashboard Ujian</h1>
-                <p class="mt-0.5 text-[13px] text-gray-500">
-                    {{ $siswa->kelas->paket->nama }} · {{ $siswa->kelas->nama }}
-                </p>
-            </div>
+        <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <h1 class="text-[24px] font-semibold text-navy-900">Dashboard Ujian</h1>
 
             <div class="relative w-full sm:w-72">
                 <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -51,9 +46,14 @@
         {{-- Welcome Banner --}}
         <div class="mb-6 flex flex-col items-start justify-between gap-6 rounded-2xl border border-[#E5ECF6] bg-white p-6 sm:flex-row sm:items-center">
             <div class="max-w-lg">
-                <span class="inline-block rounded-full bg-[#EEF5FC] px-3 py-1 text-[12px] font-medium text-[#1860C3]">
-                    {{ $siswa->kelas->paket->nama }} · {{ $siswa->kelas->nama }}
-                </span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-block rounded-full bg-[#EEF5FC] px-3 py-1 text-[12px] font-medium text-[#1860C3]">
+                        {{ $siswa->kelas->paket->nama }} · {{ $siswa->kelas->nama }}
+                    </span>
+                    <span class="inline-block rounded-full bg-[#F7F9FC] px-3 py-1 text-[12px] font-medium tabular-nums text-gray-600">
+                        {{ $totalMapel }} mapel · {{ $belumCount }} belum · {{ $selesaiCount }} selesai
+                    </span>
+                </div>
                 <h2 class="mt-3 text-[20px] font-semibold text-navy-900">
                     Selamat datang kembali, {{ $siswa->name }}!
                 </h2>
@@ -99,31 +99,6 @@
                 <circle cx="152" cy="24" r="7" fill="#FFD6B3"/>
                 <circle cx="14" cy="36" r="4" fill="#71A9DB"/>
             </svg>
-        </div>
-
-        {{-- Ringkasan angka --}}
-        <div class="mb-7 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <div class="rounded-2xl border border-[#E5ECF6] bg-white p-4 sm:p-5">
-                <p class="text-[13px] text-gray-500">Total mapel</p>
-                <p class="mt-1 text-[24px] font-semibold tabular-nums text-navy-900">{{ $totalMapel }}</p>
-            </div>
-
-            <div class="rounded-2xl border border-[#E5ECF6] bg-white p-4 sm:p-5">
-                <p class="text-[13px] text-gray-500">Belum dikerjakan</p>
-                <p class="mt-1 text-[24px] font-semibold tabular-nums text-[#1860C3]">{{ $belumCount }}</p>
-            </div>
-
-            <div class="rounded-2xl border border-[#E5ECF6] bg-white p-4 sm:p-5">
-                <p class="text-[13px] text-gray-500">Berlangsung</p>
-                <p class="mt-1 text-[24px] font-semibold tabular-nums {{ $berlangsungCount > 0 ? 'text-[#B86E00]' : 'text-navy-900' }}">
-                    {{ $berlangsungCount }}
-                </p>
-            </div>
-
-            <div class="rounded-2xl border border-[#E5ECF6] bg-white p-4 sm:p-5">
-                <p class="text-[13px] text-gray-500">Selesai</p>
-                <p class="mt-1 text-[24px] font-semibold tabular-nums text-success">{{ $selesaiCount }}</p>
-            </div>
         </div>
 
         {{-- 3 Kartu Highlight Mapel (Prioritas berikutnya) --}}

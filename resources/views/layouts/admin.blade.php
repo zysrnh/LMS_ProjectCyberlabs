@@ -23,7 +23,7 @@
         ];
         $navItems = array_filter($navItems, fn ($item) => in_array($user->role, $item['roles'], true));
 
-        $today = now();
+        $today = now()->locale('id');
         $monthStart = $today->copy()->startOfMonth();
         $daysInMonth = $today->daysInMonth;
         $leadingBlanks = $monthStart->dayOfWeekIso - 1;

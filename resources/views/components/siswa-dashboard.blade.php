@@ -6,7 +6,7 @@
         ['route' => 'ujian.nilai', 'match' => 'ujian.nilai', 'label' => 'Nilai', 'icon' => 'nilai'],
     ];
 
-    $today = now();
+    $today = now()->locale('id');
     $monthStart = $today->copy()->startOfMonth();
     $daysInMonth = $today->daysInMonth;
     $leadingBlanks = $monthStart->dayOfWeekIso - 1;
