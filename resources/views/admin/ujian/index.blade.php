@@ -31,7 +31,7 @@
                 placeholder="Semua paket"
                 :options="$paketOpts"
                 :value="$filters['paket_id'] ?? ''"
-                on-select="const f = $el.closest('form'); f.kelas_id.value=''; f.mata_pelajaran_id.value=''; f.submit();"
+                @custom-select-changed="const f = $el.closest('form'); f.kelas_id.value=''; f.mata_pelajaran_id.value=''; f.submit();"
             />
         </div>
 
@@ -43,7 +43,7 @@
                 placeholder="Semua kelas"
                 :options="$kelasOpts"
                 :value="$filters['kelas_id'] ?? ''"
-                on-select="const f = $el.closest('form'); f.mata_pelajaran_id.value=''; f.submit();"
+                @custom-select-changed="const f = $el.closest('form'); f.mata_pelajaran_id.value=''; f.submit();"
             />
         </div>
 
@@ -55,7 +55,7 @@
                 placeholder="Semua mapel"
                 :options="$mapelOpts"
                 :value="$filters['mata_pelajaran_id'] ?? ''"
-                on-select="$el.closest('form').submit();"
+                @custom-select-changed="$el.closest('form').submit();"
             />
         </div>
     </form>

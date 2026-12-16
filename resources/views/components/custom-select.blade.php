@@ -8,7 +8,6 @@
     'disabledExpr' => null,
     'optionsExpr' => null,
     'modelExpr' => null,
-    'onSelect' => null,
     'hasError' => false,
     'bgClass' => 'bg-white',
 ])
@@ -21,12 +20,12 @@
 @endphp
 
 <div
-    class="relative w-full"
-    x-data='{
+    {{ $attributes->merge(['class' => 'relative w-full']) }}
+    x-data="{
         open: false,
-        search: "",
-        localValue: @json((string) $value),
-        staticOptions: @json(array_values($options)),
+        search: '',
+        localValue: @js((string) $value),
+        staticOptions: @js(array_values($options)),
         get allOptions() {
             return {{ $optsExpr }} || [];
         },
@@ -36,23 +35,23 @@
             return this.allOptions.filter(o => String(o.label).toLowerCase().includes(q));
         },
         get selectedLabel() {
-            const val = String({{ $valExpr }} ?? "");
+            const val = String({{ $valExpr }} ?? '');
             const found = this.allOptions.find(o => String(o.value) === val);
-            return found ? found.label : @json($placeholder);
+            return found ? found.label : @js($placeholder);
         },
         get hasSelection() {
-            const val = String({{ $valExpr }} ?? "");
-            return this.allOptions.some(o => String(o.value) === val && val !== "");
+            const val = String({{ $valExpr }} ?? '');
+            return this.allOptions.some(o => String(o.value) === val && val !== '');
         },
         pick(opt) {
             {{ $valExpr }} = String(opt.value);
             this.open = false;
-            this.search = "";
-            @if ($onSelect)
-                this.$nextTick(() => { {!! $onSelect !!} });
-            @endif
+            this.search = '';
+            this.$nextTick(() => {
+                this.$dispatch('custom-select-changed', { name: @js($name), value: String(opt.value) });
+            });
         }
-    }'
+    }"
     @click.outside="open = false; search = ''"
     @keydown.escape.window="open = false; search = ''"
 >
@@ -62,7 +61,7 @@
         type="button"
         @click="if (!({{ $disabledExpr ?: 'false' }})) { open = !open; if (open) search = ''; }"
         :disabled="{{ $disabledExpr ?: 'false' }}"
-        class="flex h-[46px] w-full items-center justify-between gap-2 rounded-xl border px-3.5 text-left text-[14px] transition duration-150 focus:outline-none focus:ring-2 focus:ring-[#71A9DB]/30 disabled:cursor-not-allowed disabled:opacity-45 {{ $bgClass }} {{ $hasError ? 'border-danger' : 'border-[#E5ECF6]' }}"
+        class="flex h-[44px] w-full items-center justify-between gap-2 rounded-xl border px-3.5 text-left text-[14px] transition duration-150 focus:outline-none focus:ring-2 focus:ring-[#71A9DB]/30 disabled:cursor-not-allowed disabled:opacity-45 {{ $bgClass }} {{ $hasError ? 'border-danger' : 'border-[#E5ECF6]' }}"
         :class="open ? 'border-[#1860C3] bg-white ring-2 ring-[#71A9DB]/30' : 'hover:border-[#71A9DB]'"
         aria-haspopup="listbox"
         :aria-expanded="open.toString()"
@@ -88,10 +87,10 @@
     <div
         x-show="open"
         x-cloak
-        x-transition:enter="transition ease-out duration-120"
+        x-transition:enter="transition ease-out duration-150"
         x-transition:enter-start="opacity-0 -translate-y-1"
         x-transition:enter-end="opacity-100 translate-y-0"
-        x-transition:leave="transition ease-in duration-90"
+        x-transition:leave="transition ease-in duration-100"
         x-transition:leave-start="opacity-100 translate-y-0"
         x-transition:leave-end="opacity-0 -translate-y-1"
         class="absolute left-0 right-0 z-50 mt-1.5 overflow-hidden rounded-2xl border border-[#E5ECF6] bg-white p-1.5 shadow-lg"
@@ -109,7 +108,7 @@
             </div>
         @endif
 
-        <div class="max-h-60 overflow-y-auto space-y-0.5">
+        <div class="max-h-60 space-y-0.5 overflow-y-auto">
             <template x-for="opt in filteredOptions" :key="String(opt.value) + '-' + opt.label">
                 <button
                     type="button"

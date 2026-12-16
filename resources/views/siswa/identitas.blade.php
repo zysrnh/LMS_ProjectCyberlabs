@@ -146,7 +146,7 @@
                                 bg-class="bg-[#F7F9FC]"
                                 model-expr="paketId"
                                 options-expr="paketList.map(p => ({ value: String(p.id), label: p.nama }))"
-                                on-select="onPaketChange()"
+                                @custom-select-changed="onPaketChange()"
                             />
                             @error('paket_id')
                                 <p class="mt-1 text-[13px] text-danger">{{ $message }}</p>

@@ -29,7 +29,7 @@
                     placeholder="Semua kelas"
                     :options="$filterKelasOpts"
                     :value="$filters['kelas_id'] ?? ''"
-                    on-select="$el.closest('form').submit();"
+                    @custom-select-changed="$el.closest('form').submit();"
                 />
             </div>
 
