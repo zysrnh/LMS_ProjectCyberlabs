@@ -38,7 +38,7 @@
 
         <div class="relative z-10 mx-auto flex min-h-screen w-full flex-col items-center justify-between px-4 py-8 sm:px-8">
             <header class="flex items-center justify-center">
-                <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-11 w-auto object-contain sm:h-12">
+                <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-14 w-auto object-contain">
             </header>
 
             <main class="my-8 w-full max-w-[440px]">
@@ -59,9 +59,6 @@
                     }'
                 >
                     <div class="mb-6 text-center">
-                        <span class="mb-2 inline-block rounded-full bg-[#EEF5FC] px-3 py-1 text-[12px] font-medium text-[#1860C3]">
-                            Penilaian Akhir Semester
-                        </span>
                         <h1 class="text-[24px] font-semibold text-navy-900">Mulai ujian</h1>
                         <p class="mt-1 text-[13px] text-gray-500">Masukkan nama lengkap, lalu pilih paket dan kelas Anda.</p>
                     </div>
