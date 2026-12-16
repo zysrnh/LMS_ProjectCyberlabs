@@ -14,56 +14,49 @@
         @endif
     </div>
 
+    @php
+        $paketOpts = collect([['value' => '', 'label' => 'Semua paket']])
+            ->merge($paketList->map(fn ($p) => ['value' => (string) $p->id, 'label' => $p->nama]))->all();
+        $kelasOpts = collect([['value' => '', 'label' => 'Semua kelas']])
+            ->merge($kelasList->map(fn ($k) => ['value' => (string) $k->id, 'label' => $k->nama]))->all();
+        $mapelOpts = collect([['value' => '', 'label' => 'Semua mapel']])
+            ->merge($mapelList->map(fn ($m) => ['value' => (string) $m->id, 'label' => $m->nama]))->all();
+    @endphp
     <form method="GET" action="{{ route('admin.ujian.index') }}" class="mb-6 flex flex-wrap items-end gap-3">
         <div class="w-full sm:w-44">
             <label for="paket_id" class="mb-1 block text-[13px] font-medium text-gray-900">Paket</label>
-            <select
-                id="paket_id"
+            <x-custom-select
                 name="paket_id"
-                onchange="this.form.kelas_id.value=''; this.form.mata_pelajaran_id.value=''; this.form.submit()"
-                class="h-[44px] w-full rounded border border-gray-200 bg-white px-3 text-[14px] text-gray-900 transition duration-150 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
-            >
-                <option value="">Semua paket</option>
-                @foreach ($paketList as $paket)
-                    <option value="{{ $paket->id }}" @selected($filters['paket_id'] == $paket->id)>
-                        {{ $paket->nama }}
-                    </option>
-                @endforeach
-            </select>
+                id="paket_id"
+                placeholder="Semua paket"
+                :options="$paketOpts"
+                :value="$filters['paket_id'] ?? ''"
+                on-select="const f = $el.closest('form'); f.kelas_id.value=''; f.mata_pelajaran_id.value=''; f.submit();"
+            />
         </div>
 
         <div class="w-full sm:w-40">
             <label for="kelas_id" class="mb-1 block text-[13px] font-medium text-gray-900">Kelas</label>
-            <select
-                id="kelas_id"
+            <x-custom-select
                 name="kelas_id"
-                onchange="this.form.mata_pelajaran_id.value=''; this.form.submit()"
-                class="h-[44px] w-full rounded border border-gray-200 bg-white px-3 text-[14px] text-gray-900 transition duration-150 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
-            >
-                <option value="">Semua kelas</option>
-                @foreach ($kelasList as $kelas)
-                    <option value="{{ $kelas->id }}" @selected($filters['kelas_id'] == $kelas->id)>
-                        {{ $kelas->nama }}
-                    </option>
-                @endforeach
-            </select>
+                id="kelas_id"
+                placeholder="Semua kelas"
+                :options="$kelasOpts"
+                :value="$filters['kelas_id'] ?? ''"
+                on-select="const f = $el.closest('form'); f.mata_pelajaran_id.value=''; f.submit();"
+            />
         </div>
 
         <div class="w-full sm:w-52">
             <label for="mata_pelajaran_id" class="mb-1 block text-[13px] font-medium text-gray-900">Mata pelajaran</label>
-            <select
-                id="mata_pelajaran_id"
+            <x-custom-select
                 name="mata_pelajaran_id"
-                onchange="this.form.submit()"
-                class="h-[44px] w-full rounded border border-gray-200 bg-white px-3 text-[14px] text-gray-900 transition duration-150 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
-            >
-                <option value="">Semua mapel</option>
-                @foreach ($mapelList as $mapel)
-                    <option value="{{ $mapel->id }}" @selected($filters['mata_pelajaran_id'] == $mapel->id)>
-                        {{ $mapel->nama }}
-                    </option>
-                @endforeach
-            </select>
+                id="mata_pelajaran_id"
+                placeholder="Semua mapel"
+                :options="$mapelOpts"
+                :value="$filters['mata_pelajaran_id'] ?? ''"
+                on-select="$el.closest('form').submit();"
+            />
         </div>
     </form>
 

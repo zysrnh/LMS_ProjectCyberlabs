@@ -15,22 +15,22 @@
             </button>
         </div>
 
+        @php
+            $filterKelasOpts = collect([['value' => '', 'label' => 'Semua kelas']])
+                ->merge($kelasList->map(fn ($k) => ['value' => (string) $k->id, 'label' => ($k->paket?->nama ? $k->paket->nama . ' — ' : '') . $k->nama]))->all();
+            $modalKelasOpts = $kelasList->map(fn ($k) => ['value' => (string) $k->id, 'label' => ($k->paket?->nama ? $k->paket->nama . ' — ' : '') . $k->nama])->all();
+        @endphp
         <form method="GET" action="{{ route('admin.siswa.index') }}" class="mb-6 flex flex-wrap items-end gap-3">
-            <div class="w-full sm:w-52">
+            <div class="w-full sm:w-56">
                 <label for="kelas_id" class="mb-1 block text-[13px] font-medium text-gray-900">Kelas</label>
-                <select
-                    id="kelas_id"
+                <x-custom-select
                     name="kelas_id"
-                    onchange="this.form.submit()"
-                    class="h-[44px] w-full rounded border border-gray-200 bg-white px-3 text-[14px] text-gray-900 transition duration-150 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
-                >
-                    <option value="">Semua kelas</option>
-                    @foreach ($kelasList as $kelas)
-                        <option value="{{ $kelas->id }}" @selected($filters['kelas_id'] == $kelas->id)>
-                            {{ $kelas->paket?->nama }} — {{ $kelas->nama }}
-                        </option>
-                    @endforeach
-                </select>
+                    id="kelas_id"
+                    placeholder="Semua kelas"
+                    :options="$filterKelasOpts"
+                    :value="$filters['kelas_id'] ?? ''"
+                    on-select="$el.closest('form').submit();"
+                />
             </div>
 
             <div class="min-w-[200px] flex-1">
@@ -119,19 +119,14 @@
 
                     <div>
                         <label for="add_kelas_id" class="mb-1.5 block text-[13px] font-medium text-gray-900">Kelas</label>
-                        <select
-                            id="add_kelas_id"
+                        <x-custom-select
                             name="kelas_id"
-                            required
-                            class="h-[44px] w-full rounded border {{ $errors->has('kelas_id') ? 'border-danger' : 'border-gray-200' }} bg-white px-3 text-[15px] text-gray-900 transition duration-150 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
-                        >
-                            <option value="">Pilih kelas</option>
-                            @foreach ($kelasList as $kelas)
-                                <option value="{{ $kelas->id }}" @selected(old('kelas_id') == $kelas->id)>
-                                    {{ $kelas->paket?->nama }} — {{ $kelas->nama }}
-                                </option>
-                            @endforeach
-                        </select>
+                            id="add_kelas_id"
+                            placeholder="Pilih kelas"
+                            :options="$modalKelasOpts"
+                            :value="old('kelas_id', '')"
+                            :has-error="$errors->has('kelas_id')"
+                        />
                         @error('kelas_id')
                             <p class="mt-1 text-[13px] text-danger">{{ $message }}</p>
                         @enderror

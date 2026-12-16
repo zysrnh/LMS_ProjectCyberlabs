@@ -85,19 +85,17 @@
 
                         <div>
                             <label for="paket_id" class="mb-1.5 block text-[13px] font-medium text-gray-700">Paket</label>
-                            <select
-                                id="paket_id"
+                            <x-custom-select
                                 name="paket_id"
-                                x-model="paketId"
-                                @change="onPaketChange()"
-                                required
-                                class="h-[46px] w-full rounded-xl border {{ $errors->has('paket_id') ? 'border-danger' : 'border-[#E5ECF6]' }} bg-[#F7F9FC] px-3.5 text-[15px] text-gray-900 transition duration-150 focus:border-[#1860C3] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#71A9DB]/30"
-                            >
-                                <option value="">Pilih paket</option>
-                                <template x-for="paket in paketList" :key="paket.id">
-                                    <option :value="String(paket.id)" x-text="paket.nama" :selected="String(paket.id) === String(paketId)"></option>
-                                </template>
-                            </select>
+                                id="paket_id"
+                                placeholder="Pilih paket"
+                                :searchable="false"
+                                :has-error="$errors->has('paket_id')"
+                                bg-class="bg-[#F7F9FC]"
+                                model-expr="paketId"
+                                options-expr="paketList.map(p => ({ value: String(p.id), label: p.nama }))"
+                                on-select="onPaketChange()"
+                            />
                             @error('paket_id')
                                 <p class="mt-1 text-[13px] text-danger">{{ $message }}</p>
                             @enderror
@@ -105,19 +103,17 @@
 
                         <div>
                             <label for="kelas_id" class="mb-1.5 block text-[13px] font-medium text-gray-700">Kelas</label>
-                            <select
-                                id="kelas_id"
+                            <x-custom-select
                                 name="kelas_id"
-                                x-model="kelasId"
-                                :disabled="!paketId"
-                                required
-                                class="h-[46px] w-full rounded-xl border {{ $errors->has('kelas_id') ? 'border-danger' : 'border-[#E5ECF6]' }} bg-[#F7F9FC] px-3.5 text-[15px] text-gray-900 transition duration-150 focus:border-[#1860C3] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#71A9DB]/30 disabled:opacity-40"
-                            >
-                                <option value="">Pilih kelas</option>
-                                <template x-for="k in kelasOptions" :key="k.id">
-                                    <option :value="String(k.id)" x-text="k.nama" :selected="String(k.id) === String(kelasId)"></option>
-                                </template>
-                            </select>
+                                id="kelas_id"
+                                placeholder="Pilih kelas"
+                                :searchable="false"
+                                :has-error="$errors->has('kelas_id')"
+                                bg-class="bg-[#F7F9FC]"
+                                model-expr="kelasId"
+                                disabled-expr="!paketId"
+                                options-expr="kelasOptions.map(k => ({ value: String(k.id), label: k.nama }))"
+                            />
                             @error('kelas_id')
                                 <p class="mt-1 text-[13px] text-danger">{{ $message }}</p>
                             @enderror
