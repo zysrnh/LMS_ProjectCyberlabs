@@ -51,6 +51,7 @@ class UjianController extends Controller
             ->withCount([
                 'soal as pg_count' => fn ($q) => $q->where('tipe', 'pg'),
                 'soal as essay_count' => fn ($q) => $q->where('tipe', 'essay'),
+                'soal as video_count' => fn ($q) => $q->where('tipe', 'video'),
             ])
             ->when($paketId, fn ($q) => $q->where('paket_id', $paketId))
             ->when($kelasId, fn ($q) => $q->where('kelas_id', $kelasId))
@@ -84,8 +85,26 @@ class UjianController extends Controller
             'soal.opsi',
         ]);
 
+        $orderedIds = Ujian::query()
+            ->orderBy('paket_id')
+            ->orderBy('kelas_id')
+            ->orderBy('urutan')
+            ->orderBy('mata_pelajaran_id')
+            ->pluck('id')
+            ->values();
+
+        $pos = $orderedIds->search($ujian->id);
+        $prevUjian = ($pos !== false && $pos > 0)
+            ? Ujian::with(['kelas', 'mataPelajaran'])->find($orderedIds[$pos - 1])
+            : null;
+        $nextUjian = ($pos !== false && $pos < $orderedIds->count() - 1)
+            ? Ujian::with(['kelas', 'mataPelajaran'])->find($orderedIds[$pos + 1])
+            : null;
+
         return view('admin.ujian.show', [
             'ujian' => $ujian,
+            'prevUjian' => $prevUjian,
+            'nextUjian' => $nextUjian,
         ]);
     }
 
