@@ -149,8 +149,9 @@
                                         <span class="text-[12px] font-medium tabular-nums {{ $theme['sub'] }}">
                                             {{ $totalSoal }} soal · {{ $ujian->durasi_menit }}m
                                         </span>
-                                        <span class="flex h-7 w-7 items-center justify-center rounded-full text-[13px] font-semibold transition duration-200 group-hover:translate-x-0.5 {{ $theme['btn'] }}">
-                                            →
+                                        <span class="relative flex h-8 w-8 items-center justify-center rounded-full text-[14px] font-semibold transition-transform duration-200 group-hover:scale-110 active:scale-95 {{ $theme['btn'] }}">
+                                            <span class="absolute inset-0 rounded-full bg-white/40 animate-ping" style="animation-duration: 2.6s;"></span>
+                                            <span class="relative animate-nudge-x transition-transform duration-200 group-hover:translate-x-0.5">→</span>
                                         </span>
                                     </div>
                                 </button>
@@ -324,9 +325,9 @@
                                             type="submit"
                                             title="{{ $isProgress ? 'Lanjutkan ujian' : 'Mulai ujian' }}"
                                             aria-label="{{ $isProgress ? 'Lanjutkan ujian' : 'Mulai ujian' }}"
-                                            class="inline-flex h-8 w-8 items-center justify-center rounded-full {{ $isProgress ? 'bg-[#FFF6E8] text-[#9A5300] hover:bg-[#FFBF6B]/50' : 'bg-[#EEF5FC] text-[#1860C3] hover:bg-[#1860C3] hover:text-white' }} text-[14px] font-semibold transition duration-150 group-hover:translate-x-0.5"
+                                            class="inline-flex h-8 w-8 items-center justify-center rounded-full {{ $isProgress ? 'bg-[#FFF6E8] text-[#9A5300] hover:bg-[#FFBF6B]/50' : 'bg-[#EEF5FC] text-[#1860C3] hover:bg-[#1860C3] hover:text-white' }} text-[14px] font-semibold transition duration-200 group-hover:scale-110 active:scale-95"
                                         >
-                                            →
+                                            <span class="animate-nudge-x transition-transform duration-200 group-hover:translate-x-0.5">→</span>
                                         </button>
                                     </form>
                                 @else

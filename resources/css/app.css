@@ -42,6 +42,15 @@
     animation: fadeUpIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes nudgeX {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(3px, 0, 0); }
+}
+
+.animate-nudge-x {
+    animation: nudgeX 1.8s ease-in-out infinite;
+}
+
 :root {
     --navy-900: #1B2559;
     --navy-800: #243070;
