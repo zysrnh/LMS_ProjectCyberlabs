@@ -203,7 +203,7 @@
                 </div>
             </div>
 
-            <div class="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col">
+            <div class="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col lg:min-h-0">
                 <div class="mb-4 flex shrink-0 items-center justify-between">
                     <div class="text-[13px] font-medium text-gray-500">
                         {{ $today->translatedFormat('l, d F Y') }}

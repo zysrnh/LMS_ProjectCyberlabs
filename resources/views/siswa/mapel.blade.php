@@ -38,7 +38,7 @@
                 this.page = (this.page + 1) % this.totalPages;
             }
         }"
-        class="flex flex-1 flex-col gap-5 lg:min-h-0"
+        class="flex flex-1 flex-col gap-4 lg:h-full lg:min-h-0"
     >
         {{-- Baris 1: Judul + Search --}}
         <div class="animate-fade-up flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -183,9 +183,9 @@
         </div>
 
         {{-- Baris 3: 2 Kolom Seimbang (Kiri: Ringkas Mulai Ujian + Progress Bar, Kanan: Semua Mapel + Filter) --}}
-        <div class="animate-fade-up grid flex-1 gap-4 lg:min-h-0 lg:grid-cols-12" style="animation-delay: 100ms;">
+        <div class="animate-fade-up grid flex-1 gap-4 lg:min-h-0 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)]" style="animation-delay: 100ms;">
             {{-- Kiri: Card CTA & Progress --}}
-            <div class="flex flex-col justify-between rounded-2xl border border-[#E5ECF6] bg-white p-5 transition-shadow duration-200 hover:shadow-sm lg:col-span-5">
+            <div class="flex flex-col justify-between rounded-2xl border border-[#E5ECF6] bg-white p-5 transition-shadow duration-200 hover:shadow-sm lg:col-span-5 lg:h-full lg:min-h-0">
                 <div>
                     <div class="flex items-center justify-between gap-2">
                         <span class="inline-block rounded-full bg-[#EEF5FC] px-3 py-1 text-[12px] font-medium text-[#1860C3]">
@@ -256,7 +256,7 @@
             </div>
 
             {{-- Kanan: Daftar Semua Mapel + Filter Status --}}
-            <div class="flex flex-col rounded-2xl border border-[#E5ECF6] bg-white p-5 transition-shadow duration-200 hover:shadow-sm lg:col-span-7 lg:min-h-0">
+            <div class="flex flex-col rounded-2xl border border-[#E5ECF6] bg-white p-5 transition-shadow duration-200 hover:shadow-sm lg:col-span-7 lg:h-full lg:min-h-0">
                 <div class="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2">
                     <h2 class="text-[15px] font-semibold text-navy-900">Semua Mata Pelajaran</h2>
 
@@ -288,7 +288,7 @@
                     </div>
                 </div>
 
-                <div class="flex-1 divide-y divide-[#E5ECF6] overflow-y-auto pr-1">
+                <div class="min-h-0 flex-1 divide-y divide-[#E5ECF6] overflow-y-auto pr-1">
                     @forelse ($ujianList as $ujian)
                         @php
                             $attempt = $attempts->get($ujian->id);

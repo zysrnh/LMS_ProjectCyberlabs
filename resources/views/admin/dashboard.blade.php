@@ -6,7 +6,7 @@
         $gradedPct = $totalAttemptSelesai > 0 ? (int) round(($stats['selesai'] / $totalAttemptSelesai) * 100) : 100;
     @endphp
 
-    <div x-data="{ search: '' }" class="flex flex-1 flex-col gap-5 lg:min-h-0">
+    <div x-data="{ search: '' }" class="flex flex-1 flex-col gap-4 lg:h-full lg:min-h-0">
         {{-- Baris 1: Judul + Search --}}
         <div class="animate-fade-up flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h1 class="text-[22px] font-semibold text-navy-900 sm:text-[24px]">Dashboard</h1>
@@ -54,9 +54,9 @@
         </div>
 
         {{-- Baris 3: 2 Kolom Seimbang --}}
-        <div class="animate-fade-up grid flex-1 gap-4 lg:min-h-0 lg:grid-cols-12" style="animation-delay: 100ms;">
+        <div class="animate-fade-up grid flex-1 gap-4 lg:min-h-0 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)]" style="animation-delay: 100ms;">
             {{-- Kiri: Welcome & Progress --}}
-            <div class="flex flex-col justify-between rounded-2xl border border-[#E5ECF6] bg-white p-5 transition-shadow duration-200 hover:shadow-sm lg:col-span-5">
+            <div class="flex flex-col justify-between rounded-2xl border border-[#E5ECF6] bg-white p-5 transition-shadow duration-200 hover:shadow-sm lg:col-span-5 lg:h-full lg:min-h-0">
                 <div>
                     <div class="flex items-center justify-between gap-2">
                         <span class="inline-block rounded-full bg-[#EEF5FC] px-3 py-1 text-[12px] font-medium text-[#1860C3]">
@@ -115,13 +115,13 @@
             </div>
 
             {{-- Kanan: Daftar Perlu Penilaian (internal scroll) --}}
-            <div class="flex flex-col rounded-2xl border border-[#E5ECF6] bg-white p-5 transition-shadow duration-200 hover:shadow-sm lg:col-span-7 lg:min-h-0">
+            <div class="flex flex-col rounded-2xl border border-[#E5ECF6] bg-white p-5 transition-shadow duration-200 hover:shadow-sm lg:col-span-7 lg:h-full lg:min-h-0">
                 <div class="mb-3 flex shrink-0 items-center justify-between">
                     <h2 class="text-[15px] font-semibold text-navy-900">Perlu Penilaian</h2>
                     <a href="{{ route('admin.hasil.index') }}" class="text-[12px] font-medium text-[#1860C3] hover:underline">Lihat semua</a>
                 </div>
 
-                <div class="flex-1 divide-y divide-[#E5ECF6] overflow-y-auto pr-1">
+                <div class="min-h-0 flex-1 divide-y divide-[#E5ECF6] overflow-y-auto pr-1">
                     @forelse ($perluPenilaian as $attempt)
                         @php
                             $searchHaystack = strtolower($attempt->user->name . ' ' . $attempt->ujian->kelas->nama . ' ' . $attempt->ujian->mataPelajaran->nama);
