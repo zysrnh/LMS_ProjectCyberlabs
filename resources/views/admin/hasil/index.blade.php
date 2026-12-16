@@ -88,8 +88,37 @@
         </div>
     </form>
 
-    {{-- Tabel hasil --}}
-    <div class="overflow-x-auto rounded-2xl border border-[#E5ECF6] bg-white">
+    {{-- Tabel hasil + pagination smooth AJAX --}}
+    <div
+        id="hasil-table-wrap"
+        x-data="{
+            loadingPage: false,
+            async goPage(url) {
+                if (!url || this.loadingPage) return;
+                this.loadingPage = true;
+                try {
+                    const res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                    const html = await res.text();
+                    const doc = new DOMParser().parseFromString(html, 'text/html');
+                    const nextWrap = doc.getElementById('hasil-table-wrap');
+                    if (nextWrap) {
+                        this.$el.innerHTML = nextWrap.innerHTML;
+                        window.history.pushState({}, '', url);
+                        this.$el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    } else {
+                        window.location.href = url;
+                    }
+                } catch (e) {
+                    window.location.href = url;
+                } finally {
+                    this.loadingPage = false;
+                }
+            }
+        }"
+        :class="loadingPage ? 'opacity-60' : 'opacity-100'"
+        class="transition-opacity duration-200"
+    >
+        <div class="overflow-x-auto rounded-2xl border border-[#E5ECF6] bg-white">
         <table class="w-full border-collapse text-left">
             <thead>
                 <tr class="border-b border-[#E5ECF6] bg-[#F7F9FC] text-[12px] font-semibold uppercase tracking-wide text-gray-500">
@@ -166,12 +195,13 @@
                 @if ($attempts->onFirstPage())
                     <span class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5ECF6] bg-white text-gray-300">‹</span>
                 @else
-                    <a href="{{ $attempts->previousPageUrl() }}" class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5ECF6] bg-white text-gray-600 transition hover:border-[#71A9DB] hover:text-[#1860C3]">‹</a>
+                    <a href="{{ $attempts->previousPageUrl() }}" @click.prevent="goPage($el.href)" class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5ECF6] bg-white text-gray-600 transition hover:border-[#71A9DB] hover:text-[#1860C3]">‹</a>
                 @endif
 
                 @for ($p = 1; $p <= $attempts->lastPage(); $p++)
                     <a
                         href="{{ $attempts->url($p) }}"
+                        @click.prevent="goPage($el.href)"
                         class="flex h-9 w-9 items-center justify-center rounded-xl text-[13px] font-semibold transition {{ $p === $attempts->currentPage() ? 'bg-[#1860C3] text-white' : 'border border-[#E5ECF6] bg-white text-gray-700 hover:border-[#71A9DB] hover:text-[#1860C3]' }}"
                     >
                         {{ $p }}
@@ -179,11 +209,12 @@
                 @endfor
 
                 @if ($attempts->hasMorePages())
-                    <a href="{{ $attempts->nextPageUrl() }}" class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5ECF6] bg-white text-gray-600 transition hover:border-[#71A9DB] hover:text-[#1860C3]">›</a>
+                    <a href="{{ $attempts->nextPageUrl() }}" @click.prevent="goPage($el.href)" class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5ECF6] bg-white text-gray-600 transition hover:border-[#71A9DB] hover:text-[#1860C3]">›</a>
                 @else
                     <span class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5ECF6] bg-white text-gray-300">›</span>
                 @endif
             </div>
         </div>
     @endif
+    </div>
 </x-admin-layout>

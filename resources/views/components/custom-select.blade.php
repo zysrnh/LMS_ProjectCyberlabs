@@ -16,7 +16,7 @@
     $inputId = $id ?? $name;
     $jsValExpr = $modelExpr ?: 'this.localValue';
     $tplValExpr = $modelExpr ?: 'localValue';
-    $optsExpr = $optionsExpr ?: 'staticOptions';
+    $optsExpr = $optionsExpr ?: 'this.staticOptions';
     $isSearchable = $searchable ?? (count($options) > 6);
 @endphp
 
