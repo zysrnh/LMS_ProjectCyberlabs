@@ -116,17 +116,11 @@
                         class="h-full"
                     >
                         @if ($isDone)
-                            <div class="flex h-full flex-col justify-between rounded-2xl border p-4 {{ $theme['bg'] }}">
-                                <div>
-                                    <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold {{ $theme['badge'] }}">
-                                        <span class="h-1.5 w-1.5 rounded-full {{ $theme['dot'] }}"></span>
-                                        Selesai
-                                    </span>
-                                    <h3 class="mt-2.5 truncate text-[15px] font-semibold {{ $theme['title'] }}">
-                                        {{ $ujian->mataPelajaran->nama }}
-                                    </h3>
-                                </div>
-                                <div class="mt-4 flex items-center justify-between">
+                            <div class="flex h-full flex-col justify-between rounded-2xl border p-5 {{ $theme['bg'] }}">
+                                <h3 class="truncate text-[16px] font-semibold {{ $theme['title'] }}">
+                                    {{ $ujian->mataPelajaran->nama }}
+                                </h3>
+                                <div class="mt-5 flex items-center justify-between">
                                     <span class="text-[12px] tabular-nums {{ $theme['sub'] }}">
                                         {{ $totalSoal }} soal · {{ $ujian->durasi_menit }}m
                                     </span>
@@ -138,18 +132,12 @@
                                 @csrf
                                 <button
                                     type="submit"
-                                    class="group flex h-full w-full flex-col justify-between rounded-2xl border p-4 text-left transition duration-200 hover:-translate-y-1 hover:shadow-md active:scale-[0.99] {{ $theme['bg'] }}"
+                                    class="group flex h-full w-full flex-col justify-between rounded-2xl border p-5 text-left transition duration-200 hover:-translate-y-1 hover:shadow-md active:scale-[0.99] {{ $theme['bg'] }}"
                                 >
-                                    <div>
-                                        <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold {{ $theme['badge'] }}">
-                                            <span class="h-1.5 w-1.5 rounded-full {{ $theme['dot'] }} {{ $isProgress ? 'animate-pulse' : '' }}"></span>
-                                            {{ $isProgress ? 'Berlangsung' : 'Siap dikerjakan' }}
-                                        </span>
-                                        <h3 class="mt-2.5 truncate text-[15px] font-semibold {{ $theme['title'] }}">
-                                            {{ $ujian->mataPelajaran->nama }}
-                                        </h3>
-                                    </div>
-                                    <div class="mt-4 flex items-center justify-between">
+                                    <h3 class="truncate text-[16px] font-semibold {{ $theme['title'] }}">
+                                        {{ $ujian->mataPelajaran->nama }}
+                                    </h3>
+                                    <div class="mt-5 flex items-center justify-between">
                                         <span class="text-[12px] font-medium tabular-nums {{ $theme['sub'] }}">
                                             {{ $totalSoal }} soal · {{ $ujian->durasi_menit }}m
                                         </span>
