@@ -29,7 +29,19 @@
 <x-siswa-layout>
     <x-slot:title>{{ $title }}</x-slot:title>
 
-    <div class="flex min-h-screen flex-col bg-[#F7F9FC] lg:h-screen lg:flex-row lg:overflow-hidden">
+    <div
+        x-data="{
+            sidebarCollapsed: localStorage.getItem('lms_sidebar_collapsed') === '1',
+            mx: 0,
+            my: 0,
+            toggleSidebar() {
+                this.sidebarCollapsed = !this.sidebarCollapsed;
+                localStorage.setItem('lms_sidebar_collapsed', this.sidebarCollapsed ? '1' : '0');
+            }
+        }"
+        @mousemove.window="mx = ($event.clientX / window.innerWidth - 0.5) * 20; my = ($event.clientY / window.innerHeight - 0.5) * 20"
+        class="flex min-h-screen flex-col bg-[#F7F9FC] lg:h-screen lg:flex-row lg:overflow-hidden"
+    >
         {{-- Header mobile --}}
         <header class="bg-[#1860C3] px-4 py-3 text-white lg:hidden">
             <div class="mb-3 flex items-center justify-between">
@@ -58,11 +70,36 @@
             </nav>
         </header>
 
-        {{-- Sidebar desktop --}}
-        <aside class="hidden w-[224px] shrink-0 flex-col justify-between bg-[#1860C3] p-4 text-white lg:flex">
+        {{-- Sidebar desktop (collapsible + animasi smooth) --}}
+        <aside
+            :class="sidebarCollapsed ? 'w-[78px] px-2.5' : 'w-[224px] px-4'"
+            class="relative hidden shrink-0 flex-col justify-between bg-[#1860C3] py-4 text-white transition-all duration-300 ease-in-out lg:flex"
+        >
+            {{-- Tombol tutup/buka sidebar --}}
+            <button
+                type="button"
+                @click="toggleSidebar()"
+                class="absolute -right-3 top-7 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#E5ECF6] bg-white text-[#1860C3] shadow-sm transition-transform duration-300 hover:scale-110 focus:outline-none"
+                :class="sidebarCollapsed ? 'rotate-180' : ''"
+                :title="sidebarCollapsed ? 'Buka sidebar' : 'Tutup sidebar'"
+                aria-label="Toggle sidebar"
+            >
+                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+                </svg>
+            </button>
+
             <div>
-                <div class="mb-7 flex items-center justify-center rounded-2xl bg-white px-4 py-3">
-                    <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-12 w-auto object-contain">
+                <div
+                    :class="sidebarCollapsed ? 'mb-5 px-1.5 py-2' : 'mb-7 px-4 py-3'"
+                    class="flex items-center justify-center rounded-2xl bg-white transition-all duration-300"
+                >
+                    <img
+                        src="{{ asset('images/logo-csbi.png') }}"
+                        alt="CSBI"
+                        :class="sidebarCollapsed ? 'h-8' : 'h-12'"
+                        class="w-auto object-contain transition-all duration-300"
+                    >
                 </div>
 
                 <nav class="space-y-1.5">
@@ -70,7 +107,9 @@
                         @php $isActive = request()->routeIs($item['match']); @endphp
                         <a
                             href="{{ route($item['route']) }}"
-                            class="relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14px] transition duration-150 {{ $isActive ? 'bg-white/15 font-semibold text-white' : 'font-medium text-white/75 hover:bg-white/10 hover:text-white' }}"
+                            title="{{ $item['label'] }}"
+                            :class="sidebarCollapsed ? 'justify-center px-0' : 'px-3.5'"
+                            class="relative flex items-center gap-3 rounded-xl py-2.5 text-[14px] transition-all duration-200 {{ $isActive ? 'bg-white/15 font-semibold text-white' : 'font-medium text-white/75 hover:bg-white/10 hover:text-white' }}"
                         >
                             @if ($isActive)
                                 <span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#FFBF6B]"></span>
@@ -86,14 +125,18 @@
                                 </svg>
                             @endif
 
-                            <span>{{ $item['label'] }}</span>
+                            <span x-show="!sidebarCollapsed" x-transition.opacity.duration.150ms class="truncate whitespace-nowrap">{{ $item['label'] }}</span>
                         </a>
                     @endforeach
                 </nav>
             </div>
 
             <div class="space-y-3">
-                <div class="rounded-xl bg-white/10 p-3.5">
+                <div
+                    x-show="!sidebarCollapsed"
+                    x-transition.opacity.duration.150ms
+                    class="rounded-xl bg-white/10 p-3.5"
+                >
                     <p class="text-[12px] font-semibold text-[#FFBF6B]">Aturan Ujian</p>
                     <p class="mt-0.5 text-[12px] leading-relaxed text-white/80">
                         Jangan pindah tab selama ujian berlangsung (maks. 3x otomatis terkirim).
@@ -104,20 +147,63 @@
                     @csrf
                     <button
                         type="submit"
-                        class="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-[14px] font-medium text-white/80 transition duration-150 hover:bg-white/10 hover:text-white focus:outline-none"
+                        title="Ganti identitas"
+                        :class="sidebarCollapsed ? 'justify-center px-0' : 'px-3.5'"
+                        class="flex w-full items-center gap-2.5 rounded-xl py-2.5 text-left text-[14px] font-medium text-white/80 transition duration-150 hover:bg-white/10 hover:text-white focus:outline-none"
                     >
-                        <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                        <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
                         </svg>
-                        <span>Ganti identitas</span>
+                        <span x-show="!sidebarCollapsed" x-transition.opacity.duration.150ms class="whitespace-nowrap">Ganti identitas</span>
                     </button>
                 </form>
             </div>
         </aside>
 
-        {{-- Main content --}}
-        <main class="min-w-0 flex-1 p-4 sm:p-6 lg:flex lg:h-full lg:flex-col lg:overflow-y-auto lg:p-6">
-            <div class="mx-auto flex w-full max-w-5xl flex-1 flex-col">
+        {{-- Main content + ornamen terbang pastel --}}
+        <main class="relative min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6 lg:flex lg:h-full lg:flex-col lg:overflow-y-auto lg:p-6">
+            {{-- Ornamen background terbang --}}
+            <div class="pointer-events-none absolute inset-0 overflow-hidden z-0" aria-hidden="true">
+                <div
+                    class="absolute -right-14 -top-14 h-44 w-44 rounded-full bg-[#71A9DB]/15 transition-transform duration-500 ease-out"
+                    :style="`transform: translate3d(${-mx * 0.4}px, ${my * 0.4}px, 0)`"
+                ></div>
+                <div
+                    class="absolute -bottom-16 -left-12 h-48 w-48 rounded-full bg-[#FFD6B3]/35 transition-transform duration-500 ease-out"
+                    :style="`transform: translate3d(${mx * 0.4}px, ${-my * 0.4}px, 0)`"
+                ></div>
+
+                <div
+                    class="hidden md:block absolute right-12 top-16 opacity-60 transition-transform duration-300 ease-out"
+                    :style="`transform: translate3d(${-mx * 0.7}px, ${my * 0.7}px, 0)`"
+                >
+                    <svg class="h-8 w-8 animate-twinkle text-[#FFBF6B]" viewBox="0 0 36 36" fill="currentColor">
+                        <path d="M18 0L22.2 13.8L36 18L22.2 22.2L18 36L13.8 22.2L0 18L13.8 13.8L18 0Z"/>
+                    </svg>
+                </div>
+
+                <div
+                    class="hidden md:block absolute left-10 bottom-14 opacity-60 transition-transform duration-300 ease-out"
+                    :style="`transform: translate3d(${mx * 0.65}px, ${-my * 0.65}px, 0)`"
+                >
+                    <svg class="h-12 w-12 animate-float-slow" viewBox="0 0 64 64" fill="none">
+                        <circle cx="32" cy="32" r="13" fill="#FFD6B3"/>
+                        <ellipse cx="32" cy="32" rx="25" ry="8" transform="rotate(-18 32 32)" stroke="#71A9DB" stroke-width="2.5"/>
+                    </svg>
+                </div>
+
+                <div
+                    class="hidden lg:block absolute right-1/3 bottom-6 opacity-50 transition-transform duration-300 ease-out"
+                    :style="`transform: translate3d(${-mx * 0.5}px, ${-my * 0.5}px, 0)`"
+                >
+                    <svg class="h-10 w-12 animate-float-reverse" viewBox="0 0 80 64" fill="none">
+                        <rect x="12" y="14" width="44" height="36" rx="10" transform="rotate(-10 34 32)" fill="#EEF5FC" stroke="#71A9DB" stroke-width="2.5"/>
+                        <circle cx="60" cy="16" r="5" fill="#FFBF6B"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col">
                 <div class="mb-4 flex shrink-0 items-center justify-between">
                     <div class="text-[13px] font-medium text-gray-500">
                         {{ $today->translatedFormat('l, d F Y') }}
@@ -171,7 +257,7 @@
                     @endfor
                     @for ($day = 1; $day <= $daysInMonth; $day++)
                         @php $isToday = $day === $today->day; @endphp
-                        <span class="flex h-7 w-7 mx-auto items-center justify-center rounded-full {{ $isToday ? 'bg-[#1860C3] font-semibold text-white' : 'text-gray-700 hover:bg-[#EEF5FC]' }}">
+                        <span class="mx-auto flex h-7 w-7 items-center justify-center rounded-full transition {{ $isToday ? 'bg-[#1860C3] font-semibold text-white' : 'text-gray-700 hover:bg-[#EEF5FC]' }}">
                             {{ $day }}
                         </span>
                     @endfor
