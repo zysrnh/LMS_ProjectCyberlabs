@@ -91,12 +91,12 @@
         </a>
 
         {{-- Card utama --}}
-        <div class="animate-fade-up w-full max-w-[420px] rounded-2xl border border-[#E5ECF6] bg-white p-7 shadow-sm transition-shadow duration-200 hover:shadow-md sm:p-9">
+        <div class="animate-fade-up relative z-20 w-full max-w-[420px] rounded-2xl border border-[#E5ECF6] bg-white p-7 shadow-sm transition-shadow duration-200 hover:shadow-md sm:p-9">
             {{ $slot }}
         </div>
 
         {{-- Footer --}}
-        <p class="animate-fade-up text-center text-[12px] text-gray-500">
+        <p class="relative z-0 text-center text-[12px] text-gray-500">
             &copy; {{ date('Y') }} PKBM Citra Sarana Bahasa &amp; Informatika
         </p>
     </div>

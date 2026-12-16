@@ -93,7 +93,7 @@
                 <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-16 w-auto object-contain sm:h-[72px]">
             </header>
 
-            <main class="animate-fade-up w-full max-w-[440px]">
+            <main class="animate-fade-up relative z-20 w-full max-w-[440px]">
                 <div
                     class="rounded-2xl border border-[#E5ECF6] bg-white p-7 shadow-sm transition-shadow duration-200 hover:shadow-md sm:p-9"
                     x-data='{
@@ -183,7 +183,7 @@
                 </div>
             </main>
 
-            <footer class="animate-fade-up text-center text-[12px] text-gray-500">
+            <footer class="relative z-0 text-center text-[12px] text-gray-500">
                 &copy; {{ date('Y') }} PKBM Citra Sarana Bahasa &amp; Informatika
             </footer>
         </div>
