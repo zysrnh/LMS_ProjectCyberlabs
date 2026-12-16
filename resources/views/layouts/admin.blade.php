@@ -51,14 +51,14 @@
         class="flex min-h-screen flex-col lg:h-screen lg:flex-row lg:overflow-hidden"
     >
         {{-- Header mobile --}}
-        <header class="bg-[#1860C3] px-4 py-3 text-white lg:hidden">
+        <header class="border-b border-[#E5ECF6] bg-white px-4 py-3 lg:hidden">
             <div class="mb-3 flex items-center justify-between">
-                <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center rounded-xl bg-white px-3 py-1.5">
-                    <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-8 w-auto object-contain">
+                <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center">
+                    <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-9 w-auto object-contain">
                 </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="rounded-lg bg-white/15 px-3 py-1 text-[13px] font-medium text-white hover:bg-white/25">
+                    <button type="submit" class="rounded-lg bg-[#F7F9FC] px-3 py-1.5 text-[13px] font-medium text-gray-600 hover:bg-red-50 hover:text-red-600">
                         Keluar
                     </button>
                 </form>
@@ -67,7 +67,7 @@
                 @foreach ($navItems as $item)
                     <a
                         href="{{ route($item['route']) }}"
-                        class="rounded-lg px-2.5 py-1 text-[13px] font-medium transition {{ request()->routeIs($item['match']) ? 'bg-white text-[#1860C3]' : 'text-white/80 hover:bg-white/10 hover:text-white' }}"
+                        class="rounded-lg px-2.5 py-1 text-[13px] font-medium transition {{ request()->routeIs($item['match']) ? 'bg-[#EEF5FC] text-[#1860C3]' : 'text-gray-600 hover:bg-[#F7F9FC] hover:text-[#1860C3]' }}"
                     >
                         {{ $item['label'] }}
                     </a>
@@ -75,40 +75,41 @@
             </nav>
         </header>
 
-        {{-- Sidebar desktop (collapsible + animasi smooth) --}}
+        {{-- Sidebar desktop putih bersih --}}
         <aside
-            :class="sidebarCollapsed ? 'w-[78px] px-2.5' : 'w-[224px] px-4'"
-            class="relative hidden shrink-0 flex-col justify-between bg-[#1860C3] py-4 text-white transition-all duration-300 ease-in-out lg:flex"
+            :class="sidebarCollapsed ? 'w-[78px] px-3' : 'w-[228px] px-4'"
+            class="relative hidden shrink-0 flex-col justify-between border-r border-[#E5ECF6] bg-white py-5 text-gray-700 transition-all duration-300 ease-in-out lg:flex"
         >
-            {{-- Tombol tutup/buka sidebar --}}
-            <button
-                type="button"
-                @click="toggleSidebar()"
-                class="absolute -right-3 top-7 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#E5ECF6] bg-white text-[#1860C3] shadow-sm transition-transform duration-300 hover:scale-110 focus:outline-none"
-                :class="sidebarCollapsed ? 'rotate-180' : ''"
-                :title="sidebarCollapsed ? 'Buka sidebar' : 'Tutup sidebar'"
-                aria-label="Toggle sidebar"
-            >
-                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
-                </svg>
-            </button>
-
             <div>
-                <a
-                    href="{{ route('admin.dashboard') }}"
-                    :class="sidebarCollapsed ? 'mb-5 px-1.5 py-2' : 'mb-7 px-4 py-3'"
-                    class="flex items-center justify-center rounded-2xl bg-white transition-all duration-300"
+                {{-- Header logo + tombol collapse --}}
+                <div
+                    :class="sidebarCollapsed ? 'flex-col gap-3' : 'flex-row justify-between'"
+                    class="mb-7 flex items-center px-1"
                 >
-                    <img
-                        src="{{ asset('images/logo-csbi.png') }}"
-                        alt="CSBI"
-                        :class="sidebarCollapsed ? 'h-8' : 'h-12'"
-                        class="w-auto object-contain transition-all duration-300"
-                    >
-                </a>
+                    <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-center">
+                        <img
+                            src="{{ asset('images/logo-csbi.png') }}"
+                            alt="CSBI"
+                            :class="sidebarCollapsed ? 'h-9' : 'h-12'"
+                            class="w-auto object-contain transition-all duration-300"
+                        >
+                    </a>
 
-                <nav class="space-y-1.5">
+                    <button
+                        type="button"
+                        @click="toggleSidebar()"
+                        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E5ECF6] bg-[#F7F9FC] text-gray-500 transition-all duration-200 hover:border-[#71A9DB] hover:bg-[#EEF5FC] hover:text-[#1860C3] focus:outline-none"
+                        :class="sidebarCollapsed ? 'rotate-180' : ''"
+                        :title="sidebarCollapsed ? 'Buka sidebar' : 'Tutup sidebar'"
+                        aria-label="Toggle sidebar"
+                    >
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <nav class="space-y-1">
                     @foreach ($navItems as $item)
                         @php $isActive = request()->routeIs($item['match']); @endphp
 
@@ -119,10 +120,10 @@
                                     @click="if (sidebarCollapsed) { window.location.href = '{{ route('admin.hasil.index') }}'; } else { hasilMenuOpen = !hasilMenuOpen; }"
                                     title="{{ $item['label'] }}"
                                     :class="sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-3.5'"
-                                    class="relative flex w-full items-center rounded-xl py-2.5 text-[14px] transition-all duration-200 {{ $isActive ? 'bg-white/15 font-semibold text-white' : 'font-medium text-white/75 hover:bg-white/10 hover:text-white' }}"
+                                    class="relative flex w-full items-center rounded-xl py-2.5 text-[14px] transition-all duration-200 {{ $isActive ? 'bg-[#EEF5FC] font-semibold text-[#1860C3]' : 'font-medium text-gray-600 hover:bg-[#F7F9FC] hover:text-[#1860C3]' }}"
                                 >
                                     @if ($isActive)
-                                        <span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#FFBF6B]"></span>
+                                        <span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#1860C3]"></span>
                                     @endif
 
                                     <span class="flex items-center gap-3">
@@ -154,20 +155,23 @@
                                     x-transition:leave="transition ease-in duration-100"
                                     x-transition:leave-start="opacity-100 translate-y-0"
                                     x-transition:leave-end="opacity-0 -translate-y-1"
-                                    class="mt-1 space-y-1 pl-7 pr-1"
+                                    class="ml-5 mt-1.5 space-y-1 border-l border-[#E5ECF6] pl-3"
                                 >
                                     <a
                                         href="{{ route('admin.hasil.index') }}"
-                                        class="block rounded-lg px-3 py-1.5 text-[13px] transition {{ $isActive && !request('paket_id') ? 'bg-white text-[#1860C3] font-semibold' : 'text-white/75 hover:bg-white/10 hover:text-white' }}"
+                                        class="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition {{ $isActive && !request('paket_id') ? 'bg-[#EEF5FC] font-semibold text-[#1860C3]' : 'text-gray-500 hover:bg-[#F7F9FC] hover:text-[#1860C3]' }}"
                                     >
-                                        Semua hasil
+                                        <span class="h-1.5 w-1.5 rounded-full {{ $isActive && !request('paket_id') ? 'bg-[#1860C3]' : 'bg-gray-300' }}"></span>
+                                        <span>Semua hasil</span>
                                     </a>
                                     @foreach ($sidebarPakets as $paket)
+                                        @php $paketActive = $isActive && (string) request('paket_id') === (string) $paket->id; @endphp
                                         <a
                                             href="{{ route('admin.hasil.index', ['paket_id' => $paket->id]) }}"
-                                            class="block rounded-lg px-3 py-1.5 text-[13px] transition {{ $isActive && (string) request('paket_id') === (string) $paket->id ? 'bg-white text-[#1860C3] font-semibold' : 'text-white/75 hover:bg-white/10 hover:text-white' }}"
+                                            class="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition {{ $paketActive ? 'bg-[#EEF5FC] font-semibold text-[#1860C3]' : 'text-gray-500 hover:bg-[#F7F9FC] hover:text-[#1860C3]' }}"
                                         >
-                                            {{ $paket->nama }}
+                                            <span class="h-1.5 w-1.5 rounded-full {{ $paketActive ? 'bg-[#1860C3]' : 'bg-gray-300' }}"></span>
+                                            <span>{{ $paket->nama }}</span>
                                         </a>
                                     @endforeach
                                 </div>
@@ -177,10 +181,10 @@
                                 href="{{ route($item['route']) }}"
                                 title="{{ $item['label'] }}"
                                 :class="sidebarCollapsed ? 'justify-center px-0' : 'px-3.5'"
-                                class="relative flex items-center gap-3 rounded-xl py-2.5 text-[14px] transition-all duration-200 {{ $isActive ? 'bg-white/15 font-semibold text-white' : 'font-medium text-white/75 hover:bg-white/10 hover:text-white' }}"
+                                class="relative flex items-center gap-3 rounded-xl py-2.5 text-[14px] transition-all duration-200 {{ $isActive ? 'bg-[#EEF5FC] font-semibold text-[#1860C3]' : 'font-medium text-gray-600 hover:bg-[#F7F9FC] hover:text-[#1860C3]' }}"
                             >
                                 @if ($isActive)
-                                    <span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#FFBF6B]"></span>
+                                    <span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#1860C3]"></span>
                                 @endif
 
                                 @if ($item['icon'] === 'dashboard')
@@ -208,25 +212,14 @@
                 </nav>
             </div>
 
-            <div class="space-y-3">
-                <div
-                    x-show="!sidebarCollapsed"
-                    x-transition.opacity.duration.150ms
-                    class="rounded-xl bg-white/10 p-3.5"
-                >
-                    <p class="text-[12px] font-semibold text-[#FFBF6B]">PKBM CSBI</p>
-                    <p class="mt-0.5 text-[12px] leading-relaxed text-white/80">
-                        Sistem Penilaian Akhir Semester terpadu.
-                    </p>
-                </div>
-
+            <div class="border-t border-[#E5ECF6] pt-3">
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button
                         type="submit"
                         title="Keluar"
                         :class="sidebarCollapsed ? 'justify-center px-0' : 'px-3.5'"
-                        class="flex w-full items-center gap-2.5 rounded-xl py-2.5 text-left text-[14px] font-medium text-white/80 transition duration-150 hover:bg-white/10 hover:text-white focus:outline-none"
+                        class="flex w-full items-center gap-2.5 rounded-xl py-2.5 text-left text-[14px] font-medium text-gray-500 transition duration-150 hover:bg-red-50 hover:text-red-600 focus:outline-none"
                     >
                         <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
@@ -240,7 +233,7 @@
         {{-- Main content + ornamen terbang pastel --}}
         <main class="relative min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6 lg:flex lg:h-full lg:flex-col lg:overflow-y-auto lg:p-6">
             {{-- Ornamen background terbang --}}
-            <div class="pointer-events-none absolute inset-0 overflow-hidden z-0" aria-hidden="true">
+            <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
                 <div
                     class="absolute -right-14 -top-14 h-44 w-44 rounded-full bg-[#71A9DB]/15 transition-transform duration-500 ease-out"
                     :style="`transform: translate3d(${-mx * 0.4}px, ${my * 0.4}px, 0)`"

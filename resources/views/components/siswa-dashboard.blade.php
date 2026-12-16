@@ -43,14 +43,14 @@
         class="flex min-h-screen flex-col bg-[#F7F9FC] lg:h-screen lg:flex-row lg:overflow-hidden"
     >
         {{-- Header mobile --}}
-        <header class="bg-[#1860C3] px-4 py-3 text-white lg:hidden">
+        <header class="border-b border-[#E5ECF6] bg-white px-4 py-3 lg:hidden">
             <div class="mb-3 flex items-center justify-between">
-                <div class="inline-flex items-center rounded-xl bg-white px-3 py-1.5">
-                    <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-8 w-auto object-contain">
+                <div class="inline-flex items-center">
+                    <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-9 w-auto object-contain">
                 </div>
                 <form method="POST" action="{{ route('ujian.identitas.ganti') }}">
                     @csrf
-                    <button type="submit" class="rounded-lg bg-white/15 px-3 py-1 text-[13px] font-medium text-white hover:bg-white/25">
+                    <button type="submit" class="rounded-lg bg-[#F7F9FC] px-3 py-1.5 text-[13px] font-medium text-gray-600 hover:bg-red-50 hover:text-red-600">
                         Ganti identitas
                     </button>
                 </form>
@@ -60,59 +60,60 @@
                     @foreach ($navItems as $item)
                         <a
                             href="{{ route($item['route']) }}"
-                            class="rounded-lg px-2.5 py-1 text-[13px] font-medium transition {{ request()->routeIs($item['match']) ? 'bg-white text-[#1860C3]' : 'text-white/80 hover:bg-white/10 hover:text-white' }}"
+                            class="rounded-lg px-2.5 py-1 text-[13px] font-medium transition {{ request()->routeIs($item['match']) ? 'bg-[#EEF5FC] text-[#1860C3]' : 'text-gray-600 hover:bg-[#F7F9FC] hover:text-[#1860C3]' }}"
                         >
                             {{ $item['label'] }}
                         </a>
                     @endforeach
                 </div>
-                <span class="truncate text-[12px] text-white/85">{{ $siswa->name }}</span>
+                <span class="truncate text-[12px] text-gray-500">{{ $siswa->name }}</span>
             </nav>
         </header>
 
-        {{-- Sidebar desktop (collapsible + animasi smooth) --}}
+        {{-- Sidebar desktop putih bersih (collapsible + animasi smooth) --}}
         <aside
-            :class="sidebarCollapsed ? 'w-[78px] px-2.5' : 'w-[224px] px-4'"
-            class="relative hidden shrink-0 flex-col justify-between bg-[#1860C3] py-4 text-white transition-all duration-300 ease-in-out lg:flex"
+            :class="sidebarCollapsed ? 'w-[78px] px-3' : 'w-[228px] px-4'"
+            class="relative hidden shrink-0 flex-col justify-between border-r border-[#E5ECF6] bg-white py-5 text-gray-700 transition-all duration-300 ease-in-out lg:flex"
         >
-            {{-- Tombol tutup/buka sidebar --}}
-            <button
-                type="button"
-                @click="toggleSidebar()"
-                class="absolute -right-3 top-7 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#E5ECF6] bg-white text-[#1860C3] shadow-sm transition-transform duration-300 hover:scale-110 focus:outline-none"
-                :class="sidebarCollapsed ? 'rotate-180' : ''"
-                :title="sidebarCollapsed ? 'Buka sidebar' : 'Tutup sidebar'"
-                aria-label="Toggle sidebar"
-            >
-                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
-                </svg>
-            </button>
-
             <div>
                 <div
-                    :class="sidebarCollapsed ? 'mb-5 px-1.5 py-2' : 'mb-7 px-4 py-3'"
-                    class="flex items-center justify-center rounded-2xl bg-white transition-all duration-300"
+                    :class="sidebarCollapsed ? 'flex-col gap-3' : 'flex-row justify-between'"
+                    class="mb-7 flex items-center px-1"
                 >
-                    <img
-                        src="{{ asset('images/logo-csbi.png') }}"
-                        alt="CSBI"
-                        :class="sidebarCollapsed ? 'h-8' : 'h-12'"
-                        class="w-auto object-contain transition-all duration-300"
+                    <div class="flex items-center justify-center">
+                        <img
+                            src="{{ asset('images/logo-csbi.png') }}"
+                            alt="CSBI"
+                            :class="sidebarCollapsed ? 'h-9' : 'h-12'"
+                            class="w-auto object-contain transition-all duration-300"
+                        >
+                    </div>
+
+                    <button
+                        type="button"
+                        @click="toggleSidebar()"
+                        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E5ECF6] bg-[#F7F9FC] text-gray-500 transition-all duration-200 hover:border-[#71A9DB] hover:bg-[#EEF5FC] hover:text-[#1860C3] focus:outline-none"
+                        :class="sidebarCollapsed ? 'rotate-180' : ''"
+                        :title="sidebarCollapsed ? 'Buka sidebar' : 'Tutup sidebar'"
+                        aria-label="Toggle sidebar"
                     >
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+                        </svg>
+                    </button>
                 </div>
 
-                <nav class="space-y-1.5">
+                <nav class="space-y-1">
                     @foreach ($navItems as $item)
                         @php $isActive = request()->routeIs($item['match']); @endphp
                         <a
                             href="{{ route($item['route']) }}"
                             title="{{ $item['label'] }}"
                             :class="sidebarCollapsed ? 'justify-center px-0' : 'px-3.5'"
-                            class="relative flex items-center gap-3 rounded-xl py-2.5 text-[14px] transition-all duration-200 {{ $isActive ? 'bg-white/15 font-semibold text-white' : 'font-medium text-white/75 hover:bg-white/10 hover:text-white' }}"
+                            class="relative flex items-center gap-3 rounded-xl py-2.5 text-[14px] transition-all duration-200 {{ $isActive ? 'bg-[#EEF5FC] font-semibold text-[#1860C3]' : 'font-medium text-gray-600 hover:bg-[#F7F9FC] hover:text-[#1860C3]' }}"
                         >
                             @if ($isActive)
-                                <span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#FFBF6B]"></span>
+                                <span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#1860C3]"></span>
                             @endif
 
                             @if ($item['icon'] === 'dashboard')
@@ -135,28 +136,30 @@
                 <div
                     x-show="!sidebarCollapsed"
                     x-transition.opacity.duration.150ms
-                    class="rounded-xl bg-white/10 p-3.5"
+                    class="rounded-xl border border-[#FFBF6B]/40 bg-[#FFF6E8] p-3"
                 >
-                    <p class="text-[12px] font-semibold text-[#FFBF6B]">Aturan Ujian</p>
-                    <p class="mt-0.5 text-[12px] leading-relaxed text-white/80">
-                        Jangan pindah tab selama ujian berlangsung (maks. 3x otomatis terkirim).
+                    <p class="text-[11px] font-semibold text-[#9A5300]">Aturan Ujian</p>
+                    <p class="mt-0.5 text-[11px] leading-relaxed text-[#B86E00]">
+                        Maks. 3x pindah tab sebelum otomatis terkirim.
                     </p>
                 </div>
 
-                <form method="POST" action="{{ route('ujian.identitas.ganti') }}">
-                    @csrf
-                    <button
-                        type="submit"
-                        title="Ganti identitas"
-                        :class="sidebarCollapsed ? 'justify-center px-0' : 'px-3.5'"
-                        class="flex w-full items-center gap-2.5 rounded-xl py-2.5 text-left text-[14px] font-medium text-white/80 transition duration-150 hover:bg-white/10 hover:text-white focus:outline-none"
-                    >
-                        <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
-                        </svg>
-                        <span x-show="!sidebarCollapsed" x-transition.opacity.duration.150ms class="whitespace-nowrap">Ganti identitas</span>
-                    </button>
-                </form>
+                <div class="border-t border-[#E5ECF6] pt-3">
+                    <form method="POST" action="{{ route('ujian.identitas.ganti') }}">
+                        @csrf
+                        <button
+                            type="submit"
+                            title="Ganti identitas"
+                            :class="sidebarCollapsed ? 'justify-center px-0' : 'px-3.5'"
+                            class="flex w-full items-center gap-2.5 rounded-xl py-2.5 text-left text-[14px] font-medium text-gray-500 transition duration-150 hover:bg-red-50 hover:text-red-600 focus:outline-none"
+                        >
+                            <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
+                            </svg>
+                            <span x-show="!sidebarCollapsed" x-transition.opacity.duration.150ms class="whitespace-nowrap">Ganti identitas</span>
+                        </button>
+                    </form>
+                </div>
             </div>
         </aside>
 
