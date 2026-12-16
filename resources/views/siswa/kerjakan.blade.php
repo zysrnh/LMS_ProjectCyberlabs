@@ -14,8 +14,43 @@
         x-init="init()"
         @keydown.window.arrow-right="if (viewMode === 'single' && document.activeElement.tagName !== 'TEXTAREA') next()"
         @keydown.window.arrow-left="if (viewMode === 'single' && document.activeElement.tagName !== 'TEXTAREA') prev()"
-        class="min-h-screen bg-[#F7F9FC] pb-16"
+        @mousemove.window="mx = ($event.clientX / window.innerWidth - 0.5) * 18; my = ($event.clientY / window.innerHeight - 0.5) * 18"
+        class="relative min-h-screen overflow-x-hidden bg-[#F7F9FC] pb-16"
     >
+        {{-- Ornamen pastel terbang lembut di background --}}
+        <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-60" aria-hidden="true">
+            <div
+                class="absolute -left-16 top-20 h-52 w-52 rounded-full bg-[#FFD6B3]/45 transition-transform duration-500 ease-out"
+                :style="`transform: translate3d(${mx * 0.4}px, ${my * 0.4}px, 0)`"
+            ></div>
+            <div
+                class="absolute -right-20 top-16 h-64 w-64 rounded-full bg-[#71A9DB]/20 transition-transform duration-500 ease-out"
+                :style="`transform: translate3d(${-mx * 0.5}px, ${my * 0.5}px, 0)`"
+            ></div>
+            <div
+                class="absolute -bottom-16 left-1/4 h-48 w-48 rounded-full bg-[#71A9DB]/15 transition-transform duration-500 ease-out"
+                :style="`transform: translate3d(${mx * 0.35}px, ${-my * 0.35}px, 0)`"
+            ></div>
+
+            <div
+                class="hidden lg:block absolute left-10 bottom-20 transition-transform duration-300 ease-out"
+                :style="`transform: translate3d(${mx * 0.7}px, ${-my * 0.7}px, 0)`"
+            >
+                <svg class="h-12 w-12 animate-float-slow" viewBox="0 0 64 64" fill="none">
+                    <circle cx="32" cy="32" r="13" fill="#FFD6B3"/>
+                    <ellipse cx="32" cy="32" rx="25" ry="8" transform="rotate(-18 32 32)" stroke="#71A9DB" stroke-width="2.5"/>
+                </svg>
+            </div>
+
+            <div
+                class="hidden lg:block absolute right-12 bottom-24 transition-transform duration-300 ease-out"
+                :style="`transform: translate3d(${-mx * 0.7}px, ${-my * 0.7}px, 0)`"
+            >
+                <svg class="h-8 w-8 animate-twinkle text-[#FFBF6B]" viewBox="0 0 36 36" fill="currentColor">
+                    <path d="M18 0L22.2 13.8L36 18L22.2 22.2L18 36L13.8 22.2L0 18L13.8 13.8L18 0Z"/>
+                </svg>
+            </div>
+        </div>
         {{-- Header atas --}}
         <header class="sticky top-0 z-30 border-b border-[#E5ECF6] bg-white">
             <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -72,17 +107,17 @@
             </div>
         </header>
 
-        <div class="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6">
+        <div class="relative z-10 mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6">
             {{-- Bar Nomor Soal Horizontal + Kotak Timer --}}
-            <div class="mb-6 flex flex-col gap-4 rounded-2xl border border-[#E5ECF6] bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div class="animate-fade-up mb-6 flex flex-col gap-4 rounded-2xl border border-[#E5ECF6] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
                 <div class="flex flex-wrap items-center gap-2">
                     <template x-for="(q, idx) in questions" :key="q.id">
                         <button
                             type="button"
                             @click="goTo(idx, q.id)"
-                            class="relative flex h-9 w-9 items-center justify-center rounded-full text-[13px] font-semibold tabular-nums transition duration-150 focus:outline-none"
+                            class="relative flex h-9 w-9 items-center justify-center rounded-full text-[13px] font-semibold tabular-nums transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none"
                             :class="currentIndex === idx && viewMode === 'single'
-                                ? 'bg-[#1860C3] text-white ring-4 ring-[#71A9DB]/30'
+                                ? 'scale-110 bg-[#1860C3] text-white shadow-sm ring-4 ring-[#71A9DB]/30'
                                 : (isAnswered(q)
                                     ? 'border border-[#71A9DB]/50 bg-[#EEF5FC] text-[#1860C3] hover:bg-[#71A9DB]/25'
                                     : 'border border-[#E5ECF6] bg-[#F7F9FC] text-gray-500 hover:border-[#71A9DB]')"
@@ -107,21 +142,39 @@
                 </div>
             </div>
 
-            {{-- MODE 1: PER SOAL (2 KOLOM LEGA) --}}
+            {{-- MODE 1: PER SOAL (2 KOLOM LEGA & SEIMBANG) --}}
             <div x-show="viewMode === 'single'">
                 <template x-if="currentQuestion">
-                    <div>
-                        <div class="grid items-start gap-6 lg:grid-cols-12">
-                            {{-- Kolom Kiri: Pertanyaan --}}
-                            <div class="rounded-2xl border border-[#E5ECF6] bg-white p-6 sm:p-8 lg:col-span-6">
-                                <div class="mb-4 flex items-center justify-between gap-2 border-b border-[#E5ECF6] pb-4">
-                                    <span class="rounded-full bg-[#EEF5FC] px-3 py-1 text-[12px] font-semibold tabular-nums text-[#1860C3]">
-                                        Soal <span x-text="currentIndex + 1"></span> dari <span x-text="questions.length"></span>
-                                    </span>
-                                    <span class="rounded-full bg-[#FFF6E8] px-3 py-1 text-[12px] font-medium text-[#9A5300]" x-text="typeLabel(currentQuestion.tipe)"></span>
+                    <div class="animate-fade-up">
+                        <div class="grid items-stretch gap-6 lg:grid-cols-12">
+                            {{-- Kolom Kiri: Pertanyaan + Progress --}}
+                            <div class="flex flex-col justify-between rounded-2xl border border-[#E5ECF6] bg-white p-6 shadow-sm sm:p-8 lg:col-span-6">
+                                <div>
+                                    <div class="mb-5 flex items-center justify-between gap-2 border-b border-[#E5ECF6] pb-4">
+                                        <span class="rounded-full bg-[#EEF5FC] px-3 py-1 text-[12px] font-semibold tabular-nums text-[#1860C3]">
+                                            Soal <span x-text="currentIndex + 1"></span> dari <span x-text="questions.length"></span>
+                                        </span>
+                                        <span class="rounded-full bg-[#FFF6E8] px-3 py-1 text-[12px] font-medium text-[#9A5300]" x-text="typeLabel(currentQuestion.tipe)"></span>
+                                    </div>
+
+                                    <p class="whitespace-pre-line text-[19px] leading-[1.8] text-gray-900 sm:text-[21px]" x-text="currentQuestion.pertanyaan"></p>
                                 </div>
 
-                                <p class="whitespace-pre-line text-[19px] leading-[1.8] text-gray-900 sm:text-[21px]" x-text="currentQuestion.pertanyaan"></p>
+                                {{-- Progress pengerjaan di bawah kartu soal --}}
+                                <div class="mt-8 border-t border-[#E5ECF6] pt-4">
+                                    <div class="mb-2 flex items-center justify-between text-[12px] text-gray-500">
+                                        <span>Progress pengerjaan</span>
+                                        <span class="font-semibold tabular-nums text-[#1860C3]">
+                                            <span x-text="answeredCount"></span> / <span x-text="questions.length"></span> terjawab
+                                        </span>
+                                    </div>
+                                    <div class="h-2 w-full overflow-hidden rounded-full bg-[#EEF5FC]">
+                                        <div
+                                            class="h-full rounded-full bg-[#1860C3] transition-all duration-300"
+                                            :style="`width: ${questions.length ? Math.round((answeredCount / questions.length) * 100) : 0}%`"
+                                        ></div>
+                                    </div>
+                                </div>
                             </div>
 
                             {{-- Kolom Kanan: Jawaban --}}
@@ -133,19 +186,28 @@
                                             <button
                                                 type="button"
                                                 @click="selectOpsi(currentQuestion, opsi.id)"
-                                                class="flex min-h-[64px] w-full items-center gap-4 rounded-2xl border p-4 text-left transition duration-150 focus:outline-none focus:ring-2 focus:ring-[#71A9DB]"
+                                                class="group flex min-h-[64px] w-full items-center justify-between gap-4 rounded-2xl border p-4 text-left transition duration-200 hover:-translate-y-0.5 hover:shadow-sm active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-[#71A9DB]"
                                                 :class="currentQuestion.opsi_id === opsi.id
-                                                    ? 'border-[#1860C3] bg-[#1860C3] text-white'
+                                                    ? 'border-[#1860C3] bg-[#1860C3] text-white shadow-sm'
                                                     : 'border-[#E5ECF6] bg-white text-gray-900 hover:border-[#71A9DB] hover:bg-[#EEF5FC]/50'"
                                             >
+                                                <div class="flex items-center gap-4">
+                                                    <span
+                                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[15px] font-semibold transition duration-150"
+                                                        :class="currentQuestion.opsi_id === opsi.id
+                                                            ? 'bg-white text-[#1860C3]'
+                                                            : 'bg-[#EEF5FC] text-[#1860C3] group-hover:bg-[#1860C3] group-hover:text-white'"
+                                                        x-text="opsi.label"
+                                                    ></span>
+                                                    <span class="text-[17px] leading-[1.6] sm:text-[18px]" x-text="opsi.teks"></span>
+                                                </div>
+
                                                 <span
-                                                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[15px] font-semibold transition duration-150"
-                                                    :class="currentQuestion.opsi_id === opsi.id
-                                                        ? 'bg-white text-[#1860C3]'
-                                                        : 'bg-[#EEF5FC] text-[#1860C3]'"
-                                                    x-text="opsi.label"
-                                                ></span>
-                                                <span class="text-[17px] leading-[1.6] sm:text-[18px]" x-text="opsi.teks"></span>
+                                                    x-show="currentQuestion.opsi_id === opsi.id"
+                                                    class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/20 text-[12px] font-bold text-white"
+                                                >
+                                                    ✓
+                                                </span>
                                             </button>
                                         </template>
                                     </div>
@@ -225,9 +287,10 @@
                                     type="button"
                                     x-show="currentIndex < questions.length - 1"
                                     @click="next()"
-                                    class="inline-flex h-[44px] items-center gap-2 rounded-xl bg-[#1860C3] px-6 text-[14px] font-semibold text-white transition hover:bg-[#3D80CB]"
+                                    class="group inline-flex h-[44px] items-center gap-2 rounded-xl bg-[#1860C3] px-6 text-[14px] font-semibold text-white transition duration-150 hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow-sm active:scale-[0.99]"
                                 >
-                                    Selanjutnya →
+                                    <span>Selanjutnya</span>
+                                    <span class="transition-transform duration-150 group-hover:translate-x-1">→</span>
                                 </button>
 
                                 <button
@@ -412,6 +475,8 @@
                 viewMode: 'single',
                 currentIndex: 0,
                 remaining: config.remainingSeconds,
+                mx: 0,
+                my: 0,
                 saveStatus: 'saved',
                 saveTimer: null,
                 countdownTimer: null,
@@ -448,6 +513,10 @@
 
                 get unansweredCount() {
                     return this.questions.filter(q => !this.isAnswered(q)).length;
+                },
+
+                get answeredCount() {
+                    return this.questions.length - this.unansweredCount;
                 },
 
                 get saveLabel() {
