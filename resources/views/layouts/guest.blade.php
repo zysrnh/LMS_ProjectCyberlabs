@@ -36,7 +36,7 @@
     <div class="relative z-10 flex min-h-screen flex-col items-center justify-between px-4 py-8 sm:px-8">
         {{-- Brand atas --}}
         <a href="{{ url('/') }}" class="flex items-center justify-center">
-            <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-14 w-auto object-contain">
+            <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-11 w-auto object-contain sm:h-12">
         </a>
 
         {{-- Card utama --}}

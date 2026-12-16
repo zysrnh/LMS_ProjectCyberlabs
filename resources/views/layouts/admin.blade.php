@@ -29,7 +29,7 @@
         $leadingBlanks = $monthStart->dayOfWeekIso - 1;
         $reminders = \App\Models\Attempt::with(['user', 'ujian.mataPelajaran', 'ujian.kelas'])
             ->where('status', 'menunggu_penilaian')
-            ->latest('finished_at')
+            ->latest('id')
             ->take(4)
             ->get();
         $initial = strtoupper(mb_substr($user->name, 0, 1));
@@ -40,7 +40,7 @@
         <header class="bg-[#1860C3] px-4 py-3 text-white lg:hidden">
             <div class="mb-3 flex items-center justify-between">
                 <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center rounded-xl bg-white px-3 py-1.5">
-                    <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-8 w-auto object-contain">
+                    <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-7 w-auto object-contain">
                 </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
@@ -64,8 +64,8 @@
         {{-- Sidebar desktop --}}
         <aside class="hidden w-[224px] shrink-0 flex-col justify-between bg-[#1860C3] p-4 text-white lg:flex">
             <div>
-                <a href="{{ route('admin.dashboard') }}" class="mb-7 flex items-center justify-center rounded-2xl bg-white px-4 py-3">
-                    <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-12 w-auto object-contain">
+                <a href="{{ route('admin.dashboard') }}" class="mb-7 flex items-center justify-center rounded-2xl bg-white px-3.5 py-3">
+                    <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-10 w-auto max-w-full object-contain">
                 </a>
 
                 <nav class="space-y-1.5">

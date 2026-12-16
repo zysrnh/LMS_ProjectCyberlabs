@@ -38,7 +38,7 @@
 
         <div class="relative z-10 mx-auto flex min-h-screen w-full flex-col items-center justify-between px-4 py-8 sm:px-8">
             <header class="flex items-center justify-center">
-                <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-14 w-auto object-contain">
+                <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-11 w-auto object-contain sm:h-12">
             </header>
 
             <main class="my-8 w-full max-w-[440px]">
