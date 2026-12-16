@@ -40,6 +40,7 @@
         x-data="{
             sidebarCollapsed: localStorage.getItem('lms_sidebar_collapsed') === '1',
             hasilMenuOpen: {{ request()->routeIs('admin.hasil.*') ? 'true' : 'false' }},
+            ujianMenuOpen: {{ request()->routeIs('admin.ujian.*') ? 'true' : 'false' }},
             mx: 0,
             my: 0,
             toggleSidebar() {
@@ -122,11 +123,15 @@
                     @foreach ($navItems as $item)
                         @php $isActive = request()->routeIs($item['match']); @endphp
 
-                        @if ($item['icon'] === 'hasil')
+                        @if (in_array($item['icon'], ['hasil', 'ujian'], true))
+                            @php
+                                $menuKey = $item['icon'] === 'hasil' ? 'hasilMenuOpen' : 'ujianMenuOpen';
+                                $allLabel = $item['icon'] === 'hasil' ? 'Semua hasil' : 'Semua ujian';
+                            @endphp
                             <div>
                                 <button
                                     type="button"
-                                    @click="if (sidebarCollapsed) { window.location.href = '{{ route('admin.hasil.index') }}'; } else { hasilMenuOpen = !hasilMenuOpen; }"
+                                    @click="if (sidebarCollapsed) { window.location.href = '{{ route($item['route']) }}'; } else { {{ $menuKey }} = !{{ $menuKey }}; }"
                                     title="{{ $item['label'] }}"
                                     :class="sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-3.5'"
                                     class="relative flex w-full items-center rounded-xl py-2.5 text-[14px] transition-all duration-200 {{ $isActive ? 'bg-[#EEF5FC] font-semibold text-[#1860C3]' : 'font-medium text-gray-600 hover:bg-[#F7F9FC] hover:text-[#1860C3]' }}"
@@ -136,16 +141,22 @@
                                     @endif
 
                                     <span class="flex items-center gap-3">
-                                        <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                        </svg>
+                                        @if ($item['icon'] === 'hasil')
+                                            <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                            </svg>
+                                        @else
+                                            <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+                                            </svg>
+                                        @endif
                                         <span x-show="!sidebarCollapsed" x-transition.opacity.duration.150ms class="truncate whitespace-nowrap">{{ $item['label'] }}</span>
                                     </span>
 
                                     <svg
                                         x-show="!sidebarCollapsed"
                                         class="h-3.5 w-3.5 shrink-0 transition-transform duration-200"
-                                        :class="hasilMenuOpen ? 'rotate-180' : ''"
+                                        :class="{{ $menuKey }} ? 'rotate-180' : ''"
                                         fill="none"
                                         viewBox="0 0 24 24"
                                         stroke="currentColor"
@@ -156,7 +167,7 @@
                                 </button>
 
                                 <div
-                                    x-show="hasilMenuOpen && !sidebarCollapsed"
+                                    x-show="{{ $menuKey }} && !sidebarCollapsed"
                                     x-cloak
                                     x-transition:enter="transition ease-out duration-150"
                                     x-transition:enter-start="opacity-0 -translate-y-1"
@@ -167,16 +178,16 @@
                                     class="ml-5 mt-1.5 space-y-1 border-l border-[#E5ECF6] pl-3"
                                 >
                                     <a
-                                        href="{{ route('admin.hasil.index') }}"
+                                        href="{{ route($item['route']) }}"
                                         class="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition {{ $isActive && !request('paket_id') ? 'bg-[#EEF5FC] font-semibold text-[#1860C3]' : 'text-gray-500 hover:bg-[#F7F9FC] hover:text-[#1860C3]' }}"
                                     >
                                         <span class="h-1.5 w-1.5 rounded-full {{ $isActive && !request('paket_id') ? 'bg-[#1860C3]' : 'bg-gray-300' }}"></span>
-                                        <span>Semua hasil</span>
+                                        <span>{{ $allLabel }}</span>
                                     </a>
                                     @foreach ($sidebarPakets as $paket)
                                         @php $paketActive = $isActive && (string) request('paket_id') === (string) $paket->id; @endphp
                                         <a
-                                            href="{{ route('admin.hasil.index', ['paket_id' => $paket->id]) }}"
+                                            href="{{ route($item['route'], ['paket_id' => $paket->id]) }}"
                                             class="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition {{ $paketActive ? 'bg-[#EEF5FC] font-semibold text-[#1860C3]' : 'text-gray-500 hover:bg-[#F7F9FC] hover:text-[#1860C3]' }}"
                                         >
                                             <span class="h-1.5 w-1.5 rounded-full {{ $paketActive ? 'bg-[#1860C3]' : 'bg-gray-300' }}"></span>
