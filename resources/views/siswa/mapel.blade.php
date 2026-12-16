@@ -57,6 +57,12 @@
             </div>
         </div>
 
+        @if (session('error'))
+            <div class="shrink-0 rounded-xl border border-[#FFBF6B] bg-[#FFF6E8] px-4 py-2.5 text-[13px] font-medium text-[#9A5300]">
+                {{ session('error') }}
+            </div>
+        @endif
+
         {{-- Baris 2: Grid 3 Kartu Penuh (Proporsional tanpa kepotong) --}}
         <div class="animate-fade-up shrink-0" style="animation-delay: 50ms;">
             <div class="mb-2.5 flex items-center justify-between">
@@ -101,11 +107,13 @@
                         $attempt = $attempts->get($ujian->id);
                         $status = $attempt ? $attempt->status : 'belum';
                         $isDone = in_array($status, ['selesai', 'menunggu_penilaian'], true);
-                        $isProgress = $status === 'berlangsung';
+                        $isUnlocked = $nextUjian && $nextUjian->id === $ujian->id;
                         $totalSoal = $ujian->pg_count + $ujian->essay_count + ($ujian->video_count ?? 0);
-                        $theme = $isDone
-                            ? ['bg' => 'bg-white border-[#E5ECF6] opacity-80', 'badge' => 'bg-[#ECFDF3] text-success', 'dot' => 'bg-success', 'title' => 'text-gray-700', 'sub' => 'text-gray-500', 'btn' => 'bg-gray-100 text-gray-400']
-                            : $cardThemes[$idx % count($cardThemes)];
+                        $theme = match (true) {
+                            $isDone => ['bg' => 'bg-white border-[#E5ECF6] opacity-80', 'title' => 'text-gray-700', 'sub' => 'text-gray-500', 'btn' => 'bg-[#ECFDF3] text-success'],
+                            $isUnlocked => $cardThemes[0],
+                            default => ['bg' => 'bg-white border-[#E5ECF6] opacity-75', 'title' => 'text-gray-500', 'sub' => 'text-gray-400', 'btn' => 'bg-[#F7F9FC] text-gray-400'],
+                        };
                     @endphp
 
                     <div
@@ -127,7 +135,7 @@
                                     <span class="flex h-7 w-7 items-center justify-center rounded-full text-[13px] {{ $theme['btn'] }}">✓</span>
                                 </div>
                             </div>
-                        @else
+                        @elseif ($isUnlocked)
                             <form method="POST" action="{{ route('ujian.mulai', $ujian) }}" class="h-full">
                                 @csrf
                                 <button
@@ -147,6 +155,22 @@
                                     </div>
                                 </button>
                             </form>
+                        @else
+                            <div class="flex h-full cursor-not-allowed flex-col justify-between rounded-2xl border p-5 {{ $theme['bg'] }}" title="Selesaikan ujian sebelumnya terlebih dahulu">
+                                <h3 class="truncate text-[16px] font-semibold {{ $theme['title'] }}">
+                                    {{ $ujian->mataPelajaran->nama }}
+                                </h3>
+                                <div class="mt-5 flex items-center justify-between">
+                                    <span class="text-[12px] tabular-nums {{ $theme['sub'] }}">
+                                        {{ $totalSoal }} soal · {{ $ujian->durasi_menit }}m
+                                    </span>
+                                    <span class="flex h-7 w-7 items-center justify-center rounded-full {{ $theme['btn'] }}" aria-label="Terkunci">
+                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+                                        </svg>
+                                    </span>
+                                </div>
+                            </div>
                         @endif
                     </div>
                 @empty
@@ -270,19 +294,22 @@
                             $status = $attempt ? $attempt->status : 'belum';
                             $isDone = in_array($status, ['selesai', 'menunggu_penilaian'], true);
                             $isProgress = $status === 'berlangsung';
+                            $isUnlocked = $nextUjian && $nextUjian->id === $ujian->id;
                             $totalSoal = $ujian->pg_count + $ujian->essay_count + ($ujian->video_count ?? 0);
                             $mapelLower = strtolower($ujian->mataPelajaran->nama);
                             $filterCat = $isDone ? 'done' : 'todo';
                         @endphp
                         <div
                             x-show="(statusFilter === 'all' || statusFilter === '{{ $filterCat }}') && (!search || {{ json_encode($mapelLower) }}.includes(search.toLowerCase()))"
-                            class="group flex items-center justify-between gap-3 rounded-xl px-2 py-2.5 transition duration-150 hover:bg-[#F7F9FC]"
+                            class="group flex items-center justify-between gap-3 rounded-xl px-2 py-2.5 transition duration-150 {{ $isUnlocked ? 'hover:bg-[#F7F9FC]' : '' }}"
                         >
                             <div class="min-w-0">
-                                <p class="truncate text-[14px] font-medium text-gray-900 transition-colors group-hover:text-[#1860C3]">
+                                <p class="truncate text-[14px] font-medium {{ $isDone || $isUnlocked ? 'text-gray-900' : 'text-gray-400' }} {{ $isUnlocked ? 'transition-colors group-hover:text-[#1860C3]' : '' }}">
                                     {{ $ujian->mataPelajaran->nama }}
                                 </p>
-                                <p class="text-[12px] tabular-nums text-gray-500">{{ $totalSoal }} soal · {{ $ujian->durasi_menit }} menit</p>
+                                <p class="text-[12px] tabular-nums {{ $isDone || $isUnlocked ? 'text-gray-500' : 'text-gray-400' }}">
+                                    {{ $totalSoal }} soal · {{ $ujian->durasi_menit }} menit
+                                </p>
                             </div>
 
                             <div class="flex shrink-0 items-center gap-2.5">
@@ -290,22 +317,21 @@
                                     <span class="inline-flex items-center gap-1 rounded-full bg-[#ECFDF3] px-2.5 py-1 text-[12px] font-medium text-success">
                                         Selesai
                                     </span>
-                                @elseif ($isProgress)
+                                @elseif ($isUnlocked)
                                     <form method="POST" action="{{ route('ujian.mulai', $ujian) }}">
                                         @csrf
-                                        <button type="submit" class="inline-flex items-center gap-1 rounded-full bg-[#FFF6E8] px-3.5 py-1 text-[12px] font-semibold text-[#9A5300] transition hover:bg-[#FFBF6B]/50">
-                                            <span>Lanjutkan</span>
+                                        <button type="submit" class="inline-flex items-center gap-1 rounded-full {{ $isProgress ? 'bg-[#FFF6E8] text-[#9A5300] hover:bg-[#FFBF6B]/50' : 'bg-[#EEF5FC] text-[#1860C3] hover:bg-[#1860C3] hover:text-white' }} px-3.5 py-1 text-[12px] font-semibold transition">
+                                            <span>{{ $isProgress ? 'Lanjutkan' : 'Mulai' }}</span>
                                             <span class="transition-transform group-hover:translate-x-0.5">→</span>
                                         </button>
                                     </form>
                                 @else
-                                    <form method="POST" action="{{ route('ujian.mulai', $ujian) }}">
-                                        @csrf
-                                        <button type="submit" class="inline-flex items-center gap-1 rounded-full bg-[#EEF5FC] px-3.5 py-1 text-[12px] font-semibold text-[#1860C3] transition hover:bg-[#1860C3] hover:text-white">
-                                            <span>Mulai</span>
-                                            <span class="transition-transform group-hover:translate-x-0.5">→</span>
-                                        </button>
-                                    </form>
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-[#F7F9FC] px-3 py-1 text-[12px] font-medium text-gray-400">
+                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+                                        </svg>
+                                        Terkunci
+                                    </span>
                                 @endif
                             </div>
                         </div>

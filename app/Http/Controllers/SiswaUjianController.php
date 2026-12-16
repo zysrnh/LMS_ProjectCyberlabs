@@ -156,6 +156,29 @@ class SiswaUjianController extends Controller
             abort(403, 'Ujian tidak tersedia untuk kelas Anda.');
         }
 
+        // Pastikan ujian dikerjakan berurutan sesuai urutan yang diatur guru
+        $orderedUjians = Ujian::query()
+            ->where('kelas_id', $siswa->kelas_id)
+            ->where('is_active', true)
+            ->whereHas('soal')
+            ->with('mataPelajaran')
+            ->orderBy('urutan')
+            ->orderBy('mata_pelajaran_id')
+            ->get();
+
+        $doneUjianIds = Attempt::query()
+            ->where('user_id', $siswa->id)
+            ->whereIn('status', ['selesai', 'menunggu_penilaian'])
+            ->pluck('ujian_id')
+            ->flip();
+
+        $firstPending = $orderedUjians->first(fn ($u) => ! $doneUjianIds->has($u->id));
+        if ($firstPending && $firstPending->id !== $ujian->id) {
+            return redirect()
+                ->route('ujian.mapel')
+                ->with('error', 'Selesaikan ujian ' . $firstPending->mataPelajaran->nama . ' terlebih dahulu sesuai urutan.');
+        }
+
         $attempt = Attempt::firstOrCreate(
             [
                 'user_id' => $siswa->id,
