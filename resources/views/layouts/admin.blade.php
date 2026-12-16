@@ -32,12 +32,14 @@
             ->latest('id')
             ->take(4)
             ->get();
+        $sidebarPakets = \App\Models\Paket::orderBy('id')->get(['id', 'nama']);
         $initial = strtoupper(mb_substr($user->name, 0, 1));
     @endphp
 
     <div
         x-data="{
             sidebarCollapsed: localStorage.getItem('lms_sidebar_collapsed') === '1',
+            hasilMenuOpen: {{ request()->routeIs('admin.hasil.*') ? 'true' : 'false' }},
             mx: 0,
             my: 0,
             toggleSidebar() {
@@ -109,40 +111,99 @@
                 <nav class="space-y-1.5">
                     @foreach ($navItems as $item)
                         @php $isActive = request()->routeIs($item['match']); @endphp
-                        <a
-                            href="{{ route($item['route']) }}"
-                            title="{{ $item['label'] }}"
-                            :class="sidebarCollapsed ? 'justify-center px-0' : 'px-3.5'"
-                            class="relative flex items-center gap-3 rounded-xl py-2.5 text-[14px] transition-all duration-200 {{ $isActive ? 'bg-white/15 font-semibold text-white' : 'font-medium text-white/75 hover:bg-white/10 hover:text-white' }}"
-                        >
-                            @if ($isActive)
-                                <span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#FFBF6B]"></span>
-                            @endif
 
-                            @if ($item['icon'] === 'dashboard')
-                                <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
-                                </svg>
-                            @elseif ($item['icon'] === 'hasil')
-                                <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                            @elseif ($item['icon'] === 'ujian')
-                                <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
-                                </svg>
-                            @elseif ($item['icon'] === 'paket')
-                                <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/>
-                                </svg>
-                            @else
-                                <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
-                                </svg>
-                            @endif
+                        @if ($item['icon'] === 'hasil')
+                            <div>
+                                <button
+                                    type="button"
+                                    @click="if (sidebarCollapsed) { window.location.href = '{{ route('admin.hasil.index') }}'; } else { hasilMenuOpen = !hasilMenuOpen; }"
+                                    title="{{ $item['label'] }}"
+                                    :class="sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-3.5'"
+                                    class="relative flex w-full items-center rounded-xl py-2.5 text-[14px] transition-all duration-200 {{ $isActive ? 'bg-white/15 font-semibold text-white' : 'font-medium text-white/75 hover:bg-white/10 hover:text-white' }}"
+                                >
+                                    @if ($isActive)
+                                        <span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#FFBF6B]"></span>
+                                    @endif
 
-                            <span x-show="!sidebarCollapsed" x-transition.opacity.duration.150ms class="truncate whitespace-nowrap">{{ $item['label'] }}</span>
-                        </a>
+                                    <span class="flex items-center gap-3">
+                                        <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
+                                        <span x-show="!sidebarCollapsed" x-transition.opacity.duration.150ms class="truncate whitespace-nowrap">{{ $item['label'] }}</span>
+                                    </span>
+
+                                    <svg
+                                        x-show="!sidebarCollapsed"
+                                        class="h-3.5 w-3.5 shrink-0 transition-transform duration-200"
+                                        :class="hasilMenuOpen ? 'rotate-180' : ''"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                        stroke-width="2.2"
+                                    >
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                                    </svg>
+                                </button>
+
+                                <div
+                                    x-show="hasilMenuOpen && !sidebarCollapsed"
+                                    x-cloak
+                                    x-transition:enter="transition ease-out duration-150"
+                                    x-transition:enter-start="opacity-0 -translate-y-1"
+                                    x-transition:enter-end="opacity-100 translate-y-0"
+                                    x-transition:leave="transition ease-in duration-100"
+                                    x-transition:leave-start="opacity-100 translate-y-0"
+                                    x-transition:leave-end="opacity-0 -translate-y-1"
+                                    class="mt-1 space-y-1 pl-7 pr-1"
+                                >
+                                    <a
+                                        href="{{ route('admin.hasil.index') }}"
+                                        class="block rounded-lg px-3 py-1.5 text-[13px] transition {{ $isActive && !request('paket_id') ? 'bg-white text-[#1860C3] font-semibold' : 'text-white/75 hover:bg-white/10 hover:text-white' }}"
+                                    >
+                                        Semua hasil
+                                    </a>
+                                    @foreach ($sidebarPakets as $paket)
+                                        <a
+                                            href="{{ route('admin.hasil.index', ['paket_id' => $paket->id]) }}"
+                                            class="block rounded-lg px-3 py-1.5 text-[13px] transition {{ $isActive && (string) request('paket_id') === (string) $paket->id ? 'bg-white text-[#1860C3] font-semibold' : 'text-white/75 hover:bg-white/10 hover:text-white' }}"
+                                        >
+                                            {{ $paket->nama }}
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @else
+                            <a
+                                href="{{ route($item['route']) }}"
+                                title="{{ $item['label'] }}"
+                                :class="sidebarCollapsed ? 'justify-center px-0' : 'px-3.5'"
+                                class="relative flex items-center gap-3 rounded-xl py-2.5 text-[14px] transition-all duration-200 {{ $isActive ? 'bg-white/15 font-semibold text-white' : 'font-medium text-white/75 hover:bg-white/10 hover:text-white' }}"
+                            >
+                                @if ($isActive)
+                                    <span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#FFBF6B]"></span>
+                                @endif
+
+                                @if ($item['icon'] === 'dashboard')
+                                    <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
+                                    </svg>
+                                @elseif ($item['icon'] === 'ujian')
+                                    <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+                                    </svg>
+                                @elseif ($item['icon'] === 'paket')
+                                    <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/>
+                                    </svg>
+                                @else
+                                    <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
+                                    </svg>
+                                @endif
+
+                                <span x-show="!sidebarCollapsed" x-transition.opacity.duration.150ms class="truncate whitespace-nowrap">{{ $item['label'] }}</span>
+                            </a>
+                        @endif
                     @endforeach
                 </nav>
             </div>
