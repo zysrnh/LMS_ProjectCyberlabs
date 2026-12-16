@@ -15,35 +15,87 @@
         $oldKelasId = old('kelas_id', $siswa?->kelas_id ?? '');
     @endphp
 
-    <div class="relative min-h-screen overflow-x-hidden bg-[#F7F9FC]">
-        {{-- Dekorasi pastel flat --}}
+    <div
+        x-data="{ mx: 0, my: 0 }"
+        @mousemove.window="mx = ($event.clientX / window.innerWidth - 0.5) * 26; my = ($event.clientY / window.innerHeight - 0.5) * 26"
+        class="relative min-h-screen overflow-x-hidden bg-[#F7F9FC]"
+    >
+        {{-- Dekorasi pastel flat + gerak interaktif --}}
         <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
-            <div class="absolute -left-16 -top-16 h-56 w-56 rounded-full bg-[#FFD6B3]/50"></div>
-            <div class="absolute -right-20 top-10 h-64 w-64 rounded-full bg-[#71A9DB]/20"></div>
-            <div class="absolute -bottom-20 left-12 h-52 w-52 rounded-full bg-[#71A9DB]/20"></div>
-            <div class="absolute -bottom-16 -right-12 h-48 w-48 rounded-full bg-[#FFBF6B]/30"></div>
+            <div
+                class="absolute -left-16 -top-16 h-60 w-60 rounded-full bg-[#FFD6B3]/55 transition-transform duration-500 ease-out"
+                :style="`transform: translate3d(${mx * 0.4}px, ${my * 0.4}px, 0)`"
+            ></div>
+            <div
+                class="absolute -right-20 top-8 h-72 w-72 rounded-full bg-[#71A9DB]/25 transition-transform duration-500 ease-out"
+                :style="`transform: translate3d(${-mx * 0.5}px, ${my * 0.5}px, 0)`"
+            ></div>
+            <div
+                class="absolute -bottom-20 left-10 h-60 w-60 rounded-full bg-[#71A9DB]/20 transition-transform duration-500 ease-out"
+                :style="`transform: translate3d(${mx * 0.35}px, ${-my * 0.35}px, 0)`"
+            ></div>
+            <div
+                class="absolute -bottom-16 -right-12 h-56 w-56 rounded-full bg-[#FFBF6B]/30 transition-transform duration-500 ease-out"
+                :style="`transform: translate3d(${-mx * 0.4}px, ${-my * 0.4}px, 0)`"
+            ></div>
 
-            <svg class="hidden sm:block absolute left-[12%] top-[28%] h-14 w-14" viewBox="0 0 64 64" fill="none">
-                <circle cx="32" cy="32" r="14" fill="#FFD6B3"/>
-                <ellipse cx="32" cy="32" rx="28" ry="9" transform="rotate(-18 32 32)" stroke="#3D80CB" stroke-width="3"/>
-            </svg>
-            <svg class="hidden sm:block absolute right-[14%] top-[24%] h-9 w-9 text-[#FFBF6B]" viewBox="0 0 36 36" fill="currentColor">
-                <path d="M18 0L22.2 13.8L36 18L22.2 22.2L18 36L13.8 22.2L0 18L13.8 13.8L18 0Z"/>
-            </svg>
-            <svg class="hidden sm:block absolute right-[11%] bottom-[22%] h-12 w-12" viewBox="0 0 48 48" fill="none">
-                <rect x="10" y="10" width="28" height="28" rx="8" transform="rotate(15 24 24)" fill="#71A9DB" fill-opacity="0.35"/>
-                <circle cx="36" cy="14" r="5" fill="#FFBF6B"/>
-            </svg>
+            {{-- Kiri atas: Planet pastel --}}
+            <div
+                class="hidden md:block absolute left-[14%] top-[24%] transition-transform duration-300 ease-out"
+                :style="`transform: translate3d(${mx * 0.8}px, ${my * 0.8}px, 0)`"
+            >
+                <svg class="h-16 w-16 animate-float-slow" viewBox="0 0 64 64" fill="none">
+                    <circle cx="32" cy="32" r="15" fill="#FFD6B3"/>
+                    <ellipse cx="32" cy="32" rx="28" ry="9" transform="rotate(-18 32 32)" stroke="#3D80CB" stroke-width="3"/>
+                </svg>
+            </div>
+
+            {{-- Kiri bawah: Buku bertumpuk --}}
+            <div
+                class="hidden lg:block absolute left-[16%] bottom-[22%] transition-transform duration-300 ease-out"
+                :style="`transform: translate3d(${-mx * 0.7}px, ${my * 0.7}px, 0)`"
+            >
+                <svg class="h-20 w-24 animate-float-reverse" viewBox="0 0 110 90" fill="none">
+                    <rect x="10" y="54" width="84" height="18" rx="5" fill="#1860C3"/>
+                    <rect x="16" y="58" width="72" height="10" rx="3" fill="#71A9DB"/>
+                    <rect x="18" y="34" width="80" height="18" rx="5" fill="#FFBF6B"/>
+                    <rect x="24" y="38" width="68" height="10" rx="3" fill="#FFD6B3"/>
+                    <circle cx="88" cy="18" r="6" fill="#71A9DB"/>
+                </svg>
+            </div>
+
+            {{-- Kanan atas: Bintang berkilau --}}
+            <div
+                class="hidden md:block absolute right-[16%] top-[22%] transition-transform duration-300 ease-out"
+                :style="`transform: translate3d(${-mx * 0.9}px, ${my * 0.9}px, 0)`"
+            >
+                <svg class="h-10 w-10 animate-twinkle text-[#FFBF6B]" viewBox="0 0 36 36" fill="currentColor">
+                    <path d="M18 0L22.2 13.8L36 18L22.2 22.2L18 36L13.8 22.2L0 18L13.8 13.8L18 0Z"/>
+                </svg>
+            </div>
+
+            {{-- Kanan bawah: Kartu catatan --}}
+            <div
+                class="hidden lg:block absolute right-[15%] bottom-[22%] transition-transform duration-300 ease-out"
+                :style="`transform: translate3d(${mx * 0.75}px, ${-my * 0.75}px, 0)`"
+            >
+                <svg class="h-16 w-20 animate-float-slow" viewBox="0 0 80 64" fill="none">
+                    <rect x="12" y="14" width="44" height="36" rx="10" transform="rotate(-10 34 32)" fill="#EEF5FC" stroke="#71A9DB" stroke-width="2.5"/>
+                    <rect x="22" y="24" width="24" height="4" rx="2" transform="rotate(-10 34 26)" fill="#3D80CB"/>
+                    <rect x="24" y="33" width="16" height="4" rx="2" transform="rotate(-10 32 35)" fill="#71A9DB"/>
+                    <circle cx="60" cy="16" r="6" fill="#FFBF6B"/>
+                </svg>
+            </div>
         </div>
 
-        <div class="relative z-10 mx-auto flex min-h-screen w-full flex-col items-center justify-between px-4 py-8 sm:px-8">
-            <header class="flex items-center justify-center">
-                <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-14 w-auto object-contain">
+        <div class="relative z-10 mx-auto flex min-h-screen w-full flex-col items-center justify-center gap-6 px-4 py-8 sm:px-8">
+            <header class="animate-fade-up flex items-center justify-center transition-transform duration-200 hover:scale-105">
+                <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-16 w-auto object-contain sm:h-[72px]">
             </header>
 
-            <main class="my-8 w-full max-w-[440px]">
+            <main class="animate-fade-up w-full max-w-[440px]">
                 <div
-                    class="rounded-2xl border border-[#E5ECF6] bg-white p-7 shadow-sm sm:p-9"
+                    class="rounded-2xl border border-[#E5ECF6] bg-white p-7 shadow-sm transition-shadow duration-200 hover:shadow-md sm:p-9"
                     x-data='{
                         paketList: @json($paketData),
                         paketId: @json((string) $oldPaketId),
@@ -122,7 +174,7 @@
                         <div class="pt-2">
                             <button
                                 type="submit"
-                                class="h-[46px] w-full rounded-xl bg-[#1860C3] text-[14px] font-semibold text-white transition duration-150 hover:bg-[#3D80CB] focus:outline-none focus:ring-2 focus:ring-[#71A9DB] focus:ring-offset-2"
+                                class="h-[46px] w-full rounded-xl bg-[#1860C3] text-[14px] font-semibold text-white transition duration-150 hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow-md active:translate-y-0 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-[#71A9DB] focus:ring-offset-2"
                             >
                                 Lanjut
                             </button>
@@ -131,7 +183,7 @@
                 </div>
             </main>
 
-            <footer class="text-center text-[12px] text-gray-500">
+            <footer class="animate-fade-up text-center text-[12px] text-gray-500">
                 &copy; {{ date('Y') }} PKBM Citra Sarana Bahasa &amp; Informatika
             </footer>
         </div>
