@@ -121,7 +121,7 @@
                                     <span class="rounded-full bg-[#FFF6E8] px-3 py-1 text-[12px] font-medium text-[#9A5300]" x-text="typeLabel(currentQuestion.tipe)"></span>
                                 </div>
 
-                                <p class="whitespace-pre-line text-[17px] leading-[1.8] text-gray-900 sm:text-[18px]" x-text="currentQuestion.pertanyaan"></p>
+                                <p class="whitespace-pre-line text-[19px] leading-[1.8] text-gray-900 sm:text-[21px]" x-text="currentQuestion.pertanyaan"></p>
                             </div>
 
                             {{-- Kolom Kanan: Jawaban --}}
@@ -139,13 +139,13 @@
                                                     : 'border-[#E5ECF6] bg-white text-gray-900 hover:border-[#71A9DB] hover:bg-[#EEF5FC]/50'"
                                             >
                                                 <span
-                                                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[14px] font-semibold transition duration-150"
+                                                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[15px] font-semibold transition duration-150"
                                                     :class="currentQuestion.opsi_id === opsi.id
                                                         ? 'bg-white text-[#1860C3]'
                                                         : 'bg-[#EEF5FC] text-[#1860C3]'"
                                                     x-text="opsi.label"
                                                 ></span>
-                                                <span class="text-[16px] leading-[1.6]" x-text="opsi.teks"></span>
+                                                <span class="text-[17px] leading-[1.6] sm:text-[18px]" x-text="opsi.teks"></span>
                                             </button>
                                         </template>
                                     </div>
@@ -160,7 +160,7 @@
                                             @input="onEssayInput(currentQuestion)"
                                             rows="9"
                                             placeholder="Tulis jawaban Anda dengan lengkap dan jelas..."
-                                            class="w-full rounded-xl border border-[#E5ECF6] bg-[#F7F9FC] p-4 text-[16px] leading-[1.7] text-gray-900 placeholder:text-gray-400 focus:border-[#1860C3] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#71A9DB]/30"
+                                            class="w-full rounded-xl border border-[#E5ECF6] bg-[#F7F9FC] p-4 text-[17px] leading-[1.75] text-gray-900 placeholder:text-gray-400 focus:border-[#1860C3] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#71A9DB]/30"
                                         ></textarea>
                                     </div>
                                 </template>
@@ -268,7 +268,7 @@
                                     ></button>
                                 </div>
 
-                                <p class="mb-5 whitespace-pre-line text-[17px] leading-[1.75] text-gray-900" x-text="entry.q.pertanyaan"></p>
+                                <p class="mb-5 whitespace-pre-line text-[19px] leading-[1.8] text-gray-900 sm:text-[20px]" x-text="entry.q.pertanyaan"></p>
 
                                 {{-- PG --}}
                                 <template x-if="entry.q.tipe === 'pg'">
@@ -283,11 +283,11 @@
                                                     : 'border-[#E5ECF6] bg-[#F7F9FC] text-gray-900 hover:border-[#71A9DB] hover:bg-white'"
                                             >
                                                 <span
-                                                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold"
+                                                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[14px] font-semibold"
                                                     :class="entry.q.opsi_id === opsi.id ? 'bg-white text-[#1860C3]' : 'bg-white text-[#1860C3]'"
                                                     x-text="opsi.label"
                                                 ></span>
-                                                <span class="text-[15px] leading-[1.5]" x-text="opsi.teks"></span>
+                                                <span class="text-[16px] leading-[1.6] sm:text-[17px]" x-text="opsi.teks"></span>
                                             </button>
                                         </template>
                                     </div>
@@ -300,7 +300,7 @@
                                         @input="onEssayInput(entry.q)"
                                         rows="5"
                                         placeholder="Tulis jawaban Anda di sini..."
-                                        class="w-full rounded-xl border border-[#E5ECF6] bg-[#F7F9FC] p-4 text-[15px] leading-[1.6] text-gray-900 focus:border-[#1860C3] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#71A9DB]/30"
+                                        class="w-full rounded-xl border border-[#E5ECF6] bg-[#F7F9FC] p-4 text-[17px] leading-[1.7] text-gray-900 focus:border-[#1860C3] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#71A9DB]/30"
                                     ></textarea>
                                 </template>
 
