@@ -29,7 +29,7 @@
 <x-siswa-layout>
     <x-slot:title>{{ $title }}</x-slot:title>
 
-    <div class="flex min-h-screen flex-col bg-[#F7F9FC] lg:flex-row">
+    <div class="flex min-h-screen flex-col bg-[#F7F9FC] lg:h-screen lg:flex-row lg:overflow-hidden">
         {{-- Header mobile --}}
         <header class="bg-[#1860C3] px-4 py-3 text-white lg:hidden">
             <div class="mb-3 flex items-center justify-between">
@@ -116,9 +116,9 @@
         </aside>
 
         {{-- Main content --}}
-        <main class="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
-            <div class="mx-auto w-full max-w-5xl">
-                <div class="mb-5 flex items-center justify-between">
+        <main class="min-w-0 flex-1 p-4 sm:p-6 lg:flex lg:h-full lg:flex-col lg:overflow-y-auto lg:p-6">
+            <div class="mx-auto flex w-full max-w-5xl flex-1 flex-col">
+                <div class="mb-4 flex shrink-0 items-center justify-between">
                     <div class="text-[13px] font-medium text-gray-500">
                         {{ $today->translatedFormat('l, d F Y') }}
                     </div>
@@ -135,17 +135,17 @@
         </main>
 
         {{-- Right panel --}}
-        <aside class="hidden w-[290px] shrink-0 flex-col gap-6 border-l border-[#E5ECF6] bg-white p-6 xl:flex">
+        <aside class="hidden w-[280px] shrink-0 flex-col gap-5 border-l border-[#E5ECF6] bg-white p-5 xl:flex xl:h-full xl:overflow-y-auto">
             {{-- Profile --}}
-            <div class="flex flex-col items-center rounded-2xl bg-[#F7F9FC] p-5 text-center">
-                <div class="flex h-16 w-16 items-center justify-center rounded-full bg-[#71A9DB]/25 text-[22px] font-semibold text-[#1860C3]">
+            <div class="flex flex-col items-center rounded-2xl bg-[#F7F9FC] p-4 text-center">
+                <div class="flex h-14 w-14 items-center justify-center rounded-full bg-[#71A9DB]/25 text-[20px] font-semibold text-[#1860C3]">
                     {{ $initial }}
                 </div>
-                <p class="mt-3 text-[15px] font-semibold text-navy-900">{{ $siswa->name }}</p>
+                <p class="mt-2.5 text-[15px] font-semibold text-navy-900">{{ $siswa->name }}</p>
                 <p class="text-[12px] text-gray-500">
                     {{ $siswa->kelas->paket->nama }} · {{ $siswa->kelas->nama }}
                 </p>
-                <form method="POST" action="{{ route('ujian.identitas.ganti') }}" class="mt-3">
+                <form method="POST" action="{{ route('ujian.identitas.ganti') }}" class="mt-2.5">
                     @csrf
                     <button
                         type="submit"
