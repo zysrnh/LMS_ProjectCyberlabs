@@ -326,11 +326,10 @@
                                         </button>
                                     </form>
                                 @else
-                                    <span class="inline-flex items-center gap-1 rounded-full bg-[#F7F9FC] px-3 py-1 text-[12px] font-medium text-gray-400">
-                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#F7F9FC] text-gray-400" title="Terkunci — selesaikan ujian sebelumnya terlebih dahulu" aria-label="Terkunci">
+                                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
                                         </svg>
-                                        Terkunci
                                     </span>
                                 @endif
                             </div>
