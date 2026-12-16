@@ -14918,6 +14918,281 @@
   {
     "paket": "Paket B",
     "kelas": "Kelas 8",
+    "mapel": "Bahasa Indonesia",
+    "pg": [
+      {
+        "nomor": 1,
+        "tipe": "pg",
+        "pertanyaan": "Teks laporan hasil observasi (LHO) adalah teks yang....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Menceritakan pengalaman pribadi penulis secara kronologis"
+          },
+          {
+            "label": "B",
+            "teks": "Menyampaikan hasil pengamatan terhadap suatu objek secara sistematis dan objektif"
+          },
+          {
+            "label": "C",
+            "teks": "Meyakinkan pembaca tentang suatu pendapat"
+          },
+          {
+            "label": "D",
+            "teks": "Menggambarkan objek secara subjektif berdasarkan perasaan penulis"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 2,
+        "tipe": "pg",
+        "pertanyaan": "Tujuan utama teks laporan hasil observasi adalah....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Menghibur pembaca dengan cerita yang menarik"
+          },
+          {
+            "label": "B",
+            "teks": "Memberikan informasi faktual tentang suatu objek berdasarkan hasil pengamatan"
+          },
+          {
+            "label": "C",
+            "teks": "Mempengaruhi pembaca untuk membeli suatu produk"
+          },
+          {
+            "label": "D",
+            "teks": "Menceritakan pengalaman masa kecil penulis"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 3,
+        "tipe": "pg",
+        "pertanyaan": "Berikut ini yang merupakan ciri kebahasaan teks laporan hasil observasi adalah....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Banyak menggunakan kata ganti orang pertama (aku, saya)"
+          },
+          {
+            "label": "B",
+            "teks": "Menggunakan kata kerja tindakan dan kata sifat yang objektif"
+          },
+          {
+            "label": "C",
+            "teks": "Menggunakan kalimat perintah dan larangan"
+          },
+          {
+            "label": "D",
+            "teks": "Menggunakan majas hiperbola secara berlebihan"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 4,
+        "tipe": "pg",
+        "pertanyaan": "Struktur teks laporan hasil observasi yang benar adalah....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Orientasi – Komplikasi – Resolusi"
+          },
+          {
+            "label": "B",
+            "teks": "Pernyataan umum – Deret penjelas – Interpretasi"
+          },
+          {
+            "label": "C",
+            "teks": "Pernyataan umum/definisi umum – Deskripsi bagian – Deskripsi manfaat"
+          },
+          {
+            "label": "D",
+            "teks": "Abstrak – Orientasi – Krisis – Reaksi – Koda"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 5,
+        "tipe": "pg",
+        "pertanyaan": "Perhatikan kutipan teks berikut!\n\n\"Kucing adalah hewan mamalia yang termasuk dalam famili Felidae. Kucing memiliki tubuh yang lentur, cakar yang tajam, dan gigi yang runcing. Kucing merupakan hewan peliharaan yang populer di seluruh dunia.\"\n\nKutipan teks di atas termasuk bagian struktur LHO yaitu....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Deskripsi bagian"
+          },
+          {
+            "label": "B",
+            "teks": "Deskripsi manfaat"
+          },
+          {
+            "label": "C",
+            "teks": "Pernyataan umum/definisi umum"
+          },
+          {
+            "label": "D",
+            "teks": "Komplikasi"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 6,
+        "tipe": "pg",
+        "pertanyaan": "Berikut ini yang merupakan contoh kalimat definisi dalam teks LHO adalah....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Kucing itu sangat lucu dan menggemaskan."
+          },
+          {
+            "label": "B",
+            "teks": "Jerapah adalah hewan mamalia berkuku genap yang memiliki leher sangat panjang."
+          },
+          {
+            "label": "C",
+            "teks": "Aku sangat suka melihat kucing bermain."
+          },
+          {
+            "label": "D",
+            "teks": "Marilah kita menjaga kelestarian hewan!"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 7,
+        "tipe": "pg",
+        "pertanyaan": "Perhatikan kutipan teks berikut!\n\n\"Tanaman lidah buaya memiliki daun yang tebal, berdaging, dan berwarna hijau. Tepi daunnya bergerigi kecil. Di dalam daunnya terdapat gel bening yang mengandung banyak air.\"\n\nKutipan teks di atas termasuk bagian struktur LHO yaitu....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Pernyataan umum"
+          },
+          {
+            "label": "B",
+            "teks": "Deskripsi bagian"
+          },
+          {
+            "label": "C",
+            "teks": "Deskripsi manfaat"
+          },
+          {
+            "label": "D",
+            "teks": "Orientasi"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 8,
+        "tipe": "pg",
+        "pertanyaan": "Berikut ini yang merupakan contoh deskripsi manfaat dalam teks LHO adalah....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Jerapah memiliki leher yang sangat panjang dan kaki yang jenjang."
+          },
+          {
+            "label": "B",
+            "teks": "Jerapah adalah hewan herbivora yang hidup di padang rumput Afrika."
+          },
+          {
+            "label": "C",
+            "teks": "Lidah buaya bermanfaat untuk merawat rambut, mengobati luka bakar, dan melembapkan kulit."
+          },
+          {
+            "label": "D",
+            "teks": "Kucing memiliki bulu yang lembut dan mata yang bulat."
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 9,
+        "tipe": "pg",
+        "pertanyaan": "Penulisan kata serapan dari bahasa asing yang benar adalah....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Analisa, sistim, kwalitas"
+          },
+          {
+            "label": "B",
+            "teks": "Analisis, sistem, kualitas"
+          },
+          {
+            "label": "C",
+            "teks": "Analisa, sistem, kwalitas"
+          },
+          {
+            "label": "D",
+            "teks": "Analisis, sistim, kualitas"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 10,
+        "tipe": "pg",
+        "pertanyaan": "Tanda baca yang tepat untuk memisahkan anak kalimat dari induk kalimat adalah....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Tanda titik (.)"
+          },
+          {
+            "label": "B",
+            "teks": "Tanda koma (,)"
+          },
+          {
+            "label": "C",
+            "teks": "Tanda tanya (?)"
+          },
+          {
+            "label": "D",
+            "teks": "Tanda seru (!)"
+          }
+        ],
+        "kunci": "B"
+      }
+    ],
+    "essay": [
+      {
+        "nomor": 1,
+        "tipe": "essay",
+        "pertanyaan": "Jelaskan pengertian teks laporan hasil observasi (LHO) dan sebutkan 3 ciri kebahasaan yang terdapat dalam teks LHO!"
+      },
+      {
+        "nomor": 2,
+        "tipe": "essay",
+        "pertanyaan": "Sebutkan dan jelaskan struktur teks laporan hasil observasi! Berikan penjelasan singkat untuk setiap bagiannya!"
+      },
+      {
+        "nomor": 3,
+        "tipe": "essay",
+        "pertanyaan": "Bacalah kutipan teks berikut!\n\n\"Samudra adalah hamparan air asin yang sangat luas yang menutupi sebagian besar permukaan bumi. Samudra memiliki kedalaman yang bervariasi, mulai dari dangkal hingga sangat dalam. Di dalam samudra terdapat berbagai jenis makhluk hidup seperti ikan, paus, lumba-lumba, dan terumbu karang. Samudra juga berperan penting dalam mengatur iklim bumi dan menjadi sumber makanan bagi manusia.\"\n\nTentukan struktur teks LHO dari kutipan di atas! Jelaskan bagian mana yang termasuk pernyataan umum, deskripsi bagian, dan deskripsi manfaat!"
+      },
+      {
+        "nomor": 4,
+        "tipe": "essay",
+        "pertanyaan": "Perbaiki penulisan kata serapan dari bahasa asing berikut ini menjadi bentuk yang benar sesuai EYD!\n\na. Analisa → ...\nb. Aktifitas → ...\nc. Resiko → ...\nd. Praktek → ...\ne. Tehnik → ..."
+      },
+      {
+        "nomor": 5,
+        "tipe": "essay",
+        "pertanyaan": "Dalam sebuah diskusi tentang pelestarian lingkungan, temanmu berpendapat bahwa sampah plastik tidak perlu dipisahkan karena semua sampah akan dibuang ke tempat yang sama. Bagaimana tanggapanmu terhadap pendapat tersebut? Buatlah tanggapan yang santun dan logis disertai alasan yang mendukung!"
+      }
+    ],
+    "video": []
+  },
+  {
+    "paket": "Paket B",
+    "kelas": "Kelas 8",
     "mapel": "Bahasa Inggris",
     "pg": [
       {
@@ -18895,6 +19170,386 @@
       }
     ],
     "essay": [],
+    "video": []
+  },
+  {
+    "paket": "Paket B",
+    "kelas": "Kelas 9",
+    "mapel": "IPA",
+    "pg": [
+      {
+        "nomor": 1,
+        "tipe": "pg",
+        "pertanyaan": "Pertumbuhan pada makhluk hidup adalah....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Proses penambahan jumlah sel tanpa perubahan ukuran"
+          },
+          {
+            "label": "B",
+            "teks": "Proses pertambahan ukuran, volume, dan massa tubuh yang bersifat irreversibel (tidak dapat kembali ke ukuran semula)"
+          },
+          {
+            "label": "C",
+            "teks": "Proses pematangan fungsi organ tubuh"
+          },
+          {
+            "label": "D",
+            "teks": "Proses perubahan bentuk tubuh secara tiba-tiba"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 2,
+        "tipe": "pg",
+        "pertanyaan": "Perbedaan antara pertumbuhan dan perkembangan adalah....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Pertumbuhan bersifat kualitatif, perkembangan bersifat kuantitatif"
+          },
+          {
+            "label": "B",
+            "teks": "Pertumbuhan dapat diukur dengan angka (kuantitatif), perkembangan adalah proses pematangan fungsi organ (kualitatif)"
+          },
+          {
+            "label": "C",
+            "teks": "Pertumbuhan hanya terjadi pada hewan, perkembangan hanya pada tumbuhan"
+          },
+          {
+            "label": "D",
+            "teks": "Tidak ada perbedaan antara pertumbuhan dan perkembangan"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 3,
+        "tipe": "pg",
+        "pertanyaan": "Faktor internal yang memengaruhi pertumbuhan dan perkembangan makhluk hidup adalah....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Suhu, cahaya, dan kelembapan"
+          },
+          {
+            "label": "B",
+            "teks": "Hormon, genetik, dan nutrisi"
+          },
+          {
+            "label": "C",
+            "teks": "Makanan, air, dan udara"
+          },
+          {
+            "label": "D",
+            "teks": "Lingkungan dan iklim"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 4,
+        "tipe": "pg",
+        "pertanyaan": "Berikut ini yang merupakan cara merawat tubuh agar mencapai pertumbuhan dan perkembangan yang optimal adalah....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Tidur larut malam dan makan makanan cepat saji"
+          },
+          {
+            "label": "B",
+            "teks": "Mengonsumsi makanan bergizi seimbang, olahraga teratur, dan istirahat yang cukup"
+          },
+          {
+            "label": "C",
+            "teks": "Hanya minum suplemen tanpa makan makanan sehat"
+          },
+          {
+            "label": "D",
+            "teks": "Tidak pernah berolahraga karena menghemat energi"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 5,
+        "tipe": "pg",
+        "pertanyaan": "Hormon yang berperan penting dalam pertumbuhan tinggi badan pada manusia adalah....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Insulin"
+          },
+          {
+            "label": "B",
+            "teks": "Hormon pertumbuhan (Growth Hormone)"
+          },
+          {
+            "label": "C",
+            "teks": "Adrenalin"
+          },
+          {
+            "label": "D",
+            "teks": "Estrogen"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 6,
+        "tipe": "pg",
+        "pertanyaan": "Sistem koordinasi pada tubuh manusia terdiri dari....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Hanya sistem saraf"
+          },
+          {
+            "label": "B",
+            "teks": "Sistem saraf, sistem hormon (endokrin), dan sistem indra"
+          },
+          {
+            "label": "C",
+            "teks": "Hanya sistem hormon"
+          },
+          {
+            "label": "D",
+            "teks": "Hanya sistem indra"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 7,
+        "tipe": "pg",
+        "pertanyaan": "Sel saraf (neuron) yang berfungsi menghantarkan impuls dari reseptor ke sistem saraf pusat disebut....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Neuron motorik"
+          },
+          {
+            "label": "B",
+            "teks": "Neuron sensorik"
+          },
+          {
+            "label": "C",
+            "teks": "Neuron konektor"
+          },
+          {
+            "label": "D",
+            "teks": "Neuron efektor"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 8,
+        "tipe": "pg",
+        "pertanyaan": "Bagian otak yang berfungsi sebagai pusat keseimbangan tubuh dan koordinasi gerakan otot adalah....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Otak besar (serebrum)"
+          },
+          {
+            "label": "B",
+            "teks": "Otak kecil (serebelum)"
+          },
+          {
+            "label": "C",
+            "teks": "Sumsum lanjutan (medula oblongata)"
+          },
+          {
+            "label": "D",
+            "teks": "Hipotalamus"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 9,
+        "tipe": "pg",
+        "pertanyaan": "Hormon insulin yang dihasilkan oleh pankreas berfungsi untuk....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Menaikkan kadar gula darah"
+          },
+          {
+            "label": "B",
+            "teks": "Menurunkan kadar gula darah dengan mengubah glukosa menjadi glikogen"
+          },
+          {
+            "label": "C",
+            "teks": "Meningkatkan detak jantung"
+          },
+          {
+            "label": "D",
+            "teks": "Merangsang pertumbuhan tulang"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 10,
+        "tipe": "pg",
+        "pertanyaan": "Alat indra yang berfungsi untuk mengecap rasa adalah....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Mata"
+          },
+          {
+            "label": "B",
+            "teks": "Telinga"
+          },
+          {
+            "label": "C",
+            "teks": "Lidah"
+          },
+          {
+            "label": "D",
+            "teks": "Hidung"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 11,
+        "tipe": "pg",
+        "pertanyaan": "Sistem reproduksi pada laki-laki menghasilkan sel kelamin berupa....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Ovum"
+          },
+          {
+            "label": "B",
+            "teks": "Sperma"
+          },
+          {
+            "label": "C",
+            "teks": "Zigot"
+          },
+          {
+            "label": "D",
+            "teks": "Embrio"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 12,
+        "tipe": "pg",
+        "pertanyaan": "Proses pembuahan (fertilisasi) pada manusia terjadi di....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Ovarium"
+          },
+          {
+            "label": "B",
+            "teks": "Tuba falopi (oviduk)"
+          },
+          {
+            "label": "C",
+            "teks": "Uterus (rahim)"
+          },
+          {
+            "label": "D",
+            "teks": "Vagina"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 13,
+        "tipe": "pg",
+        "pertanyaan": "Homeostasis adalah....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Proses perkembangbiakan makhluk hidup"
+          },
+          {
+            "label": "B",
+            "teks": "Kemampuan tubuh untuk mempertahankan kondisi internal yang stabil dan seimbang meskipun lingkungan eksternal berubah"
+          },
+          {
+            "label": "C",
+            "teks": "Proses pertumbuhan sel-sel tubuh"
+          },
+          {
+            "label": "D",
+            "teks": "Proses pencernaan makanan"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 14,
+        "tipe": "pg",
+        "pertanyaan": "Contoh mekanisme homeostasis pada tubuh manusia adalah....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Tubuh berkeringat saat suhu lingkungan panas untuk menurunkan suhu tubuh"
+          },
+          {
+            "label": "B",
+            "teks": "Tubuh tumbuh semakin tinggi seiring bertambahnya usia"
+          },
+          {
+            "label": "C",
+            "teks": "Tubuh menghasilkan sel sperma setiap hari"
+          },
+          {
+            "label": "D",
+            "teks": "Tubuh mencerna makanan yang masuk"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 15,
+        "tipe": "pg",
+        "pertanyaan": "Penyakit yang dapat menyerang sistem koordinasi manusia adalah....",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Diabetes mellitus"
+          },
+          {
+            "label": "B",
+            "teks": "Stroke dan epilepsi"
+          },
+          {
+            "label": "C",
+            "teks": "Asma"
+          },
+          {
+            "label": "D",
+            "teks": "Anemia"
+          }
+        ],
+        "kunci": "B"
+      }
+    ],
+    "essay": [
+      {
+        "nomor": 1,
+        "tipe": "essay",
+        "pertanyaan": "Jelaskan perbedaan antara pertumbuhan dan perkembangan pada makhluk hidup! Berikan masing-masing dua contoh dan sebutkan faktor-faktor yang memengaruhi keduanya!"
+      },
+      {
+        "nomor": 2,
+        "tipe": "essay",
+        "pertanyaan": "Buatlah rencana pola hidup sehat yang dapat kamu terapkan untuk mendukung pertumbuhan dan perkembangan tubuh yang optimal! Rencana tersebut harus mencakup aspek nutrisi, aktivitas fisik, istirahat, dan kebersihan diri!"
+      }
+    ],
     "video": []
   },
   {
@@ -26464,6 +27119,495 @@
           }
         ],
         "kunci": "B"
+      }
+    ],
+    "essay": [],
+    "video": []
+  },
+  {
+    "paket": "Paket C",
+    "kelas": "Kelas 12",
+    "mapel": "IPS",
+    "pg": [
+      {
+        "nomor": 1,
+        "tipe": "pg",
+        "pertanyaan": "Sidang PPKI pada 18 Agustus 1945 menghasilkan keputusan ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "menetapkan UUD 1945 dan memilih presiden serta wakil presiden"
+          },
+          {
+            "label": "B",
+            "teks": "membubarkan negara"
+          },
+          {
+            "label": "C",
+            "teks": "membentuk negara serikat"
+          },
+          {
+            "label": "D",
+            "teks": "mengangkat gubernur Belanda"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 2,
+        "tipe": "pg",
+        "pertanyaan": "Komite Nasional Indonesia Pusat (KNIP) pada awalnya bertugas ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "memimpin pasukan perang"
+          },
+          {
+            "label": "B",
+            "teks": "mengatur perdagangan luar negeri"
+          },
+          {
+            "label": "C",
+            "teks": "membantu presiden sebelum MPR dan DPR terbentuk"
+          },
+          {
+            "label": "D",
+            "teks": "menjadi pengadilan"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 3,
+        "tipe": "pg",
+        "pertanyaan": "Tentara Sekutu (AFNEI) datang ke Indonesia setelah Jepang kalah dengan tugas ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "membantu Belanda menjajah Indonesia"
+          },
+          {
+            "label": "B",
+            "teks": "mengadakan pemilihan umum"
+          },
+          {
+            "label": "C",
+            "teks": "membangun jalan"
+          },
+          {
+            "label": "D",
+            "teks": "melucuti tentara Jepang dan membebaskan tawanan perang"
+          }
+        ],
+        "kunci": "D"
+      },
+      {
+        "nomor": 4,
+        "tipe": "pg",
+        "pertanyaan": "NICA dibawa oleh Sekutu ke Indonesia dengan tujuan ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "membantu proklamasi"
+          },
+          {
+            "label": "B",
+            "teks": "menegakkan kembali kekuasaan Belanda"
+          },
+          {
+            "label": "C",
+            "teks": "membangun perekonomian rakyat"
+          },
+          {
+            "label": "D",
+            "teks": "mengakui kemerdekaan Indonesia"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 5,
+        "tipe": "pg",
+        "pertanyaan": "Peristiwa pembakaran sebagian kota Bandung pada Maret 1946 oleh rakyat dikenal sebagai ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Bandung Lautan Api"
+          },
+          {
+            "label": "B",
+            "teks": "Palagan Ambarawa"
+          },
+          {
+            "label": "C",
+            "teks": "Pertempuran Surabaya"
+          },
+          {
+            "label": "D",
+            "teks": "Puputan Margarana"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 6,
+        "tipe": "pg",
+        "pertanyaan": "Pertempuran 10 November 1945 di Surabaya diperingati sebagai ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Hari Kartini"
+          },
+          {
+            "label": "B",
+            "teks": "Hari Pahlawan"
+          },
+          {
+            "label": "C",
+            "teks": "Hari Sumpah Pemuda"
+          },
+          {
+            "label": "D",
+            "teks": "Hari Pendidikan Nasional"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 7,
+        "tipe": "pg",
+        "pertanyaan": "Puputan Margarana di Bali dipimpin oleh ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Jenderal Sudirman"
+          },
+          {
+            "label": "B",
+            "teks": "Bung Tomo"
+          },
+          {
+            "label": "C",
+            "teks": "Pangeran Diponegoro"
+          },
+          {
+            "label": "D",
+            "teks": "I Gusti Ngurah Rai"
+          }
+        ],
+        "kunci": "D"
+      },
+      {
+        "nomor": 8,
+        "tipe": "pg",
+        "pertanyaan": "Perjuangan diplomasi dalam mempertahankan kemerdekaan dilakukan melalui ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "perang gerilya di hutan"
+          },
+          {
+            "label": "B",
+            "teks": "penyerangan mendadak"
+          },
+          {
+            "label": "C",
+            "teks": "perundingan dengan Belanda"
+          },
+          {
+            "label": "D",
+            "teks": "pembakaran gudang"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 9,
+        "tipe": "pg",
+        "pertanyaan": "Serangan Umum 1 Maret 1949 di Yogyakarta bertujuan untuk ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "menyerah kepada Belanda"
+          },
+          {
+            "label": "B",
+            "teks": "menunjukkan kepada dunia bahwa TNI masih ada dan kuat"
+          },
+          {
+            "label": "C",
+            "teks": "membubarkan tentara"
+          },
+          {
+            "label": "D",
+            "teks": "menghentikan perundingan selamanya"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 10,
+        "tipe": "pg",
+        "pertanyaan": "Republik Indonesia Serikat (RIS) terbentuk sebagai hasil ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Sumpah Pemuda"
+          },
+          {
+            "label": "B",
+            "teks": "Perjanjian Linggarjati saja"
+          },
+          {
+            "label": "C",
+            "teks": "Konferensi Meja Bundar (KMB)"
+          },
+          {
+            "label": "D",
+            "teks": "Sidang PPKI"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 11,
+        "tipe": "pg",
+        "pertanyaan": "Mosi Integral Natsir berisi usulan untuk ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "membentuk negara federal baru"
+          },
+          {
+            "label": "B",
+            "teks": "membubarkan DPR"
+          },
+          {
+            "label": "C",
+            "teks": "memisahkan Jawa dan luar Jawa"
+          },
+          {
+            "label": "D",
+            "teks": "mengembalikan negara-negara bagian ke dalam NKRI"
+          }
+        ],
+        "kunci": "D"
+      },
+      {
+        "nomor": 12,
+        "tipe": "pg",
+        "pertanyaan": "Peran perempuan pada masa revolusi kemerdekaan antara lain ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "menyiapkan dapur umum dan merawat korban perang"
+          },
+          {
+            "label": "B",
+            "teks": "memimpin perundingan KMB"
+          },
+          {
+            "label": "C",
+            "teks": "menjadi hakim agung"
+          },
+          {
+            "label": "D",
+            "teks": "menyerahkan senjata kepada Belanda"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 13,
+        "tipe": "pg",
+        "pertanyaan": "Seniman Ismail Marzuki berjuang melalui karya berupa ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "pembuatan senjata"
+          },
+          {
+            "label": "B",
+            "teks": "perundingan diplomasi"
+          },
+          {
+            "label": "C",
+            "teks": "lagu-lagu perjuangan seperti \"Halo-Halo Bandung\""
+          },
+          {
+            "label": "D",
+            "teks": "serangan ke markas Belanda"
+          }
+        ],
+        "kunci": "C"
+      },
+      {
+        "nomor": 14,
+        "tipe": "pg",
+        "pertanyaan": "Pada masa Perang Dingin, dunia terbagi menjadi dua blok, yaitu ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Blok Barat (Amerika Serikat) dan Blok Timur (Uni Soviet)"
+          },
+          {
+            "label": "B",
+            "teks": "Blok Utara dan Blok Selatan"
+          },
+          {
+            "label": "C",
+            "teks": "Blok Asia dan Blok Afrika"
+          },
+          {
+            "label": "D",
+            "teks": "Blok Laut dan Blok Darat"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 15,
+        "tipe": "pg",
+        "pertanyaan": "Pemilu 1955 diselenggarakan untuk memilih ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "presiden dan wakil presiden"
+          },
+          {
+            "label": "B",
+            "teks": "anggota DPR dan anggota Konstituante"
+          },
+          {
+            "label": "C",
+            "teks": "gubernur dan bupati"
+          },
+          {
+            "label": "D",
+            "teks": "kepala desa"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 16,
+        "tipe": "pg",
+        "pertanyaan": "Nasakom merupakan singkatan dari ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Nasional, Sosial, dan Komunal"
+          },
+          {
+            "label": "B",
+            "teks": "Negara, Sosial, dan Kerakyatan"
+          },
+          {
+            "label": "C",
+            "teks": "Nasionalisme, Adat, dan Kekeluargaan"
+          },
+          {
+            "label": "D",
+            "teks": "Nasionalisme, Agama, dan Komunisme"
+          }
+        ],
+        "kunci": "D"
+      },
+      {
+        "nomor": 17,
+        "tipe": "pg",
+        "pertanyaan": "Gerakan DI/TII di Jawa Barat dipimpin oleh ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Daud Beureueh"
+          },
+          {
+            "label": "B",
+            "teks": "S.M. Kartosuwiryo"
+          },
+          {
+            "label": "C",
+            "teks": "Kahar Muzakkar"
+          },
+          {
+            "label": "D",
+            "teks": "Ibnu Hajar"
+          }
+        ],
+        "kunci": "B"
+      },
+      {
+        "nomor": 18,
+        "tipe": "pg",
+        "pertanyaan": "PRRI/Permesta muncul karena ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "ketidakpuasan daerah terhadap kebijakan pemerintah pusat"
+          },
+          {
+            "label": "B",
+            "teks": "kemenangan dalam perang"
+          },
+          {
+            "label": "C",
+            "teks": "dukungan penuh kepada pemerintah pusat"
+          },
+          {
+            "label": "D",
+            "teks": "ajakan untuk bersatu dengan Belanda"
+          }
+        ],
+        "kunci": "A"
+      },
+      {
+        "nomor": 19,
+        "tipe": "pg",
+        "pertanyaan": "Asian Games IV tahun 1962 diselenggarakan di ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "Bandung"
+          },
+          {
+            "label": "B",
+            "teks": "Surabaya"
+          },
+          {
+            "label": "C",
+            "teks": "Medan"
+          },
+          {
+            "label": "D",
+            "teks": "Jakarta"
+          }
+        ],
+        "kunci": "D"
+      },
+      {
+        "nomor": 20,
+        "tipe": "pg",
+        "pertanyaan": "Surat Perintah 11 Maret 1966 (Supersemar) berisi perintah kepada Letjen Soeharto untuk ...",
+        "opsi": [
+          {
+            "label": "A",
+            "teks": "menjadi Presiden seumur hidup"
+          },
+          {
+            "label": "B",
+            "teks": "membubarkan MPR"
+          },
+          {
+            "label": "C",
+            "teks": "mengambil tindakan menjaga keamanan dan ketertiban"
+          },
+          {
+            "label": "D",
+            "teks": "membubarkan TNI"
+          }
+        ],
+        "kunci": "C"
       }
     ],
     "essay": [],
