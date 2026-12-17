@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Admin' }} — {{ config('app.name', 'LMS CSBI') }}</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-csbi.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon-csbi.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -363,7 +363,7 @@
                 {{ $slot }}
 
                 <footer class="mt-3 shrink-0 text-center text-[11px] text-gray-400">
-                    Copyright &copy; {{ date('Y') }} CSBI Indonesia | Powered by CSBI Indonesia
+                    Copyright &copy; {{ date('Y') }} CSBI Indonesia | Developed by <a href="https://cyberlabs.co.id" target="_blank" rel="noopener noreferrer" class="font-medium text-[#1860C3] hover:underline">CyberLabs</a>
                 </footer>
             </div>
         </main>

@@ -184,7 +184,7 @@
             </main>
 
             <footer class="relative z-0 text-center text-[12px] text-gray-500">
-                Copyright &copy; {{ date('Y') }} CSBI Indonesia | Powered by CSBI Indonesia
+                Copyright &copy; {{ date('Y') }} CSBI Indonesia | Developed by <a href="https://cyberlabs.co.id" target="_blank" rel="noopener noreferrer" class="font-medium text-[#1860C3] hover:underline">CyberLabs</a>
             </footer>
         </div>
     </div>

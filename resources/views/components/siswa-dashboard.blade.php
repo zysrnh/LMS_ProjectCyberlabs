@@ -269,7 +269,7 @@
                 {{ $slot }}
 
                 <footer class="mt-3 shrink-0 text-center text-[11px] text-gray-400">
-                    Copyright &copy; {{ date('Y') }} CSBI Indonesia | Powered by CSBI Indonesia
+                    Copyright &copy; {{ date('Y') }} CSBI Indonesia | Developed by <a href="https://cyberlabs.co.id" target="_blank" rel="noopener noreferrer" class="font-medium text-[#1860C3] hover:underline">CyberLabs</a>
                 </footer>
             </div>
         </main>
