@@ -44,6 +44,7 @@ Route::middleware(['auth', 'role:admin,guru'])
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/hasil', [HasilUjianController::class, 'index'])->name('hasil.index');
+        Route::get('/hasil/export', [HasilUjianController::class, 'export'])->name('hasil.export');
         Route::post('/hasil/publikasikan', [HasilUjianController::class, 'publishAll'])->name('hasil.publishAll');
         Route::get('/hasil/{attempt}', [HasilUjianController::class, 'show'])->name('hasil.show');
         Route::patch('/hasil/{attempt}/nilai', [HasilUjianController::class, 'nilaiEssay'])->name('hasil.nilai');

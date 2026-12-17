@@ -4,21 +4,33 @@
     <div class="mb-3.5 flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 class="text-[22px] font-semibold text-navy-900 sm:text-[24px]">Hasil ujian</h1>
 
-        <form method="POST" action="{{ route('admin.hasil.publishAll') }}">
-            @csrf
-            <input type="hidden" name="paket_id" value="{{ $filters['paket_id'] }}">
-            <input type="hidden" name="kelas_id" value="{{ $filters['kelas_id'] }}">
-            <input type="hidden" name="mata_pelajaran_id" value="{{ $filters['mata_pelajaran_id'] }}">
-            <button
-                type="submit"
-                class="inline-flex h-[40px] items-center gap-2 rounded-xl bg-[#1860C3] px-4 text-[13px] font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow active:translate-y-0 dark:bg-[#1D6CE0] dark:ring-1 dark:ring-sky-400/30 dark:hover:bg-[#257AF4]"
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a
+                href="{{ route('admin.hasil.export', array_filter($filters, fn ($v) => $v !== null && $v !== '')) }}"
+                class="inline-flex h-[40px] items-center gap-2 rounded-xl border border-[#E5ECF6] bg-white px-4 text-[13px] font-semibold text-[#1860C3] shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-[#71A9DB] hover:bg-[#EEF5FC] active:translate-y-0"
             >
-                <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
                 </svg>
-                <span>ACC &amp; Terbitkan Nilai</span>
-            </button>
-        </form>
+                <span>Export XLSX</span>
+            </a>
+
+            <form method="POST" action="{{ route('admin.hasil.publishAll') }}">
+                @csrf
+                <input type="hidden" name="paket_id" value="{{ $filters['paket_id'] }}">
+                <input type="hidden" name="kelas_id" value="{{ $filters['kelas_id'] }}">
+                <input type="hidden" name="mata_pelajaran_id" value="{{ $filters['mata_pelajaran_id'] }}">
+                <button
+                    type="submit"
+                    class="inline-flex h-[40px] items-center gap-2 rounded-xl bg-[#1860C3] px-4 text-[13px] font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow active:translate-y-0 dark:bg-[#1D6CE0] dark:ring-1 dark:ring-sky-400/30 dark:hover:bg-[#257AF4]"
+                >
+                    <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>ACC &amp; Terbitkan Nilai</span>
+                </button>
+            </form>
+        </div>
     </div>
 
     {{-- Breadcrumb + Cari siswa ringkas --}}

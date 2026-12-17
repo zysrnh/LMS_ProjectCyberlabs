@@ -12,6 +12,12 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class HasilUjianController extends Controller
 {
@@ -276,5 +282,171 @@ class HasilUjianController extends Controller
         ]);
 
         return back()->with('status', $attempt->is_published ? 'Nilai diterbitkan' : 'Publikasi dibatalkan');
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $paketId = $request->integer('paket_id') ?: null;
+        $kelasId = $request->integer('kelas_id') ?: null;
+        $mapelId = $request->integer('mata_pelajaran_id') ?: null;
+        $search = trim((string) $request->query('q', ''));
+
+        $attempts = Attempt::query()
+            ->with(['user', 'ujian.paket', 'ujian.kelas', 'ujian.mataPelajaran'])
+            ->when($paketId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('paket_id', $paketId)))
+            ->when($kelasId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('kelas_id', $kelasId)))
+            ->when($mapelId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('mata_pelajaran_id', $mapelId)))
+            ->when($search !== '', fn ($q) => $q->whereHas('user', function ($u) use ($search) {
+                $u->where('name', 'like', "%{$search}%")
+                    ->orWhere('nis', 'like', "%{$search}%");
+            }))
+            ->orderByDesc('updated_at')
+            ->get();
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Hasil Ujian');
+        $sheet->setShowGridlines(true);
+
+        // Title & metadata
+        $sheet->setCellValue('A1', 'LAPORAN HASIL UJIAN — PKBM CSBI INDONESIA');
+        $sheet->mergeCells('A1:M1');
+        $sheet->getStyle('A1')->applyFromArray([
+            'font' => ['bold' => true, 'size' => 14, 'color' => ['rgb' => '1B2559']],
+            'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
+        ]);
+        $sheet->getRowDimension(1)->setRowHeight(26);
+
+        $filterParts = [];
+        if ($paketId && ($p = Paket::find($paketId))) {
+            $filterParts[] = $p->nama;
+        }
+        if ($kelasId && ($k = Kelas::find($kelasId))) {
+            $filterParts[] = $k->nama;
+        }
+        if ($mapelId && ($m = MataPelajaran::find($mapelId))) {
+            $filterParts[] = $m->nama;
+        }
+        if ($search !== '') {
+            $filterParts[] = "Pencarian: {$search}";
+        }
+        $scopeLabel = count($filterParts) > 0 ? implode(' · ', $filterParts) : 'Semua Paket & Kelas';
+
+        $sheet->setCellValue('A2', "Filter: {$scopeLabel}   |   Total Data: {$attempts->count()}   |   Diekspor: " . now()->format('d/m/Y H:i'));
+        $sheet->mergeCells('A2:M2');
+        $sheet->getStyle('A2')->applyFromArray([
+            'font' => ['size' => 10, 'color' => ['rgb' => '64748B']],
+            'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
+        ]);
+        $sheet->getRowDimension(2)->setRowHeight(18);
+        $sheet->getRowDimension(3)->setRowHeight(8);
+
+        $headers = [
+            'No',
+            'Nama Siswa',
+            'NIS',
+            'Paket',
+            'Kelas',
+            'Mata Pelajaran',
+            'Nilai PG',
+            'Nilai Essay',
+            'Nilai Akhir',
+            'Status Pengerjaan',
+            'Status Terbit',
+            'Waktu Mulai',
+            'Waktu Selesai',
+        ];
+
+        $headerRow = 4;
+        $sheet->fromArray($headers, null, "A{$headerRow}");
+        $sheet->getStyle("A{$headerRow}:M{$headerRow}")->applyFromArray([
+            'font' => ['bold' => true, 'size' => 10.5, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => [
+                'fillType' => Fill::FILL_SOLID,
+                'startColor' => ['rgb' => '1860C3'],
+            ],
+            'alignment' => [
+                'horizontal' => Alignment::HORIZONTAL_CENTER,
+                'vertical' => Alignment::VERTICAL_CENTER,
+            ],
+            'borders' => [
+                'allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => '1860C3']],
+            ],
+        ]);
+        $sheet->getRowDimension($headerRow)->setRowHeight(26);
+
+        $row = $headerRow + 1;
+        foreach ($attempts as $index => $attempt) {
+            $statusLabel = match ($attempt->status) {
+                'selesai' => 'Selesai',
+                'berlangsung' => 'Berlangsung',
+                default => 'Menunggu Penilaian',
+            };
+
+            $sheet->fromArray([
+                $index + 1,
+                $attempt->user?->name ?? '-',
+                $attempt->user?->nis ?? '-',
+                $attempt->ujian?->paket?->nama ?? '-',
+                $attempt->ujian?->kelas?->nama ?? '-',
+                $attempt->ujian?->mataPelajaran?->nama ?? '-',
+                $attempt->nilai_pg !== null ? (float) $attempt->nilai_pg : null,
+                $attempt->nilai_essay !== null ? (float) $attempt->nilai_essay : null,
+                $attempt->nilai_akhir !== null ? (float) $attempt->nilai_akhir : null,
+                $statusLabel,
+                $attempt->is_published ? 'Terbit' : 'Belum Terbit',
+                $attempt->started_at ? $attempt->started_at->format('d/m/Y H:i') : '-',
+                $attempt->submitted_at ? $attempt->submitted_at->format('d/m/Y H:i') : '-',
+            ], null, "A{$row}");
+
+            $rowStyle = [
+                'font' => ['size' => 10, 'color' => ['rgb' => '1E293B']],
+                'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
+                'borders' => [
+                    'allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'E5ECF6']],
+                ],
+            ];
+            if ($index % 2 === 1) {
+                $rowStyle['fill'] = [
+                    'fillType' => Fill::FILL_SOLID,
+                    'startColor' => ['rgb' => 'F7F9FC'],
+                ];
+            }
+            $sheet->getStyle("A{$row}:M{$row}")->applyFromArray($rowStyle);
+            $sheet->getStyle("A{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("C{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("G{$row}:I{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+            $sheet->getStyle("G{$row}:I{$row}")->getNumberFormat()->setFormatCode('0.0');
+            $sheet->getStyle("I{$row}")->getFont()->setBold(true);
+            $sheet->getStyle("J{$row}:K{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getRowDimension($row)->setRowHeight(22);
+
+            $row++;
+        }
+
+        if ($attempts->isEmpty()) {
+            $sheet->setCellValue("A{$row}", 'Belum ada data hasil ujian untuk filter ini.');
+            $sheet->mergeCells("A{$row}:M{$row}");
+            $sheet->getStyle("A{$row}:M{$row}")->applyFromArray([
+                'font' => ['italic' => true, 'color' => ['rgb' => '64748B']],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+                'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'E5ECF6']]],
+            ]);
+            $sheet->getRowDimension($row)->setRowHeight(28);
+        }
+
+        foreach (range('A', 'M') as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+        $sheet->freezePane('A5');
+
+        $filename = 'hasil-ujian-csbi-' . now()->format('Ymd-His') . '.xlsx';
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
     }
 }
