@@ -66,27 +66,27 @@ class HasilUjianController extends Controller
 
         if ($stage === 'paket') {
             $paketStats = Attempt::query()
-                ->join('ujian', 'attempts.ujian_id', '=', 'ujian.id')
+                ->join('ujian', 'attempt.ujian_id', '=', 'ujian.id')
                 ->selectRaw("
                     ujian.paket_id,
                     COUNT(*) as total,
-                    SUM(CASE WHEN attempts.status = 'menunggu_penilaian' THEN 1 ELSE 0 END) as menunggu,
-                    SUM(CASE WHEN attempts.status = 'selesai' THEN 1 ELSE 0 END) as selesai,
-                    SUM(CASE WHEN attempts.status = 'berlangsung' THEN 1 ELSE 0 END) as berlangsung
+                    SUM(CASE WHEN attempt.status = 'menunggu_penilaian' THEN 1 ELSE 0 END) as menunggu,
+                    SUM(CASE WHEN attempt.status = 'selesai' THEN 1 ELSE 0 END) as selesai,
+                    SUM(CASE WHEN attempt.status = 'berlangsung' THEN 1 ELSE 0 END) as berlangsung
                 ")
                 ->groupBy('ujian.paket_id')
                 ->get()
                 ->keyBy('paket_id');
         } elseif ($stage === 'kelas') {
             $kelasStats = Attempt::query()
-                ->join('ujian', 'attempts.ujian_id', '=', 'ujian.id')
+                ->join('ujian', 'attempt.ujian_id', '=', 'ujian.id')
                 ->where('ujian.paket_id', $paketId)
                 ->selectRaw("
                     ujian.kelas_id,
                     COUNT(*) as total,
-                    SUM(CASE WHEN attempts.status = 'menunggu_penilaian' THEN 1 ELSE 0 END) as menunggu,
-                    SUM(CASE WHEN attempts.status = 'selesai' THEN 1 ELSE 0 END) as selesai,
-                    SUM(CASE WHEN attempts.status = 'berlangsung' THEN 1 ELSE 0 END) as berlangsung
+                    SUM(CASE WHEN attempt.status = 'menunggu_penilaian' THEN 1 ELSE 0 END) as menunggu,
+                    SUM(CASE WHEN attempt.status = 'selesai' THEN 1 ELSE 0 END) as selesai,
+                    SUM(CASE WHEN attempt.status = 'berlangsung' THEN 1 ELSE 0 END) as berlangsung
                 ")
                 ->groupBy('ujian.kelas_id')
                 ->get()
