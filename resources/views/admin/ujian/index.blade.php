@@ -10,7 +10,7 @@
                 form="form-urutan"
                 class="inline-flex h-[40px] items-center gap-2 rounded-xl bg-[#1860C3] px-4 text-[13px] font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow active:translate-y-0 dark:bg-[#1D6CE0] dark:ring-1 dark:ring-sky-400/30 dark:hover:bg-[#257AF4]"
             >
-                Simpan urutan
+                Simpan pengaturan
             </button>
         @endif
     </div>
@@ -196,18 +196,33 @@
                             </div>
                         </div>
 
-                        <div class="mt-3 flex items-center justify-between gap-2 border-t border-[#E5ECF6] pt-2.5">
-                            <label class="flex items-center gap-1.5 text-[11.5px] text-gray-500">
-                                <span>Urutan</span>
-                                <input
-                                    type="number"
-                                    min="1"
-                                    max="99"
-                                    name="urutan[{{ $ujian->id }}]"
-                                    value="{{ $ujian->urutan }}"
-                                    class="h-7 w-14 rounded-lg border border-[#E5ECF6] bg-[#F7F9FC] px-2 text-center text-[12px] font-semibold tabular-nums text-gray-800 focus:border-[#1860C3] focus:bg-white focus:outline-none"
-                                >
-                            </label>
+                        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5ECF6] pt-2.5">
+                            <div class="flex items-center gap-2.5">
+                                <label class="flex items-center gap-1 text-[11.5px] text-gray-500">
+                                    <span>Urutan</span>
+                                    <input
+                                        type="number"
+                                        min="1"
+                                        max="99"
+                                        name="urutan[{{ $ujian->id }}]"
+                                        value="{{ $ujian->urutan }}"
+                                        class="h-7 w-12 rounded-lg border border-[#E5ECF6] bg-[#F7F9FC] px-1.5 text-center text-[12px] font-semibold tabular-nums text-gray-800 focus:border-[#1860C3] focus:bg-white focus:outline-none"
+                                    >
+                                </label>
+
+                                <label class="flex items-center gap-1 text-[11.5px] text-gray-500">
+                                    <span>Waktu</span>
+                                    <input
+                                        type="number"
+                                        min="1"
+                                        max="300"
+                                        name="durasi[{{ $ujian->id }}]"
+                                        value="{{ $ujian->durasi_menit }}"
+                                        class="h-7 w-14 rounded-lg border border-[#E5ECF6] bg-[#F7F9FC] px-1.5 text-center text-[12px] font-semibold tabular-nums text-gray-800 focus:border-[#1860C3] focus:bg-white focus:outline-none"
+                                    >
+                                    <span>mnt</span>
+                                </label>
+                            </div>
 
                             <a
                                 href="{{ route('admin.ujian.show', $ujian) }}"

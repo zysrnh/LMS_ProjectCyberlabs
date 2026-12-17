@@ -135,7 +135,11 @@ class SiswaUjianController extends Controller
 
         $attempts = Attempt::query()
             ->where('user_id', $siswa->id)
-            ->with(['ujian.mataPelajaran'])
+            ->with([
+                'ujian.mataPelajaran',
+                'ujian.soal' => fn ($q) => $q->where('tipe', 'video')->select(['id', 'ujian_id', 'pertanyaan', 'urutan'])->orderBy('urutan'),
+                'jawaban' => fn ($q) => $q->select(['id', 'attempt_id', 'soal_id', 'file_path']),
+            ])
             ->orderByDesc('updated_at')
             ->get();
 
@@ -221,7 +225,13 @@ class SiswaUjianController extends Controller
             return redirect()->route('ujian.selesai.view', $attempt);
         }
 
-        $attempt->load(['ujian.mataPelajaran', 'ujian.kelas', 'ujian.paket']);
+        $attempt->load([
+            'ujian.mataPelajaran',
+            'ujian.kelas',
+            'ujian.paket',
+            'ujian.soal' => fn ($q) => $q->where('tipe', 'video')->select(['id', 'ujian_id', 'pertanyaan', 'urutan'])->orderBy('urutan'),
+            'jawaban' => fn ($q) => $q->select(['id', 'attempt_id', 'soal_id', 'file_path']),
+        ]);
 
         // Never send kunci, pembahasan, or is_benar to the student browser
         $soalList = Soal::query()
@@ -274,14 +284,16 @@ class SiswaUjianController extends Controller
             return response()->json(['message' => 'Sesi siswa tidak valid.'], 403);
         }
 
-        if ($attempt->status !== 'berlangsung') {
-            return response()->json(['message' => 'Ujian sudah selesai.'], 409);
+        if (! in_array($attempt->status, ['berlangsung', 'menunggu_penilaian'], true)) {
+            return response()->json(['message' => 'Ujian sudah selesai dinilai.'], 409);
         }
 
-        if ($attempt->ends_at && now()->gte($attempt->ends_at)) {
+        if ($attempt->status === 'berlangsung' && $attempt->ends_at && now()->gte($attempt->ends_at)) {
             $this->finalizeAttempt($attempt);
-
-            return response()->json(['message' => 'Waktu ujian habis.', 'expired' => true], 409);
+            $attempt->refresh();
+            if ($attempt->status !== 'menunggu_penilaian') {
+                return response()->json(['message' => 'Waktu ujian habis.', 'expired' => true], 409);
+            }
         }
 
         $validated = $request->validate([
@@ -329,14 +341,16 @@ class SiswaUjianController extends Controller
             return response()->json(['message' => 'Sesi siswa tidak valid.'], 403);
         }
 
-        if ($attempt->status !== 'berlangsung') {
-            return response()->json(['message' => 'Ujian sudah selesai.'], 409);
+        if (! in_array($attempt->status, ['berlangsung', 'menunggu_penilaian'], true)) {
+            return response()->json(['message' => 'Ujian sudah selesai dinilai.'], 409);
         }
 
-        if ($attempt->ends_at && now()->gte($attempt->ends_at)) {
+        if ($attempt->status === 'berlangsung' && $attempt->ends_at && now()->gte($attempt->ends_at)) {
             $this->finalizeAttempt($attempt);
-
-            return response()->json(['message' => 'Waktu ujian habis.', 'expired' => true], 409);
+            $attempt->refresh();
+            if ($attempt->status !== 'menunggu_penilaian') {
+                return response()->json(['message' => 'Waktu ujian habis.', 'expired' => true], 409);
+            }
         }
 
         $validated = $request->validate([
@@ -409,7 +423,13 @@ class SiswaUjianController extends Controller
             return redirect()->route('ujian.identitas');
         }
 
-        $attempt->load(['ujian.mataPelajaran', 'ujian.kelas', 'ujian.paket']);
+        $attempt->load([
+            'ujian.mataPelajaran',
+            'ujian.kelas',
+            'ujian.paket',
+            'ujian.soal' => fn ($q) => $q->where('tipe', 'video')->select(['id', 'ujian_id', 'pertanyaan', 'urutan'])->orderBy('urutan'),
+            'jawaban' => fn ($q) => $q->select(['id', 'attempt_id', 'soal_id', 'file_path']),
+        ]);
 
         return view('siswa.selesai', [
             'siswa' => $siswa,

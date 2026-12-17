@@ -146,14 +146,18 @@ class UjianController extends Controller
         $validated = $request->validate([
             'urutan' => ['required', 'array'],
             'urutan.*' => ['required', 'integer', 'min:1'],
+            'durasi' => ['nullable', 'array'],
+            'durasi.*' => ['required', 'integer', 'min:1', 'max:300'],
         ]);
 
         foreach ($validated['urutan'] as $ujianId => $urutan) {
-            Ujian::where('id', (int) $ujianId)->update([
-                'urutan' => (int) $urutan,
-            ]);
+            $data = ['urutan' => (int) $urutan];
+            if (isset($validated['durasi'][$ujianId])) {
+                $data['durasi_menit'] = (int) $validated['durasi'][$ujianId];
+            }
+            Ujian::where('id', (int) $ujianId)->update($data);
         }
 
-        return back()->with('status', 'Urutan ujian disimpan');
+        return back()->with('status', 'Pengaturan urutan & durasi ujian disimpan');
     }
 }

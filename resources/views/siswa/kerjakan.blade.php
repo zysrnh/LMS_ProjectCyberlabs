@@ -15,7 +15,8 @@
         @keydown.window.arrow-right="if (viewMode === 'single' && document.activeElement.tagName !== 'TEXTAREA') next()"
         @keydown.window.arrow-left="if (viewMode === 'single' && document.activeElement.tagName !== 'TEXTAREA') prev()"
         @mousemove.window="mx = ($event.clientX / window.innerWidth - 0.5) * 18; my = ($event.clientY / window.innerHeight - 0.5) * 18"
-        class="relative min-h-screen overflow-x-hidden bg-[#F7F9FC] pb-16"
+        :class="viewMode === 'single' ? 'lg:h-screen lg:flex lg:flex-col lg:overflow-hidden lg:pb-0' : 'pb-16'"
+        class="relative min-h-screen overflow-x-hidden bg-[#F7F9FC]"
     >
         {{-- Ornamen pastel terbang lembut di background --}}
         <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-60" aria-hidden="true">
@@ -52,8 +53,8 @@
             </div>
         </div>
         {{-- Header atas --}}
-        <header class="sticky top-0 z-30 border-b border-[#E5ECF6] bg-white">
-            <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <header class="sticky top-0 z-30 shrink-0 border-b border-[#E5ECF6] bg-white">
+            <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
                 <div class="flex min-w-0 items-center gap-3">
                     <img src="{{ asset('images/logo-csbi.png') }}" alt="Logo CSBI" class="h-8 w-auto shrink-0 object-contain">
                     <div class="min-w-0">
@@ -108,9 +109,12 @@
             </div>
         </header>
 
-        <div class="relative z-10 mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6">
+        <div
+            :class="viewMode === 'single' ? 'lg:flex lg:flex-1 lg:flex-col lg:min-h-0 lg:py-3.5' : 'pt-6'"
+            class="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6"
+        >
             {{-- Bar Nomor Soal Horizontal + Kotak Timer --}}
-            <div class="animate-fade-up mb-6 flex flex-col gap-4 rounded-2xl border border-[#E5ECF6] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div class="animate-fade-up mb-3.5 flex shrink-0 flex-col gap-3 rounded-2xl border border-[#E5ECF6] bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 <div class="flex flex-wrap items-center gap-2">
                     <template x-for="(q, idx) in questions" :key="q.id">
                         <button
@@ -143,26 +147,28 @@
                 </div>
             </div>
 
-            {{-- MODE 1: PER SOAL (2 KOLOM LEGA & SEIMBANG) --}}
-            <div x-show="viewMode === 'single'">
+            {{-- MODE 1: PER SOAL (COMPACT 1 LAYAR PENUH) --}}
+            <div x-show="viewMode === 'single'" class="lg:flex lg:flex-1 lg:flex-col lg:min-h-0">
                 <template x-if="currentQuestion">
-                    <div class="animate-fade-up">
-                        <div class="grid items-stretch gap-6 lg:grid-cols-12">
+                    <div class="animate-fade-up lg:flex lg:flex-1 lg:flex-col lg:min-h-0">
+                        <div class="grid items-stretch gap-4 lg:flex-1 lg:min-h-0 lg:grid-cols-12">
                             {{-- Kolom Kiri: Pertanyaan + Progress --}}
-                            <div class="flex flex-col justify-between rounded-2xl border border-[#E5ECF6] bg-white p-6 shadow-sm sm:p-8 lg:col-span-6">
-                                <div>
-                                    <div class="mb-5 flex items-center justify-between gap-2 border-b border-[#E5ECF6] pb-4">
+                            <div class="flex flex-col justify-between rounded-2xl border border-[#E5ECF6] bg-white p-5 shadow-sm sm:p-6 lg:col-span-6 lg:min-h-0">
+                                <div class="flex flex-col lg:min-h-0 lg:flex-1">
+                                    <div class="mb-3.5 flex shrink-0 items-center justify-between gap-2 border-b border-[#E5ECF6] pb-3">
                                         <span class="rounded-full bg-[#EEF5FC] px-3 py-1 text-[12px] font-semibold tabular-nums text-[#1860C3]">
                                             Soal <span x-text="currentIndex + 1"></span> dari <span x-text="questions.length"></span>
                                         </span>
                                         <span class="rounded-full bg-[#FFF6E8] px-3 py-1 text-[12px] font-medium text-[#9A5300]" x-text="typeLabel(currentQuestion.tipe)"></span>
                                     </div>
 
-                                    <p class="whitespace-pre-line text-[19px] leading-[1.8] text-gray-900 sm:text-[21px]" x-text="currentQuestion.pertanyaan"></p>
+                                    <div class="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-2">
+                                        <p class="whitespace-pre-line text-[17px] leading-[1.7] text-gray-900 sm:text-[18.5px]" x-text="currentQuestion.pertanyaan"></p>
+                                    </div>
                                 </div>
 
                                 {{-- Progress pengerjaan di bawah kartu soal --}}
-                                <div class="mt-8 border-t border-[#E5ECF6] pt-4">
+                                <div class="mt-4 shrink-0 border-t border-[#E5ECF6] pt-3">
                                     <div class="mb-2 flex items-center justify-between text-[12px] text-gray-500">
                                         <span>Progress pengerjaan</span>
                                         <span class="font-semibold tabular-nums text-[#1860C3]">
@@ -179,7 +185,7 @@
                             </div>
 
                             {{-- Kolom Kanan: Jawaban --}}
-                            <div class="lg:col-span-6">
+                            <div class="lg:col-span-6 lg:min-h-0 lg:overflow-y-auto">
                                 {{-- Pilihan Ganda --}}
                                 <template x-if="currentQuestion.tipe === 'pg'">
                                     <div class="space-y-3">
@@ -230,20 +236,22 @@
 
                                 {{-- Video --}}
                                 <template x-if="currentQuestion.tipe === 'video'">
-                                    <div class="rounded-2xl border border-[#E5ECF6] bg-white p-6">
-                                        <label class="mb-2 block text-[13px] font-semibold text-navy-900">Upload Video Jawaban</label>
-                                        <p class="mb-4 text-[13px] text-gray-500">Format MP4, MOV, MKV, WEBM, atau 3GP. Maksimal 100 MB.</p>
+                                    <div class="rounded-2xl border border-[#E5ECF6] bg-white p-5">
+                                        <label class="mb-1.5 block text-[13px] font-semibold text-navy-900">Upload Video Jawaban</label>
+                                        <p class="mb-3 text-[12.5px] text-gray-500">
+                                            Format MP4, MOV, MKV, WEBM, atau 3GP (maks. 100 MB). Bisa diupload sekarang atau menyusul di menu <strong>Nilai</strong> setelah ujian.
+                                        </p>
 
                                         <input
                                             type="file"
                                             accept="video/mp4,video/quicktime,video/webm,video/x-matroska,video/x-m4v,video/3gpp,video/3gpp2"
                                             @change="uploadVideo(currentQuestion, $event)"
                                             :disabled="uploadingId === currentQuestion.id"
-                                            class="block w-full rounded-xl border border-dashed border-[#71A9DB] bg-[#EEF5FC]/50 p-4 text-[14px] text-gray-700 file:mr-4 file:rounded-lg file:border-0 file:bg-[#1860C3] file:px-4 file:py-2 file:text-[13px] file:font-medium file:text-white hover:file:bg-[#3D80CB]"
+                                            class="block w-full rounded-xl border border-dashed border-[#71A9DB] bg-[#EEF5FC]/50 p-3 text-[13.5px] text-gray-700 file:mr-3 file:rounded-lg file:border-0 file:bg-[#1860C3] file:px-3.5 file:py-1.5 file:text-[12.5px] file:font-medium file:text-white hover:file:bg-[#3D80CB]"
                                         >
 
-                                        <div x-show="uploadingId === currentQuestion.id" x-cloak class="mt-3 space-y-1.5">
-                                            <div class="flex items-center justify-between text-[12.5px] font-medium text-[#1860C3]">
+                                        <div x-show="uploadingId === currentQuestion.id" x-cloak class="mt-2.5 space-y-1.5">
+                                            <div class="flex items-center justify-between text-[12px] font-medium text-[#1860C3]">
                                                 <span>Sedang mengunggah video…</span>
                                                 <span class="tabular-nums" x-text="(uploadProgress[currentQuestion.id] ?? 0) + '%'"></span>
                                             </div>
@@ -254,12 +262,12 @@
                                                 ></div>
                                             </div>
                                         </div>
-                                        <p x-show="uploadErrors[currentQuestion.id]" x-cloak class="mt-3 text-[13px] text-danger" x-text="uploadErrors[currentQuestion.id]"></p>
+                                        <p x-show="uploadErrors[currentQuestion.id]" x-cloak class="mt-2.5 text-[12.5px] text-danger" x-text="uploadErrors[currentQuestion.id]"></p>
 
                                         <template x-if="currentQuestion.file_url">
-                                            <div class="mt-4 overflow-hidden rounded-xl border border-[#E5ECF6] bg-[#F7F9FC] p-3">
-                                                <p class="mb-2 text-[12px] font-semibold text-success">Video berhasil diunggah</p>
-                                                <video :src="currentQuestion.file_url" controls class="max-h-64 w-full rounded-lg bg-black"></video>
+                                            <div class="mt-3 overflow-hidden rounded-xl border border-[#E5ECF6] bg-[#F7F9FC] p-2.5">
+                                                <p class="mb-1.5 text-[12px] font-semibold text-success">Video berhasil diunggah</p>
+                                                <video :src="currentQuestion.file_url" controls class="max-h-44 w-full rounded-lg bg-black"></video>
                                             </div>
                                         </template>
                                     </div>
@@ -268,7 +276,7 @@
                         </div>
 
                         {{-- Bar Navigasi Bawah --}}
-                        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5ECF6] bg-white p-4 sm:px-6">
+                        <div class="mt-3.5 flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5ECF6] bg-white p-3 sm:px-5">
                             <button
                                 type="button"
                                 @click="toggleRagu(currentQuestion)"
