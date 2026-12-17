@@ -22,52 +22,125 @@ class HasilUjianController extends Controller
         $mapelId = $request->integer('mata_pelajaran_id') ?: null;
         $search = trim((string) $request->query('q', ''));
 
-        $kelasQuery = Kelas::query()->orderBy('nama');
-        if ($paketId) {
-            $kelasQuery->where('paket_id', $paketId);
+        $paketList = Paket::withCount('kelas')->orderBy('nama')->get();
+        $selectedPaket = $paketId ? $paketList->firstWhere('id', $paketId) : null;
+        if ($paketId && ! $selectedPaket) {
+            $paketId = null;
         }
-        $kelasList = $kelasQuery->get();
 
-        // Reset kelas_id if it does not belong to the selected paket
-        if ($kelasId && ! $kelasList->contains('id', $kelasId)) {
+        $kelasList = $paketId
+            ? Kelas::where('paket_id', $paketId)->orderBy('id')->get()
+            : collect();
+
+        $selectedKelas = $kelasId ? $kelasList->firstWhere('id', $kelasId) : null;
+        if ($kelasId && ! $selectedKelas) {
             $kelasId = null;
         }
 
-        $mapelQuery = MataPelajaran::query()->orderBy('nama');
-        if ($paketId || $kelasId) {
-            $mapelQuery->whereHas('ujian', function ($u) use ($paketId, $kelasId) {
-                if ($paketId) {
-                    $u->where('paket_id', $paketId);
-                }
-                if ($kelasId) {
-                    $u->where('kelas_id', $kelasId);
-                }
-            });
-        }
-        $mapelList = $mapelQuery->get();
+        $mapelList = ($paketId && $kelasId)
+            ? MataPelajaran::query()
+                ->whereHas('ujian', fn ($u) => $u->where('kelas_id', $kelasId)->where('is_active', true))
+                ->orderBy('nama')
+                ->get()
+            : collect();
 
-        if ($mapelId && ! $mapelList->contains('id', $mapelId)) {
+        $selectedMapel = $mapelId ? $mapelList->firstWhere('id', $mapelId) : null;
+        if ($mapelId && ! $selectedMapel) {
             $mapelId = null;
         }
 
-        $attempts = Attempt::query()
-            ->with(['user', 'ujian.paket', 'ujian.kelas', 'ujian.mataPelajaran'])
-            ->when($paketId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('paket_id', $paketId)))
-            ->when($kelasId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('kelas_id', $kelasId)))
-            ->when($mapelId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('mata_pelajaran_id', $mapelId)))
-            ->when($search !== '', fn ($q) => $q->whereHas('user', function ($u) use ($search) {
-                $u->where('name', 'like', "%{$search}%")
-                    ->orWhere('nis', 'like', "%{$search}%");
-            }))
-            ->orderByDesc('updated_at')
-            ->paginate(6)
-            ->withQueryString();
+        $stage = 'paket';
+        if ($search !== '' || ($paketId && $kelasId && $mapelId)) {
+            $stage = 'attempts';
+        } elseif ($paketId && $kelasId) {
+            $stage = 'mapel';
+        } elseif ($paketId) {
+            $stage = 'kelas';
+        }
+
+        $paketStats = collect();
+        $kelasStats = collect();
+        $ujianCards = collect();
+        $ujianStats = collect();
+        $attempts = null;
+
+        if ($stage === 'paket') {
+            $paketStats = Attempt::query()
+                ->join('ujian', 'attempts.ujian_id', '=', 'ujian.id')
+                ->selectRaw("
+                    ujian.paket_id,
+                    COUNT(*) as total,
+                    SUM(CASE WHEN attempts.status = 'menunggu_penilaian' THEN 1 ELSE 0 END) as menunggu,
+                    SUM(CASE WHEN attempts.status = 'selesai' THEN 1 ELSE 0 END) as selesai,
+                    SUM(CASE WHEN attempts.status = 'berlangsung' THEN 1 ELSE 0 END) as berlangsung
+                ")
+                ->groupBy('ujian.paket_id')
+                ->get()
+                ->keyBy('paket_id');
+        } elseif ($stage === 'kelas') {
+            $kelasStats = Attempt::query()
+                ->join('ujian', 'attempts.ujian_id', '=', 'ujian.id')
+                ->where('ujian.paket_id', $paketId)
+                ->selectRaw("
+                    ujian.kelas_id,
+                    COUNT(*) as total,
+                    SUM(CASE WHEN attempts.status = 'menunggu_penilaian' THEN 1 ELSE 0 END) as menunggu,
+                    SUM(CASE WHEN attempts.status = 'selesai' THEN 1 ELSE 0 END) as selesai,
+                    SUM(CASE WHEN attempts.status = 'berlangsung' THEN 1 ELSE 0 END) as berlangsung
+                ")
+                ->groupBy('ujian.kelas_id')
+                ->get()
+                ->keyBy('kelas_id');
+        } elseif ($stage === 'mapel') {
+            $ujianCards = \App\Models\Ujian::query()
+                ->with('mataPelajaran')
+                ->where('kelas_id', $kelasId)
+                ->where('is_active', true)
+                ->whereHas('soal')
+                ->orderBy('urutan')
+                ->orderBy('mata_pelajaran_id')
+                ->get();
+
+            $ujianStats = Attempt::query()
+                ->whereIn('ujian_id', $ujianCards->pluck('id'))
+                ->selectRaw("
+                    ujian_id,
+                    COUNT(*) as total,
+                    SUM(CASE WHEN status = 'menunggu_penilaian' THEN 1 ELSE 0 END) as menunggu,
+                    SUM(CASE WHEN status = 'selesai' THEN 1 ELSE 0 END) as selesai,
+                    SUM(CASE WHEN status = 'berlangsung' THEN 1 ELSE 0 END) as berlangsung
+                ")
+                ->groupBy('ujian_id')
+                ->get()
+                ->keyBy('ujian_id');
+        } else {
+            $attempts = Attempt::query()
+                ->with(['user', 'ujian.paket', 'ujian.kelas', 'ujian.mataPelajaran'])
+                ->when($paketId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('paket_id', $paketId)))
+                ->when($kelasId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('kelas_id', $kelasId)))
+                ->when($mapelId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('mata_pelajaran_id', $mapelId)))
+                ->when($search !== '', fn ($q) => $q->whereHas('user', function ($u) use ($search) {
+                    $u->where('name', 'like', "%{$search}%")
+                        ->orWhere('nis', 'like', "%{$search}%");
+                }))
+                ->orderByDesc('updated_at')
+                ->paginate(6)
+                ->withQueryString();
+        }
 
         return view('admin.hasil.index', [
+            'stage' => $stage,
             'attempts' => $attempts,
-            'paketList' => Paket::orderBy('nama')->get(),
+            'paketList' => $paketList,
             'kelasList' => $kelasList,
             'mapelList' => $mapelList,
+            'ujianCards' => $ujianCards,
+            'paketStats' => $paketStats,
+            'kelasStats' => $kelasStats,
+            'ujianStats' => $ujianStats,
+            'selectedPaket' => $selectedPaket,
+            'selectedKelas' => $selectedKelas,
+            'selectedMapel' => $selectedMapel,
             'filters' => [
                 'paket_id' => $paketId,
                 'kelas_id' => $kelasId,
