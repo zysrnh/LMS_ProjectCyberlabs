@@ -232,7 +232,22 @@
                 </nav>
             </div>
 
-            <div class="relative z-10 border-t border-[#E5ECF6] pt-3">
+            <div class="relative z-10 space-y-1 border-t border-[#E5ECF6] pt-3">
+                <a
+                    href="{{ route('profile.edit') }}"
+                    title="Profil Akun"
+                    :class="sidebarCollapsed ? 'justify-center px-0' : 'px-3.5'"
+                    class="relative flex items-center gap-2.5 rounded-xl py-2.5 text-[14px] transition duration-150 {{ request()->routeIs('profile.*') ? 'bg-[#EEF5FC] font-semibold text-[#1860C3]' : 'font-medium text-gray-600 hover:bg-[#F7F9FC] hover:text-[#1860C3]' }}"
+                >
+                    @if (request()->routeIs('profile.*'))
+                        <span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#1860C3]"></span>
+                    @endif
+                    <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span x-show="!sidebarCollapsed" x-transition.opacity.duration.150ms class="whitespace-nowrap">Profil Akun</span>
+                </a>
+
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button
@@ -362,15 +377,23 @@
                 </div>
                 <p class="mt-2 text-[14px] font-semibold text-navy-900">{{ $user->name }}</p>
                 <p class="text-[11.5px] capitalize text-gray-500">{{ $user->role }}</p>
-                <form method="POST" action="{{ route('logout') }}" class="mt-2">
-                    @csrf
-                    <button
-                        type="submit"
-                        class="rounded-full bg-[#1860C3] px-4 py-1 text-[11.5px] font-medium text-white transition hover:bg-[#3D80CB]"
+                <div class="mt-2 flex items-center gap-2">
+                    <a
+                        href="{{ route('profile.edit') }}"
+                        class="rounded-full border border-[#E5ECF6] bg-white px-3.5 py-1 text-[11.5px] font-medium text-[#1860C3] transition hover:border-[#71A9DB] hover:bg-[#EEF5FC]"
                     >
-                        Keluar
-                    </button>
-                </form>
+                        Edit Profil
+                    </a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button
+                            type="submit"
+                            class="rounded-full bg-[#1860C3] px-3.5 py-1 text-[11.5px] font-medium text-white transition hover:bg-[#3D80CB]"
+                        >
+                            Keluar
+                        </button>
+                    </form>
+                </div>
             </div>
 
             {{-- Mini Kalender --}}

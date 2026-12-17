@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Kelas;
 use App\Models\MataPelajaran;
+use App\Models\OpsiSoal;
 use App\Models\Paket;
+use App\Models\Soal;
 use App\Models\Ujian;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class UjianController extends Controller
@@ -159,5 +162,46 @@ class UjianController extends Controller
         }
 
         return back()->with('status', 'Pengaturan urutan & durasi ujian disimpan');
+    }
+
+    public function updateSoal(Request $request, Ujian $ujian, Soal $soal): RedirectResponse
+    {
+        if ($soal->ujian_id !== $ujian->id) {
+            abort(404);
+        }
+
+        $rules = [
+            'pertanyaan' => ['required', 'string'],
+            'bobot' => ['required', 'numeric', 'min:0.1', 'max:100'],
+        ];
+
+        if ($soal->tipe === 'pg') {
+            $rules['opsi'] = ['required', 'array', 'min:2'];
+            $rules['opsi.*'] = ['required', 'string'];
+            $rules['kunci_opsi_id'] = ['required', 'integer'];
+        }
+
+        $validated = $request->validate($rules);
+
+        DB::transaction(function () use ($soal, $validated) {
+            $soal->update([
+                'pertanyaan' => trim($validated['pertanyaan']),
+                'bobot' => (float) $validated['bobot'],
+            ]);
+
+            if ($soal->tipe === 'pg') {
+                $kunciId = (int) $validated['kunci_opsi_id'];
+                foreach ($validated['opsi'] as $opsiId => $teks) {
+                    OpsiSoal::where('id', (int) $opsiId)
+                        ->where('soal_id', $soal->id)
+                        ->update([
+                            'teks' => trim($teks),
+                            'is_benar' => ((int) $opsiId) === $kunciId,
+                        ]);
+                }
+            }
+        });
+
+        return back()->with('status', 'Soal berhasil diperbarui');
     }
 }

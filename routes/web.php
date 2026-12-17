@@ -53,6 +53,7 @@ Route::middleware(['auth', 'role:admin,guru'])
         Route::get('/ujian', [UjianController::class, 'index'])->name('ujian.index');
         Route::patch('/ujian/urutan', [UjianController::class, 'updateUrutan'])->name('ujian.urutan');
         Route::get('/ujian/{ujian}', [UjianController::class, 'show'])->name('ujian.show');
+        Route::patch('/ujian/{ujian}/soal/{soal}', [UjianController::class, 'updateSoal'])->name('ujian.soal.update');
 
         Route::get('/siswa', [SiswaController::class, 'index'])->name('siswa.index');
     });

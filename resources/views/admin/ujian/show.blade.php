@@ -7,7 +7,7 @@
         $videoCount = $ujian->soal->where('tipe', 'video')->count();
     @endphp
 
-    <div x-data="{ tipeFilter: 'all', search: '' }">
+    <div x-data="{ tipeFilter: 'all', search: '', editingSoal: null }">
         {{-- Bar navigasi antar mapel --}}
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <a
@@ -158,6 +158,22 @@
                                 </span>
                             @endif
                             <span class="text-[12px] tabular-nums text-gray-500">Bobot {{ number_format($soal->bobot, 0) }}</span>
+                            <button
+                                type="button"
+                                @click='editingSoal = @json([
+                                    "id" => $soal->id,
+                                    "nomor" => $index + 1,
+                                    "tipe" => $soal->tipe,
+                                    "pertanyaan" => $soal->pertanyaan,
+                                    "bobot" => $soal->bobot,
+                                    "kunci_opsi_id" => $kunciOpsi?->id,
+                                    "opsi" => $soal->opsi->map(fn ($o) => ["id" => $o->id, "label" => $o->label, "teks" => $o->teks])->values(),
+                                    "action" => route("admin.ujian.soal.update", [$ujian, $soal]),
+                                ])'
+                                class="rounded-full border border-[#E5ECF6] bg-[#F7F9FC] px-3 py-0.5 text-[12px] font-semibold text-[#1860C3] transition hover:border-[#71A9DB] hover:bg-[#EEF5FC]"
+                            >
+                                Edit soal
+                            </button>
                         </div>
                     </div>
 
@@ -191,6 +207,95 @@
                     Belum ada soal untuk ujian ini.
                 </div>
             @endforelse
+        </div>
+
+        {{-- Modal Edit Soal --}}
+        <div
+            x-show="editingSoal"
+            x-cloak
+            class="fixed inset-0 z-50 flex items-center justify-center bg-navy-900/50 p-4"
+            @click.self="editingSoal = null"
+        >
+            <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#E5ECF6] bg-white p-6 shadow-xl">
+                <div class="mb-4 flex items-center justify-between border-b border-[#E5ECF6] pb-3">
+                    <h2 class="text-[17px] font-bold text-navy-900" x-text="'Edit Soal #' + (editingSoal?.nomor || '')"></h2>
+                    <button type="button" @click="editingSoal = null" class="rounded-lg px-2.5 py-1 text-[13px] font-medium text-gray-500 hover:bg-[#F7F9FC]">Tutup</button>
+                </div>
+
+                <form method="POST" :action="editingSoal?.action || ''" class="space-y-4">
+                    @csrf
+                    @method('PATCH')
+
+                    <div>
+                        <label class="mb-1.5 block text-[13px] font-medium text-gray-700">Pertanyaan</label>
+                        <textarea
+                            name="pertanyaan"
+                            rows="4"
+                            required
+                            x-model="editingSoal.pertanyaan"
+                            class="w-full rounded-xl border border-[#E5ECF6] bg-[#F7F9FC] p-3 text-[14px] text-gray-900 focus:border-[#1860C3] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#71A9DB]/30"
+                        ></textarea>
+                    </div>
+
+                    <div class="w-36">
+                        <label class="mb-1.5 block text-[13px] font-medium text-gray-700">Bobot Nilai</label>
+                        <input
+                            type="number"
+                            step="0.5"
+                            min="0.1"
+                            max="100"
+                            name="bobot"
+                            required
+                            x-model="editingSoal.bobot"
+                            class="h-[40px] w-full rounded-xl border border-[#E5ECF6] bg-[#F7F9FC] px-3 text-[14px] tabular-nums text-gray-900 focus:border-[#1860C3] focus:bg-white focus:outline-none"
+                        >
+                    </div>
+
+                    <template x-if="editingSoal && editingSoal.tipe === 'pg'">
+                        <div class="space-y-2.5 border-t border-[#E5ECF6] pt-3">
+                            <p class="text-[13px] font-semibold text-navy-900">Opsi Jawaban &amp; Kunci Benar</p>
+                            <template x-for="opt in editingSoal.opsi" :key="opt.id">
+                                <div class="flex items-center gap-2.5">
+                                    <label class="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#E5ECF6] bg-[#F7F9FC] px-2.5 py-2 text-[12.5px] font-semibold text-gray-700">
+                                        <input
+                                            type="radio"
+                                            name="kunci_opsi_id"
+                                            :value="opt.id"
+                                            :checked="Number(editingSoal.kunci_opsi_id) === Number(opt.id)"
+                                            @change="editingSoal.kunci_opsi_id = opt.id"
+                                            class="text-[#1860C3] focus:ring-[#71A9DB]"
+                                        >
+                                        <span x-text="opt.label"></span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        :name="'opsi[' + opt.id + ']'"
+                                        x-model="opt.teks"
+                                        required
+                                        class="h-[40px] flex-1 rounded-xl border border-[#E5ECF6] bg-[#F7F9FC] px-3 text-[13.5px] text-gray-900 focus:border-[#1860C3] focus:bg-white focus:outline-none"
+                                    >
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <div class="flex items-center justify-end gap-2.5 border-t border-[#E5ECF6] pt-4">
+                        <button
+                            type="button"
+                            @click="editingSoal = null"
+                            class="h-[40px] rounded-xl border border-[#E5ECF6] bg-white px-4 text-[13px] font-medium text-gray-600 hover:bg-[#F7F9FC]"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="submit"
+                            class="h-[40px] rounded-xl bg-[#1860C3] px-5 text-[13px] font-semibold text-white transition hover:bg-[#3D80CB]"
+                        >
+                            Simpan Perubahan
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 </x-admin-layout>
