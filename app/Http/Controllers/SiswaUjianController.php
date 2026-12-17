@@ -344,10 +344,10 @@ class SiswaUjianController extends Controller
                 'required',
                 Rule::exists('soal', 'id')->where('ujian_id', $attempt->ujian_id)->where('tipe', 'video'),
             ],
-            'video' => ['required', 'file', 'mimetypes:video/mp4,video/quicktime,video/webm,video/x-m4v', 'max:102400'],
+            'video' => ['required', 'file', 'mimetypes:video/mp4,video/quicktime,video/webm,video/x-m4v,video/x-matroska,video/3gpp,video/3gpp2', 'max:102400'],
         ], [
             'video.required' => 'Pilih file video terlebih dahulu.',
-            'video.mimetypes' => 'Format video harus MP4, MOV, atau WEBM.',
+            'video.mimetypes' => 'Format video harus MP4, MOV, MKV, WEBM, M4V, atau 3GP.',
             'video.max' => 'Ukuran video maksimal 100 MB.',
         ]);
 

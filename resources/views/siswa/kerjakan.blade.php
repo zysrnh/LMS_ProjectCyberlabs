@@ -232,19 +232,28 @@
                                 <template x-if="currentQuestion.tipe === 'video'">
                                     <div class="rounded-2xl border border-[#E5ECF6] bg-white p-6">
                                         <label class="mb-2 block text-[13px] font-semibold text-navy-900">Upload Video Jawaban</label>
-                                        <p class="mb-4 text-[13px] text-gray-500">Format MP4, MOV, MKV, atau WEBM. Maksimal 100 MB.</p>
+                                        <p class="mb-4 text-[13px] text-gray-500">Format MP4, MOV, MKV, WEBM, atau 3GP. Maksimal 100 MB.</p>
 
                                         <input
                                             type="file"
-                                            accept="video/mp4,video/quicktime,video/webm,video/x-matroska"
+                                            accept="video/mp4,video/quicktime,video/webm,video/x-matroska,video/x-m4v,video/3gpp,video/3gpp2"
                                             @change="uploadVideo(currentQuestion, $event)"
                                             :disabled="uploadingId === currentQuestion.id"
                                             class="block w-full rounded-xl border border-dashed border-[#71A9DB] bg-[#EEF5FC]/50 p-4 text-[14px] text-gray-700 file:mr-4 file:rounded-lg file:border-0 file:bg-[#1860C3] file:px-4 file:py-2 file:text-[13px] file:font-medium file:text-white hover:file:bg-[#3D80CB]"
                                         >
 
-                                        <p x-show="uploadingId === currentQuestion.id" x-cloak class="mt-3 text-[13px] font-medium text-[#1860C3]">
-                                            Sedang mengunggah video, mohon tunggu…
-                                        </p>
+                                        <div x-show="uploadingId === currentQuestion.id" x-cloak class="mt-3 space-y-1.5">
+                                            <div class="flex items-center justify-between text-[12.5px] font-medium text-[#1860C3]">
+                                                <span>Sedang mengunggah video…</span>
+                                                <span class="tabular-nums" x-text="(uploadProgress[currentQuestion.id] ?? 0) + '%'"></span>
+                                            </div>
+                                            <div class="h-2 w-full overflow-hidden rounded-full bg-[#EEF5FC]">
+                                                <div
+                                                    class="h-full rounded-full bg-[#1860C3] transition-all duration-150"
+                                                    :style="`width: ${uploadProgress[currentQuestion.id] ?? 0}%`"
+                                                ></div>
+                                            </div>
+                                        </div>
                                         <p x-show="uploadErrors[currentQuestion.id]" x-cloak class="mt-3 text-[13px] text-danger" x-text="uploadErrors[currentQuestion.id]"></p>
 
                                         <template x-if="currentQuestion.file_url">
@@ -373,12 +382,23 @@
                                     <div>
                                         <input
                                             type="file"
-                                            accept="video/mp4,video/quicktime,video/webm,video/x-matroska"
+                                            accept="video/mp4,video/quicktime,video/webm,video/x-matroska,video/x-m4v,video/3gpp,video/3gpp2"
                                             @change="uploadVideo(entry.q, $event)"
                                             :disabled="uploadingId === entry.q.id"
                                             class="block w-full rounded-xl border border-dashed border-[#71A9DB] bg-[#EEF5FC]/50 p-3.5 text-[14px] text-gray-700 file:mr-4 file:rounded-lg file:border-0 file:bg-[#1860C3] file:px-4 file:py-2 file:text-[13px] file:font-medium file:text-white"
                                         >
-                                        <p x-show="uploadingId === entry.q.id" x-cloak class="mt-2 text-[13px] text-[#1860C3]">Mengunggah video…</p>
+                                        <div x-show="uploadingId === entry.q.id" x-cloak class="mt-2.5 space-y-1.5">
+                                            <div class="flex items-center justify-between text-[12px] font-medium text-[#1860C3]">
+                                                <span>Mengunggah video…</span>
+                                                <span class="tabular-nums" x-text="(uploadProgress[entry.q.id] ?? 0) + '%'"></span>
+                                            </div>
+                                            <div class="h-1.5 w-full overflow-hidden rounded-full bg-[#EEF5FC]">
+                                                <div
+                                                    class="h-full rounded-full bg-[#1860C3] transition-all duration-150"
+                                                    :style="`width: ${uploadProgress[entry.q.id] ?? 0}%`"
+                                                ></div>
+                                            </div>
+                                        </div>
                                         <p x-show="uploadErrors[entry.q.id]" x-cloak class="mt-2 text-[13px] text-danger" x-text="uploadErrors[entry.q.id]"></p>
                                         <template x-if="entry.q.file_url">
                                             <video :src="entry.q.file_url" controls class="mt-3 max-h-60 w-full rounded-xl bg-black"></video>
@@ -486,6 +506,7 @@
                 violations: Number(localStorage.getItem('exam_violations_' + config.attemptId) || 0),
                 lastViolationAt: 0,
                 uploadingId: null,
+                uploadProgress: {},
                 uploadErrors: {},
                 submitting: false,
 
@@ -629,11 +650,20 @@
                     }, 500);
                 },
 
-                async uploadVideo(q, event) {
+                uploadVideo(q, event) {
                     const file = event.target.files[0];
                     if (!file) return;
 
+                    const maxBytes = 100 * 1024 * 1024;
+                    if (file.size > maxBytes) {
+                        this.uploadErrors[q.id] = 'Ukuran video terlalu besar (maksimal 100 MB). Coba kompres atau kurangi resolusi video.';
+                        this.saveStatus = 'error';
+                        event.target.value = '';
+                        return;
+                    }
+
                     this.uploadingId = q.id;
+                    this.uploadProgress[q.id] = 0;
                     this.uploadErrors[q.id] = null;
                     this.saveStatus = 'saving';
 
@@ -641,29 +671,41 @@
                     formData.append('soal_id', q.id);
                     formData.append('video', file);
 
-                    try {
-                        const res = await fetch(config.uploadVideoUrl, {
-                            method: 'POST',
-                            headers: {
-                                'Accept': 'application/json',
-                                'X-CSRF-TOKEN': config.csrfToken,
-                            },
-                            body: formData,
-                        });
-                        const data = await res.json();
-                        if (!res.ok) {
-                            this.uploadErrors[q.id] = data.message || 'Gagal mengunggah video.';
-                            this.saveStatus = 'error';
-                        } else {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('POST', config.uploadVideoUrl, true);
+                    xhr.setRequestHeader('Accept', 'application/json');
+                    xhr.setRequestHeader('X-CSRF-TOKEN', config.csrfToken);
+
+                    xhr.upload.onprogress = (e) => {
+                        if (e.lengthComputable) {
+                            this.uploadProgress[q.id] = Math.round((e.loaded / e.total) * 100);
+                        }
+                    };
+
+                    xhr.onload = () => {
+                        this.uploadingId = null;
+                        let data = {};
+                        try {
+                            data = JSON.parse(xhr.responseText || '{}');
+                        } catch (e) {}
+
+                        if (xhr.status >= 200 && xhr.status < 300 && data.ok) {
+                            this.uploadProgress[q.id] = 100;
                             q.file_url = data.file_url;
                             this.saveStatus = 'saved';
+                        } else {
+                            this.uploadErrors[q.id] = data.message || 'Gagal mengunggah video.';
+                            this.saveStatus = 'error';
                         }
-                    } catch (e) {
+                    };
+
+                    xhr.onerror = () => {
+                        this.uploadingId = null;
                         this.uploadErrors[q.id] = 'Koneksi terputus saat mengunggah.';
                         this.saveStatus = 'error';
-                    } finally {
-                        this.uploadingId = null;
-                    }
+                    };
+
+                    xhr.send(formData);
                 },
 
                 async saveQuestion(q) {
