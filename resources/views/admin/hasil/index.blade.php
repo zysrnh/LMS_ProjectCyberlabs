@@ -11,9 +11,12 @@
             <input type="hidden" name="mata_pelajaran_id" value="{{ $filters['mata_pelajaran_id'] }}">
             <button
                 type="submit"
-                class="inline-flex h-[40px] items-center gap-2 rounded-full bg-[#1860C3] px-5 text-[13px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow-sm"
+                class="inline-flex h-[40px] items-center gap-2 rounded-xl bg-[#1860C3] px-4 text-[13px] font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow active:translate-y-0 dark:bg-[#1D6CE0] dark:ring-1 dark:ring-sky-400/30 dark:hover:bg-[#257AF4]"
             >
-                ✓ ACC tampilkan semua nilai selesai
+                <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span>ACC &amp; Terbitkan Nilai</span>
             </button>
         </form>
     </div>
