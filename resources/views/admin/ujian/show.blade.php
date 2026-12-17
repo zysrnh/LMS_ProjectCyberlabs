@@ -158,18 +158,22 @@
                                 </span>
                             @endif
                             <span class="text-[12px] tabular-nums text-gray-500">Bobot {{ number_format($soal->bobot, 0) }}</span>
+                            @php
+                                $soalPayload = [
+                                    'id' => $soal->id,
+                                    'nomor' => $index + 1,
+                                    'tipe' => $soal->tipe,
+                                    'pertanyaan' => $soal->pertanyaan,
+                                    'bobot' => $soal->bobot,
+                                    'kunci_opsi_id' => $kunciOpsi?->id,
+                                    'opsi' => $soal->opsi->map(fn ($o) => ['id' => $o->id, 'label' => $o->label, 'teks' => $o->teks])->values(),
+                                    'action' => route('admin.ujian.soal.update', [$ujian, $soal]),
+                                ];
+                            @endphp
                             <button
                                 type="button"
-                                @click='editingSoal = @json([
-                                    "id" => $soal->id,
-                                    "nomor" => $index + 1,
-                                    "tipe" => $soal->tipe,
-                                    "pertanyaan" => $soal->pertanyaan,
-                                    "bobot" => $soal->bobot,
-                                    "kunci_opsi_id" => $kunciOpsi?->id,
-                                    "opsi" => $soal->opsi->map(fn ($o) => ["id" => $o->id, "label" => $o->label, "teks" => $o->teks])->values(),
-                                    "action" => route("admin.ujian.soal.update", [$ujian, $soal]),
-                                ])'
+                                data-soal="{{ json_encode($soalPayload) }}"
+                                @click="editingSoal = JSON.parse($el.dataset.soal)"
                                 class="rounded-full border border-[#E5ECF6] bg-[#F7F9FC] px-3 py-0.5 text-[12px] font-semibold text-[#1860C3] transition hover:border-[#71A9DB] hover:bg-[#EEF5FC]"
                             >
                                 Edit soal
