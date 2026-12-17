@@ -96,9 +96,9 @@
         </div>
 
         {{-- Footer --}}
-        <p class="relative z-0 text-center text-[12px] text-gray-500">
-            &copy; {{ date('Y') }} PKBM Citra Sarana Bahasa &amp; Informatika
-        </p>
+        <footer class="relative z-0 text-center text-[12px] text-gray-500">
+            Copyright &copy; {{ date('Y') }} CSBI Indonesia | Powered by CSBI Indonesia
+        </footer>
     </div>
 </body>
 </html>

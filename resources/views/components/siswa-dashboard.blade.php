@@ -267,6 +267,10 @@
                 </div>
 
                 {{ $slot }}
+
+                <footer class="mt-3 shrink-0 text-center text-[11px] text-gray-400">
+                    Copyright &copy; {{ date('Y') }} CSBI Indonesia | Powered by CSBI Indonesia
+                </footer>
             </div>
         </main>
 
