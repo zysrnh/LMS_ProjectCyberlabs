@@ -4,15 +4,17 @@
     <div
         x-data="{ showAddModal: {{ $errors->any() ? 'true' : 'false' }} }"
     >
-        <div class="mb-6 flex items-center justify-between">
-            <h1 class="text-[24px] font-semibold text-navy-900">Siswa</h1>
-            <button
-                type="button"
-                @click="showAddModal = true"
-                class="h-[44px] rounded bg-navy-900 px-5 text-[14px] font-medium text-white transition duration-150 hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2"
-            >
-                Tambah siswa
-            </button>
+        <div class="mb-4 flex items-center justify-between">
+            <h1 class="text-[22px] font-semibold text-navy-900 sm:text-[24px]">Daftar Siswa</h1>
+            @if (auth()->user()->isAdmin())
+                <button
+                    type="button"
+                    @click="showAddModal = true"
+                    class="inline-flex h-[40px] items-center gap-2 rounded-xl bg-[#1860C3] px-4 text-[13px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow-sm"
+                >
+                    + Tambah siswa
+                </button>
+            @endif
         </div>
 
         @php
@@ -20,9 +22,10 @@
                 ->merge($kelasList->map(fn ($k) => ['value' => (string) $k->id, 'label' => ($k->paket?->nama ? $k->paket->nama . ' — ' : '') . $k->nama]))->all();
             $modalKelasOpts = $kelasList->map(fn ($k) => ['value' => (string) $k->id, 'label' => ($k->paket?->nama ? $k->paket->nama . ' — ' : '') . $k->nama])->all();
         @endphp
-        <form method="GET" action="{{ route('admin.siswa.index') }}" class="mb-6 flex flex-wrap items-end gap-3">
+        <form method="GET" action="{{ route('admin.siswa.index') }}" class="mb-4 rounded-2xl border border-[#E5ECF6] bg-white p-3.5">
+            <div class="flex flex-wrap items-end gap-3">
             <div class="w-full sm:w-56">
-                <label for="kelas_id" class="mb-1 block text-[13px] font-medium text-gray-900">Kelas</label>
+                <label for="kelas_id" class="mb-1.5 block text-[12px] font-medium text-gray-600">Kelas</label>
                 <x-custom-select
                     name="kelas_id"
                     id="kelas_id"
@@ -34,43 +37,48 @@
             </div>
 
             <div class="min-w-[200px] flex-1">
-                <label for="q" class="mb-1 block text-[13px] font-medium text-gray-900">Cari siswa</label>
+                <label for="q" class="mb-1.5 block text-[12px] font-medium text-gray-600">Cari siswa</label>
                 <div class="flex gap-2">
                     <input
                         id="q"
                         type="text"
                         name="q"
                         value="{{ $filters['q'] }}"
-                        placeholder="Nama siswa"
-                        class="h-[44px] w-full rounded border border-gray-200 bg-white px-3 text-[14px] text-gray-900 placeholder:text-gray-500 transition duration-150 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                        placeholder="Nama siswa..."
+                        class="h-[44px] w-full rounded-xl border border-[#E5ECF6] bg-[#F7F9FC] px-3.5 text-[14px] text-gray-900 placeholder:text-gray-400 transition duration-150 focus:border-[#1860C3] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#71A9DB]/30"
                     >
                     <button
                         type="submit"
-                        class="h-[44px] shrink-0 rounded border border-gray-200 bg-white px-4 text-[14px] font-medium text-navy-900 transition duration-150 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2"
+                        class="h-[44px] shrink-0 rounded-xl bg-[#EEF5FC] px-4 text-[13px] font-semibold text-[#1860C3] transition duration-150 hover:bg-[#1860C3] hover:text-white"
                     >
                         Cari
                     </button>
                 </div>
             </div>
+            </div>
         </form>
 
-        <div class="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+        <div class="overflow-x-auto rounded-2xl border border-[#E5ECF6] bg-white">
             <table class="w-full border-collapse text-left">
                 <thead>
-                    <tr class="border-b border-gray-200 bg-gray-50 text-[13px] font-medium text-gray-500">
-                        <th class="px-4 py-3">Nama</th>
+                    <tr class="border-b border-[#E5ECF6] bg-[#F7F9FC] text-[12px] font-semibold uppercase tracking-wide text-gray-500">
+                        <th class="px-5 py-3">Nama</th>
                         <th class="px-4 py-3">Paket</th>
                         <th class="px-4 py-3">Kelas</th>
-                        <th class="px-4 py-3 text-right">Ujian dikerjakan</th>
+                        <th class="px-5 py-3 text-right">Ujian dikerjakan</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-200 text-[14px]">
+                <tbody class="divide-y divide-[#E5ECF6] text-[14px]">
                     @forelse ($siswaList as $siswa)
-                        <tr class="h-[52px] transition duration-150 hover:bg-gray-50">
-                            <td class="px-4 py-3 font-medium text-gray-900">{{ $siswa->name }}</td>
-                            <td class="px-4 py-3 text-gray-900">{{ $siswa->kelas?->paket?->nama ?? '—' }}</td>
-                            <td class="px-4 py-3 text-gray-900">{{ $siswa->kelas?->nama ?? '—' }}</td>
-                            <td class="px-4 py-3 text-right tabular-nums text-gray-900">{{ $siswa->attempts_count }}</td>
+                        <tr class="h-[52px] transition duration-150 hover:bg-[#F7F9FC]">
+                            <td class="px-5 py-2.5 font-medium text-gray-900">{{ $siswa->name }}</td>
+                            <td class="px-4 py-2.5 text-gray-700">{{ $siswa->kelas?->paket?->nama ?? '—' }}</td>
+                            <td class="px-4 py-2.5 text-gray-700">{{ $siswa->kelas?->nama ?? '—' }}</td>
+                            <td class="px-5 py-2.5 text-right tabular-nums">
+                                <span class="inline-flex rounded-full bg-[#EEF5FC] px-2.5 py-0.5 text-[12px] font-semibold text-[#1860C3]">
+                                    {{ $siswa->attempts_count }}
+                                </span>
+                            </td>
                         </tr>
                     @empty
                         <tr>

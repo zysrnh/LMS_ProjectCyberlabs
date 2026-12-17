@@ -52,6 +52,8 @@ Route::middleware(['auth', 'role:admin,guru'])
         Route::get('/ujian', [UjianController::class, 'index'])->name('ujian.index');
         Route::patch('/ujian/urutan', [UjianController::class, 'updateUrutan'])->name('ujian.urutan');
         Route::get('/ujian/{ujian}', [UjianController::class, 'show'])->name('ujian.show');
+
+        Route::get('/siswa', [SiswaController::class, 'index'])->name('siswa.index');
     });
 
 Route::middleware(['auth', 'role:admin'])
@@ -59,7 +61,6 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function () {
         Route::get('/paket', [PaketController::class, 'index'])->name('paket.index');
-        Route::get('/siswa', [SiswaController::class, 'index'])->name('siswa.index');
         Route::post('/siswa', [SiswaController::class, 'store'])->name('siswa.store');
     });
 

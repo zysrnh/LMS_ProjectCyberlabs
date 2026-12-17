@@ -24,7 +24,7 @@
             ['route' => 'admin.hasil.index', 'match' => 'admin.hasil.*', 'label' => 'Hasil ujian', 'icon' => 'hasil', 'roles' => ['admin', 'guru']],
             ['route' => 'admin.ujian.index', 'match' => 'admin.ujian.*', 'label' => 'Ujian & Soal', 'icon' => 'ujian', 'roles' => ['admin', 'guru']],
             ['route' => 'admin.paket.index', 'match' => 'admin.paket.*', 'label' => 'Paket & Kelas', 'icon' => 'paket', 'roles' => ['admin']],
-            ['route' => 'admin.siswa.index', 'match' => 'admin.siswa.*', 'label' => 'Siswa', 'icon' => 'siswa', 'roles' => ['admin']],
+            ['route' => 'admin.siswa.index', 'match' => 'admin.siswa.*', 'label' => 'Daftar Siswa', 'icon' => 'siswa', 'roles' => ['admin', 'guru']],
         ];
         $navItems = array_filter($navItems, fn ($item) => in_array($user->role, $item['roles'], true));
 
