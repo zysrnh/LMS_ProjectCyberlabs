@@ -67,6 +67,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3">
+                    <x-theme-toggle :compact="true" />
                     {{-- Mode switch --}}
                     <div class="inline-grid grid-cols-2 gap-1 rounded-xl border border-[#E5ECF6] bg-[#F7F9FC] p-1">
                         <button
