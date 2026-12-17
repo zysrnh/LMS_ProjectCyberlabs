@@ -9,11 +9,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        if (localStorage.getItem('lms_theme') === 'dark') {
-            document.documentElement.classList.add('dark');
-        }
-    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-[#F7F9FC] font-sans text-[15px] leading-[1.6] text-gray-900 antialiased">
@@ -342,14 +337,11 @@
                     <div class="text-[13px] font-medium text-gray-500">
                         {{ $today->translatedFormat('l, d F Y') }}
                     </div>
-                    <div class="flex items-center gap-2.5">
-                        <x-theme-toggle />
-                        <div class="flex items-center gap-2 xl:hidden">
-                            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#EEF5FC] text-[13px] font-semibold text-[#1860C3]">
-                                {{ $initial }}
-                            </span>
-                            <span class="text-[13px] font-medium text-gray-800">{{ $user->name }}</span>
-                        </div>
+                    <div class="flex items-center gap-2 xl:hidden">
+                        <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#EEF5FC] text-[13px] font-semibold text-[#1860C3]">
+                            {{ $initial }}
+                        </span>
+                        <span class="text-[13px] font-medium text-gray-800">{{ $user->name }}</span>
                     </div>
                 </div>
 

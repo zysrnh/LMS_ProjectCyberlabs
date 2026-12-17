@@ -9,11 +9,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        if (localStorage.getItem('lms_theme') === 'dark') {
-            document.documentElement.classList.add('dark');
-        }
-    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body
@@ -87,10 +82,6 @@
                 <circle cx="60" cy="16" r="6" fill="#FFBF6B"/>
             </svg>
         </div>
-    </div>
-
-    <div class="fixed right-4 top-4 z-30">
-        <x-theme-toggle />
     </div>
 
     <div class="relative z-10 flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-8 sm:px-8">

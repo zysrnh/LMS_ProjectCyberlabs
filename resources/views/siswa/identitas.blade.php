@@ -20,9 +20,6 @@
         @mousemove.window="mx = ($event.clientX / window.innerWidth - 0.5) * 26; my = ($event.clientY / window.innerHeight - 0.5) * 26"
         class="relative min-h-screen overflow-x-hidden bg-[#F7F9FC]"
     >
-        <div class="fixed right-4 top-4 z-30">
-            <x-theme-toggle />
-        </div>
         {{-- Dekorasi pastel flat + gerak interaktif --}}
         <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
             <div

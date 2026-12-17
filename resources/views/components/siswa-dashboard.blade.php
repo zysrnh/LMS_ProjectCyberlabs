@@ -258,14 +258,11 @@
                     <div class="text-[13px] font-medium text-gray-500">
                         {{ $today->translatedFormat('l, d F Y') }}
                     </div>
-                    <div class="flex items-center gap-2.5">
-                        <x-theme-toggle />
-                        <div class="flex items-center gap-2 xl:hidden">
-                            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#EEF5FC] text-[13px] font-semibold text-[#1860C3]">
-                                {{ $initial }}
-                            </span>
-                            <span class="text-[13px] font-medium text-gray-800">{{ $siswa->name }}</span>
-                        </div>
+                    <div class="flex items-center gap-2 xl:hidden">
+                        <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#EEF5FC] text-[13px] font-semibold text-[#1860C3]">
+                            {{ $initial }}
+                        </span>
+                        <span class="text-[13px] font-medium text-gray-800">{{ $siswa->name }}</span>
                     </div>
                 </div>
 
