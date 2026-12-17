@@ -10,7 +10,7 @@
             ->merge($mapelList->map(fn ($m) => ['value' => (string) $m->id, 'label' => $m->nama]))->all();
     @endphp
 
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div class="mb-3.5 flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 class="text-[22px] font-semibold text-navy-900 sm:text-[24px]">Hasil ujian</h1>
 
         <form method="POST" action="{{ route('admin.hasil.publishAll') }}">
@@ -28,7 +28,7 @@
     </div>
 
     {{-- Filter bar --}}
-    <form method="GET" action="{{ route('admin.hasil.index') }}" class="mb-5 rounded-2xl border border-[#E5ECF6] bg-white p-4">
+    <form method="GET" action="{{ route('admin.hasil.index') }}" class="mb-3.5 shrink-0 rounded-2xl border border-[#E5ECF6] bg-white p-3.5">
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
             <div class="lg:col-span-2">
                 <label for="paket_id" class="mb-1.5 block text-[12px] font-medium text-gray-600">Paket</label>
@@ -116,80 +116,80 @@
             }
         }"
         :class="loadingPage ? 'opacity-60' : 'opacity-100'"
-        class="transition-opacity duration-200"
+        class="flex flex-1 flex-col justify-between transition-opacity duration-200 lg:min-h-0"
     >
-        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             @forelse ($attempts as $attempt)
                 @php
                     $siswaInitial = strtoupper(mb_substr($attempt->user->name ?? 'S', 0, 1));
                 @endphp
                 <a
                     href="{{ route('admin.hasil.show', $attempt) }}"
-                    class="group flex flex-col justify-between rounded-2xl border border-[#E5ECF6] bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#71A9DB] hover:shadow-sm"
+                    class="group flex flex-col justify-between rounded-2xl border border-[#E5ECF6] bg-white p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#71A9DB] hover:shadow-sm"
                 >
                     <div>
                         <div class="flex items-start justify-between gap-2">
                             <div class="flex min-w-0 items-center gap-2.5">
-                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF5FC] text-[13px] font-bold text-[#1860C3]">
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EEF5FC] text-[12px] font-bold text-[#1860C3]">
                                     {{ $siswaInitial }}
                                 </span>
                                 <div class="min-w-0">
-                                    <p class="truncate text-[14px] font-semibold text-gray-900 group-hover:text-[#1860C3]">
+                                    <p class="truncate text-[13.5px] font-semibold text-gray-900 group-hover:text-[#1860C3]">
                                         {{ $attempt->user->name }}
                                     </p>
-                                    <p class="truncate text-[12px] text-gray-500">
+                                    <p class="truncate text-[11.5px] text-gray-500">
                                         {{ $attempt->ujian->kelas->nama }}
                                     </p>
                                 </div>
                             </div>
 
                             @if ($attempt->status === 'selesai')
-                                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#ECFDF3] px-2.5 py-0.5 text-[11px] font-medium text-success">
+                                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#ECFDF3] px-2 py-0.5 text-[11px] font-medium text-success">
                                     <span class="h-1.5 w-1.5 rounded-full bg-success"></span>
                                     {{ $attempt->is_published ? 'Terbit' : 'Selesai' }}
                                 </span>
                             @elseif ($attempt->status === 'berlangsung')
-                                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FFF6E8] px-2.5 py-0.5 text-[11px] font-medium text-[#B86E00]">
+                                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FFF6E8] px-2 py-0.5 text-[11px] font-medium text-[#B86E00]">
                                     <span class="h-1.5 w-1.5 rounded-full bg-[#FFBF6B]"></span>
                                     Berlangsung
                                 </span>
                             @else
-                                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#EEF5FC] px-2.5 py-0.5 text-[11px] font-medium text-[#1860C3]">
+                                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#EEF5FC] px-2 py-0.5 text-[11px] font-medium text-[#1860C3]">
                                     <span class="h-1.5 w-1.5 rounded-full bg-[#71A9DB]"></span>
                                     Perlu nilai
                                 </span>
                             @endif
                         </div>
 
-                        <div class="mt-3 rounded-xl bg-[#F7F9FC] px-3 py-2">
-                            <p class="truncate text-[13px] font-semibold text-navy-900">
+                        <div class="mt-2.5 rounded-xl bg-[#F7F9FC] px-2.5 py-1.5">
+                            <p class="truncate text-[12.5px] font-semibold text-navy-900">
                                 {{ $attempt->ujian->mataPelajaran->nama }}
                             </p>
                         </div>
 
-                        <div class="mt-3 grid grid-cols-3 gap-2 text-center">
-                            <div class="rounded-xl border border-[#E5ECF6] px-2 py-2">
+                        <div class="mt-2.5 grid grid-cols-3 gap-1.5 text-center">
+                            <div class="rounded-xl border border-[#E5ECF6] px-1.5 py-1.5">
                                 <p class="text-[10px] font-medium uppercase tracking-wide text-gray-400">PG</p>
-                                <p class="mt-0.5 text-[14px] font-semibold tabular-nums text-gray-800">
+                                <p class="text-[13px] font-semibold tabular-nums text-gray-800">
                                     {{ $attempt->nilai_pg !== null ? number_format($attempt->nilai_pg, 1) : '—' }}
                                 </p>
                             </div>
-                            <div class="rounded-xl border border-[#E5ECF6] px-2 py-2">
+                            <div class="rounded-xl border border-[#E5ECF6] px-1.5 py-1.5">
                                 <p class="text-[10px] font-medium uppercase tracking-wide text-gray-400">Essay</p>
-                                <p class="mt-0.5 text-[14px] font-semibold tabular-nums text-gray-800">
+                                <p class="text-[13px] font-semibold tabular-nums text-gray-800">
                                     {{ $attempt->nilai_essay !== null ? number_format($attempt->nilai_essay, 1) : '—' }}
                                 </p>
                             </div>
-                            <div class="rounded-xl border border-[#E5ECF6] bg-[#EEF5FC]/70 px-2 py-2">
+                            <div class="rounded-xl border border-[#E5ECF6] bg-[#EEF5FC]/70 px-1.5 py-1.5">
                                 <p class="text-[10px] font-medium uppercase tracking-wide text-[#1860C3]">Akhir</p>
-                                <p class="mt-0.5 text-[15px] font-bold tabular-nums text-[#1860C3]">
+                                <p class="text-[14px] font-bold tabular-nums text-[#1860C3]">
                                     {{ $attempt->nilai_akhir !== null ? number_format($attempt->nilai_akhir, 1) : '—' }}
                                 </p>
                             </div>
                         </div>
                     </div>
 
-                    <div class="mt-3 flex items-center justify-between border-t border-[#E5ECF6] pt-2.5 text-[12px]">
+                    <div class="mt-2.5 flex items-center justify-between border-t border-[#E5ECF6] pt-2 text-[11.5px]">
                         <span class="text-gray-400">
                             {{ $attempt->ujian->paket->nama ?? '' }}
                         </span>
@@ -199,7 +199,7 @@
                     </div>
                 </a>
             @empty
-                <div class="col-span-full rounded-2xl border border-[#E5ECF6] bg-white px-5 py-12 text-center text-[14px] text-gray-500">
+                <div class="col-span-full rounded-2xl border border-[#E5ECF6] bg-white px-5 py-10 text-center text-[14px] text-gray-500">
                     Belum ada data hasil ujian.
                 </div>
             @endforelse

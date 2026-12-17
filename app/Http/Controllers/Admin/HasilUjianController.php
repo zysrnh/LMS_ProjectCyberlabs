@@ -60,7 +60,7 @@ class HasilUjianController extends Controller
                     ->orWhere('nis', 'like', "%{$search}%");
             }))
             ->orderByDesc('updated_at')
-            ->paginate(15)
+            ->paginate(6)
             ->withQueryString();
 
         return view('admin.hasil.index', [
