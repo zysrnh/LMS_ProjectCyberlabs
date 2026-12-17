@@ -16,6 +16,7 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -304,35 +305,134 @@ class HasilUjianController extends Controller
             ->get();
 
         $spreadsheet = new Spreadsheet();
-        $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle('Hasil Ujian');
+        $spreadsheet->removeSheetByIndex(0);
+
+        $usedTitles = [];
+        $makeSheetTitle = function (string $raw) use (&$usedTitles): string {
+            $clean = trim(str_replace(['\\', '/', '?', '*', ':', '[', ']'], '-', $raw));
+            if ($clean === '') {
+                $clean = 'Sheet';
+            }
+            $base = mb_substr($clean, 0, 31);
+            $title = $base;
+            $suffix = 2;
+            while (in_array(mb_strtolower($title), $usedTitles, true)) {
+                $tag = " ({$suffix})";
+                $title = mb_substr($base, 0, 31 - mb_strlen($tag)) . $tag;
+                $suffix++;
+            }
+            $usedTitles[] = mb_strtolower($title);
+
+            return $title;
+        };
+
+        $timestamp = now()->format('d/m/Y H:i');
+
+        if (! $paketId && $search === '') {
+            // Semua Paket: Ringkasan + per Paket (Paket A, Paket B, Paket C)
+            $summarySheet = new Worksheet($spreadsheet, $makeSheetTitle('Semua Hasil'));
+            $spreadsheet->addSheet($summarySheet);
+            $this->populateHasilSheet(
+                $summarySheet,
+                'LAPORAN HASIL UJIAN — SEMUA PAKET',
+                "Total Data: {$attempts->count()}   |   Diekspor: {$timestamp}",
+                $attempts
+            );
+
+            $pakets = Paket::orderBy('nama')->get();
+            foreach ($pakets as $paket) {
+                $rows = $attempts->filter(fn ($a) => $a->ujian?->paket_id === $paket->id)->values();
+                $sheet = new Worksheet($spreadsheet, $makeSheetTitle($paket->nama));
+                $spreadsheet->addSheet($sheet);
+                $this->populateHasilSheet(
+                    $sheet,
+                    'LAPORAN HASIL UJIAN — ' . mb_strtoupper($paket->nama),
+                    "Paket: {$paket->nama}   |   Total Data: {$rows->count()}   |   Diekspor: {$timestamp}",
+                    $rows
+                );
+            }
+        } elseif ($paketId && ! $kelasId && $search === '') {
+            // Filter 1 Paket: pisah per Kelas
+            $paket = Paket::find($paketId);
+            $paketNama = $paket?->nama ?? 'Paket';
+            $kelasList = Kelas::where('paket_id', $paketId)->orderBy('id')->get();
+
+            foreach ($kelasList as $kelas) {
+                $rows = $attempts->filter(fn ($a) => $a->ujian?->kelas_id === $kelas->id)->values();
+                $sheet = new Worksheet($spreadsheet, $makeSheetTitle($kelas->nama));
+                $spreadsheet->addSheet($sheet);
+                $this->populateHasilSheet(
+                    $sheet,
+                    'LAPORAN HASIL UJIAN — ' . mb_strtoupper("{$paketNama} · {$kelas->nama}"),
+                    "Paket: {$paketNama}   |   Kelas: {$kelas->nama}   |   Total Data: {$rows->count()}   |   Diekspor: {$timestamp}",
+                    $rows
+                );
+            }
+        } elseif ($kelasId && ! $mapelId && $search === '') {
+            // Filter 1 Kelas: pisah per Mata Pelajaran
+            $kelas = Kelas::with('paket')->find($kelasId);
+            $kelasNama = $kelas?->nama ?? 'Kelas';
+            $paketNama = $kelas?->paket?->nama ?? '';
+
+            $grouped = $attempts->groupBy(fn ($a) => $a->ujian?->mataPelajaran?->nama ?? 'Lainnya');
+            if ($grouped->isEmpty()) {
+                $sheet = new Worksheet($spreadsheet, $makeSheetTitle($kelasNama));
+                $spreadsheet->addSheet($sheet);
+                $this->populateHasilSheet(
+                    $sheet,
+                    'LAPORAN HASIL UJIAN — ' . mb_strtoupper("{$paketNama} · {$kelasNama}"),
+                    "Kelas: {$kelasNama}   |   Total Data: 0   |   Diekspor: {$timestamp}",
+                    collect()
+                );
+            } else {
+                foreach ($grouped as $mapelNama => $rows) {
+                    $sheet = new Worksheet($spreadsheet, $makeSheetTitle((string) $mapelNama));
+                    $spreadsheet->addSheet($sheet);
+                    $this->populateHasilSheet(
+                        $sheet,
+                        'LAPORAN HASIL UJIAN — ' . mb_strtoupper("{$kelasNama} · {$mapelNama}"),
+                        "Paket: {$paketNama}   |   Kelas: {$kelasNama}   |   Mapel: {$mapelNama}   |   Total: {$rows->count()}   |   Diekspor: {$timestamp}",
+                        $rows->values()
+                    );
+                }
+            }
+        } else {
+            // Filter spesifik Mapel atau Pencarian
+            $sheetName = $mapelId ? (MataPelajaran::find($mapelId)?->nama ?? 'Hasil Ujian') : 'Hasil Pencarian';
+            $sheet = new Worksheet($spreadsheet, $makeSheetTitle($sheetName));
+            $spreadsheet->addSheet($sheet);
+            $this->populateHasilSheet(
+                $sheet,
+                'LAPORAN HASIL UJIAN — ' . mb_strtoupper($sheetName),
+                "Total Data: {$attempts->count()}   |   Diekspor: {$timestamp}",
+                $attempts
+            );
+        }
+
+        $spreadsheet->setActiveSheetIndex(0);
+        $filename = 'hasil-ujian-csbi-' . now()->format('Ymd-His') . '.xlsx';
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    private function populateHasilSheet(Worksheet $sheet, string $title, string $subtitle, $attempts): void
+    {
         $sheet->setShowGridlines(true);
 
-        // Title & metadata
-        $sheet->setCellValue('A1', 'LAPORAN HASIL UJIAN — PKBM CSBI INDONESIA');
+        $sheet->setCellValue('A1', $title);
         $sheet->mergeCells('A1:M1');
         $sheet->getStyle('A1')->applyFromArray([
-            'font' => ['bold' => true, 'size' => 14, 'color' => ['rgb' => '1B2559']],
+            'font' => ['bold' => true, 'size' => 13, 'color' => ['rgb' => '1B2559']],
             'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
         ]);
-        $sheet->getRowDimension(1)->setRowHeight(26);
+        $sheet->getRowDimension(1)->setRowHeight(24);
 
-        $filterParts = [];
-        if ($paketId && ($p = Paket::find($paketId))) {
-            $filterParts[] = $p->nama;
-        }
-        if ($kelasId && ($k = Kelas::find($kelasId))) {
-            $filterParts[] = $k->nama;
-        }
-        if ($mapelId && ($m = MataPelajaran::find($mapelId))) {
-            $filterParts[] = $m->nama;
-        }
-        if ($search !== '') {
-            $filterParts[] = "Pencarian: {$search}";
-        }
-        $scopeLabel = count($filterParts) > 0 ? implode(' · ', $filterParts) : 'Semua Paket & Kelas';
-
-        $sheet->setCellValue('A2', "Filter: {$scopeLabel}   |   Total Data: {$attempts->count()}   |   Diekspor: " . now()->format('d/m/Y H:i'));
+        $sheet->setCellValue('A2', $subtitle);
         $sheet->mergeCells('A2:M2');
         $sheet->getStyle('A2')->applyFromArray([
             'font' => ['size' => 10, 'color' => ['rgb' => '64748B']],
@@ -373,7 +473,7 @@ class HasilUjianController extends Controller
                 'allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => '1860C3']],
             ],
         ]);
-        $sheet->getRowDimension($headerRow)->setRowHeight(26);
+        $sheet->getRowDimension($headerRow)->setRowHeight(25);
 
         $row = $headerRow + 1;
         foreach ($attempts as $index => $attempt) {
@@ -419,13 +519,13 @@ class HasilUjianController extends Controller
             $sheet->getStyle("G{$row}:I{$row}")->getNumberFormat()->setFormatCode('0.0');
             $sheet->getStyle("I{$row}")->getFont()->setBold(true);
             $sheet->getStyle("J{$row}:K{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-            $sheet->getRowDimension($row)->setRowHeight(22);
+            $sheet->getRowDimension($row)->setRowHeight(21);
 
             $row++;
         }
 
         if ($attempts->isEmpty()) {
-            $sheet->setCellValue("A{$row}", 'Belum ada data hasil ujian untuk filter ini.');
+            $sheet->setCellValue("A{$row}", 'Belum ada data hasil ujian untuk kategori ini.');
             $sheet->mergeCells("A{$row}:M{$row}");
             $sheet->getStyle("A{$row}:M{$row}")->applyFromArray([
                 'font' => ['italic' => true, 'color' => ['rgb' => '64748B']],
@@ -439,14 +539,5 @@ class HasilUjianController extends Controller
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
         $sheet->freezePane('A5');
-
-        $filename = 'hasil-ujian-csbi-' . now()->format('Ymd-His') . '.xlsx';
-
-        return response()->streamDownload(function () use ($spreadsheet) {
-            $writer = new Xlsx($spreadsheet);
-            $writer->save('php://output');
-        }, $filename, [
-            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        ]);
     }
 }
