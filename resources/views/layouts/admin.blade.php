@@ -30,7 +30,7 @@
         $reminders = \App\Models\Attempt::with(['user', 'ujian.mataPelajaran', 'ujian.kelas'])
             ->where('status', 'menunggu_penilaian')
             ->latest('id')
-            ->take(4)
+            ->take(3)
             ->get();
         $sidebarPakets = \App\Models\Paket::orderBy('id')->get(['id', 'nama']);
         $initial = strtoupper(mb_substr($user->name, 0, 1));
@@ -354,19 +354,19 @@
         </main>
 
         {{-- Right panel --}}
-        <aside class="hidden w-[280px] shrink-0 flex-col gap-5 border-l border-[#E5ECF6] bg-white p-5 xl:flex xl:h-full xl:overflow-y-auto">
+        <aside class="hidden w-[280px] shrink-0 flex-col justify-between gap-3.5 border-l border-[#E5ECF6] bg-white p-4 xl:flex xl:h-full xl:overflow-hidden">
             {{-- Profile --}}
-            <div class="flex flex-col items-center rounded-2xl bg-[#F7F9FC] p-4 text-center">
-                <div class="flex h-14 w-14 items-center justify-center rounded-full bg-[#71A9DB]/25 text-[20px] font-semibold text-[#1860C3]">
+            <div class="flex flex-col items-center rounded-2xl bg-[#F7F9FC] p-3 text-center">
+                <div class="flex h-11 w-11 items-center justify-center rounded-full bg-[#71A9DB]/25 text-[18px] font-semibold text-[#1860C3]">
                     {{ $initial }}
                 </div>
-                <p class="mt-2.5 text-[15px] font-semibold text-navy-900">{{ $user->name }}</p>
-                <p class="text-[12px] capitalize text-gray-500">{{ $user->role }}</p>
-                <form method="POST" action="{{ route('logout') }}" class="mt-2.5">
+                <p class="mt-2 text-[14px] font-semibold text-navy-900">{{ $user->name }}</p>
+                <p class="text-[11.5px] capitalize text-gray-500">{{ $user->role }}</p>
+                <form method="POST" action="{{ route('logout') }}" class="mt-2">
                     @csrf
                     <button
                         type="submit"
-                        class="rounded-full bg-[#1860C3] px-4 py-1.5 text-[12px] font-medium text-white transition hover:bg-[#3D80CB]"
+                        class="rounded-full bg-[#1860C3] px-4 py-1 text-[11.5px] font-medium text-white transition hover:bg-[#3D80CB]"
                     >
                         Keluar
                     </button>
@@ -375,20 +375,20 @@
 
             {{-- Mini Kalender --}}
             <div>
-                <div class="mb-3 flex items-center justify-between">
-                    <h3 class="text-[14px] font-semibold text-navy-900">{{ $today->translatedFormat('F Y') }}</h3>
+                <div class="mb-2 flex items-center justify-between">
+                    <h3 class="text-[13.5px] font-semibold text-navy-900">{{ $today->translatedFormat('F Y') }}</h3>
                     <span class="rounded-full bg-[#FFF6E8] px-2.5 py-0.5 text-[11px] font-medium text-[#B86E00]">Hari ini</span>
                 </div>
                 <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-gray-400">
                     <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
                 </div>
-                <div class="mt-1.5 grid grid-cols-7 gap-1 text-center text-[12px] tabular-nums">
+                <div class="mt-1 grid grid-cols-7 gap-0.5 text-center text-[11.5px] tabular-nums">
                     @for ($i = 0; $i < $leadingBlanks; $i++)
                         <span></span>
                     @endfor
                     @for ($day = 1; $day <= $daysInMonth; $day++)
                         @php $isToday = $day === $today->day; @endphp
-                        <span class="mx-auto flex h-7 w-7 items-center justify-center rounded-full transition {{ $isToday ? 'bg-[#1860C3] font-semibold text-white' : 'text-gray-700 hover:bg-[#EEF5FC]' }}">
+                        <span class="mx-auto flex h-6 w-6 items-center justify-center rounded-full transition {{ $isToday ? 'bg-[#1860C3] font-semibold text-white' : 'text-gray-700 hover:bg-[#EEF5FC]' }}">
                             {{ $day }}
                         </span>
                     @endfor
@@ -397,15 +397,15 @@
 
             {{-- Reminders: Antrean penilaian --}}
             <div>
-                <div class="mb-3 flex items-center justify-between">
-                    <h3 class="text-[14px] font-semibold text-navy-900">Perlu Dinilai</h3>
+                <div class="mb-2 flex items-center justify-between">
+                    <h3 class="text-[13.5px] font-semibold text-navy-900">Perlu Dinilai</h3>
                     <a href="{{ route('admin.hasil.index') }}" class="text-[12px] font-medium text-[#1860C3] hover:underline">Semua</a>
                 </div>
-                <div class="space-y-2.5">
+                <div class="space-y-2">
                     @forelse ($reminders as $rem)
                         <a
                             href="{{ route('admin.hasil.show', $rem) }}"
-                            class="flex items-start gap-3 rounded-xl border border-[#E5ECF6] bg-[#F7F9FC] p-3 transition hover:border-[#71A9DB] hover:bg-[#EEF5FC]"
+                            class="flex items-start gap-2.5 rounded-xl border border-[#E5ECF6] bg-[#F7F9FC] p-2.5 transition hover:border-[#71A9DB] hover:bg-[#EEF5FC]"
                         >
                             <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FFD6B3] text-[#9A5300]">
                                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
