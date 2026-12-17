@@ -52,7 +52,6 @@ class SiswaController extends Controller
 
         $paketSiswaCounts = collect();
         $kelasSiswaCounts = collect();
-        $siswaList = null;
 
         if ($stage === 'paket') {
             $paketSiswaCounts = User::query()
@@ -68,18 +67,18 @@ class SiswaController extends Controller
                 ->selectRaw('kelas_id, COUNT(*) as total')
                 ->groupBy('kelas_id')
                 ->pluck('total', 'kelas_id');
-        } else {
-            $siswaList = User::query()
-                ->where('role', 'siswa')
-                ->with(['kelas.paket'])
-                ->withCount('attempts')
-                ->when($paketId && ! $kelasId, fn ($q) => $q->whereHas('kelas', fn ($k) => $k->where('paket_id', $paketId)))
-                ->when($kelasId, fn ($q) => $q->where('kelas_id', $kelasId))
-                ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
-                ->orderBy('name')
-                ->paginate(8)
-                ->withQueryString();
         }
+
+        $siswaList = User::query()
+            ->where('role', 'siswa')
+            ->with(['kelas.paket'])
+            ->withCount('attempts')
+            ->when($paketId && ! $kelasId, fn ($q) => $q->whereHas('kelas', fn ($k) => $k->where('paket_id', $paketId)))
+            ->when($kelasId, fn ($q) => $q->where('kelas_id', $kelasId))
+            ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
+            ->orderBy('name')
+            ->paginate($stage === 'siswa' ? 8 : 5)
+            ->withQueryString();
 
         return view('admin.siswa.index', [
             'stage' => $stage,

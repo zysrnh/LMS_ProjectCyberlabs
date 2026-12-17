@@ -158,46 +158,46 @@
                     </a>
                 @endforeach
             </div>
-        @else
-            {{-- Tahap 3: Tabel Daftar Siswa --}}
-            <div class="overflow-x-auto rounded-2xl border border-[#E5ECF6] bg-white">
-                <table class="w-full border-collapse text-left">
-                    <thead>
-                        <tr class="border-b border-[#E5ECF6] bg-[#F7F9FC] text-[12px] font-semibold uppercase tracking-wide text-gray-500">
-                            <th class="px-5 py-3">Nama</th>
-                            <th class="px-4 py-3">Paket</th>
-                            <th class="px-4 py-3">Kelas</th>
-                            <th class="px-5 py-3 text-right">Ujian dikerjakan</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-[#E5ECF6] text-[14px]">
-                        @forelse ($siswaList as $siswa)
-                            <tr class="h-[52px] transition duration-150 hover:bg-[#F7F9FC]">
-                                <td class="px-5 py-2.5 font-medium text-gray-900">{{ $siswa->name }}</td>
-                                <td class="px-4 py-2.5 text-gray-700">{{ $siswa->kelas?->paket?->nama ?? '—' }}</td>
-                                <td class="px-4 py-2.5 text-gray-700">{{ $siswa->kelas?->nama ?? '—' }}</td>
-                                <td class="px-5 py-2.5 text-right tabular-nums">
-                                    <span class="inline-flex rounded-full bg-[#EEF5FC] px-2.5 py-0.5 text-[12px] font-semibold text-[#1860C3]">
-                                        {{ $siswa->attempts_count }}
-                                    </span>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4" class="px-4 py-12 text-center text-[14px] text-gray-500">
-                                    Belum ada data siswa.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+        @endif
 
-            @if ($siswaList && $siswaList->hasPages())
-                <div class="mt-3">
-                    {{ $siswaList->links() }}
-                </div>
-            @endif
+        {{-- Tabel Daftar Siswa (selalu tampil di bawah card Paket/Kelas atau saat filter kelas/pencarian) --}}
+        <div class="{{ $stage !== 'siswa' ? 'mt-4' : '' }} overflow-x-auto rounded-2xl border border-[#E5ECF6] bg-white">
+            <table class="w-full border-collapse text-left">
+                <thead>
+                    <tr class="border-b border-[#E5ECF6] bg-[#F7F9FC] text-[12px] font-semibold uppercase tracking-wide text-gray-500">
+                        <th class="px-5 py-2.5">Nama</th>
+                        <th class="px-4 py-2.5">Paket</th>
+                        <th class="px-4 py-2.5">Kelas</th>
+                        <th class="px-5 py-2.5 text-right">Ujian dikerjakan</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E5ECF6] text-[13.5px]">
+                    @forelse ($siswaList as $siswa)
+                        <tr class="h-[46px] transition duration-150 hover:bg-[#F7F9FC]">
+                            <td class="px-5 py-2 font-medium text-gray-900">{{ $siswa->name }}</td>
+                            <td class="px-4 py-2 text-gray-700">{{ $siswa->kelas?->paket?->nama ?? '—' }}</td>
+                            <td class="px-4 py-2 text-gray-700">{{ $siswa->kelas?->nama ?? '—' }}</td>
+                            <td class="px-5 py-2 text-right tabular-nums">
+                                <span class="inline-flex rounded-full bg-[#EEF5FC] px-2.5 py-0.5 text-[12px] font-semibold text-[#1860C3]">
+                                    {{ $siswa->attempts_count }}
+                                </span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" class="px-4 py-10 text-center text-[14px] text-gray-500">
+                                Belum ada data siswa.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if ($siswaList->hasPages())
+            <div class="mt-3">
+                {{ $siswaList->links() }}
+            </div>
         @endif
 
         {{-- Modal tambah siswa --}}
