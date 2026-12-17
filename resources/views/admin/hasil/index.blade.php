@@ -116,15 +116,21 @@
                             <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EEF5FC] text-[18px] font-bold text-[#1860C3] transition group-hover:bg-[#1860C3] group-hover:text-white">
                                 {{ strtoupper(mb_substr(str_replace('Paket ', '', $paket->nama), 0, 1)) }}
                             </span>
-                            @if ($menunggu > 0)
-                                <span class="rounded-full bg-[#FFF6E8] px-2.5 py-0.5 text-[11px] font-semibold text-[#B86E00]">
-                                    {{ $menunggu }} perlu dinilai
-                                </span>
-                            @else
-                                <span class="rounded-full bg-[#F7F9FC] px-2.5 py-0.5 text-[11px] font-medium text-gray-500">
-                                    {{ $paket->kelas_count }} kelas
-                                </span>
-                            @endif
+                            <span class="flex h-8 w-8 items-center justify-center rounded-full {{ $menunggu > 0 ? 'bg-[#FFF6E8] text-[#B86E00]' : ($selesai > 0 ? 'bg-[#ECFDF3] text-success' : 'bg-[#F7F9FC] text-gray-400') }}" title="{{ $menunggu > 0 ? $menunggu . ' perlu dinilai' : $paket->kelas_count . ' kelas' }}">
+                                @if ($menunggu > 0)
+                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+                                    </svg>
+                                @elseif ($selesai > 0)
+                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
+                                    </svg>
+                                @else
+                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/>
+                                    </svg>
+                                @endif
+                            </span>
                         </div>
 
                         <h2 class="mt-4 text-[18px] font-bold text-navy-900 group-hover:text-[#1860C3]">
@@ -173,30 +179,45 @@
                 >
                     <div>
                         <div class="flex items-center justify-between gap-2">
-                            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EEF5FC] text-[14px] font-bold text-[#1860C3] transition group-hover:bg-[#1860C3] group-hover:text-white">
-                                {{ preg_replace('/\D+/', '', $kelas->nama) ?: 'K' }}
+                            <div class="flex items-center gap-2.5">
+                                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EEF5FC] text-[14px] font-bold text-[#1860C3] transition group-hover:bg-[#1860C3] group-hover:text-white">
+                                    {{ preg_replace('/\D+/', '', $kelas->nama) ?: 'K' }}
+                                </span>
+                                <h2 class="text-[15.5px] font-bold text-navy-900 group-hover:text-[#1860C3]">
+                                    {{ $kelas->nama }}
+                                </h2>
+                            </div>
+                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full {{ $menunggu > 0 ? 'bg-[#FFF6E8] text-[#B86E00]' : ($selesai > 0 ? 'bg-[#ECFDF3] text-success' : 'bg-[#F7F9FC] text-gray-400') }}">
+                                @if ($menunggu > 0)
+                                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+                                    </svg>
+                                @elseif ($selesai > 0)
+                                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
+                                    </svg>
+                                @else
+                                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                @endif
                             </span>
-                            @if ($menunggu > 0)
-                                <span class="rounded-full bg-[#FFF6E8] px-2.5 py-0.5 text-[11px] font-semibold text-[#B86E00]">
-                                    {{ $menunggu }} perlu dinilai
-                                </span>
-                            @elseif ($total > 0)
-                                <span class="rounded-full bg-[#ECFDF3] px-2.5 py-0.5 text-[11px] font-medium text-success">
-                                    {{ $selesai }} selesai
-                                </span>
-                            @else
-                                <span class="rounded-full bg-[#F7F9FC] px-2.5 py-0.5 text-[11px] text-gray-400">
-                                    Belum ada hasil
-                                </span>
-                            @endif
                         </div>
 
-                        <h2 class="mt-3 text-[16px] font-bold text-navy-900 group-hover:text-[#1860C3]">
-                            {{ $kelas->nama }}
-                        </h2>
-                        <p class="mt-0.5 text-[12px] text-gray-500">
-                            {{ $total }} pengerjaan tercatat
-                        </p>
+                        <div class="mt-3 grid grid-cols-3 gap-1.5 text-center">
+                            <div class="rounded-xl bg-[#F7F9FC] px-1.5 py-1.5">
+                                <p class="text-[10px] font-medium uppercase text-gray-400">Total</p>
+                                <p class="text-[13.5px] font-bold tabular-nums text-gray-800">{{ $total }}</p>
+                            </div>
+                            <div class="rounded-xl bg-[#EEF5FC]/70 px-1.5 py-1.5">
+                                <p class="text-[10px] font-medium uppercase text-[#1860C3]">Nilai</p>
+                                <p class="text-[13.5px] font-bold tabular-nums text-[#1860C3]">{{ $menunggu }}</p>
+                            </div>
+                            <div class="rounded-xl bg-[#ECFDF3]/80 px-1.5 py-1.5">
+                                <p class="text-[10px] font-medium uppercase text-success">Selesai</p>
+                                <p class="text-[13.5px] font-bold tabular-nums text-success">{{ $selesai }}</p>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="mt-3 flex items-center justify-between border-t border-[#E5ECF6] pt-2.5 text-[12px] font-semibold text-[#1860C3]">
@@ -225,11 +246,21 @@
                             <h2 class="text-[14.5px] font-bold text-navy-900 group-hover:text-[#1860C3]">
                                 {{ $ujian->mataPelajaran->nama }}
                             </h2>
-                            @if ($menunggu > 0)
-                                <span class="shrink-0 rounded-full bg-[#FFF6E8] px-2 py-0.5 text-[11px] font-semibold text-[#B86E00]">
-                                    {{ $menunggu }} perlu nilai
-                                </span>
-                            @endif
+                            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full {{ $menunggu > 0 ? 'bg-[#FFF6E8] text-[#B86E00]' : ($selesai > 0 ? 'bg-[#ECFDF3] text-success' : 'bg-[#F7F9FC] text-gray-400') }}">
+                                @if ($menunggu > 0)
+                                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+                                    </svg>
+                                @elseif ($selesai > 0)
+                                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
+                                    </svg>
+                                @else
+                                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                @endif
+                            </span>
                         </div>
 
                         <div class="mt-2.5 grid grid-cols-3 gap-1.5 text-center">
