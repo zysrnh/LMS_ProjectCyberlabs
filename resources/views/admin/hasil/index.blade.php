@@ -118,73 +118,92 @@
         :class="loadingPage ? 'opacity-60' : 'opacity-100'"
         class="transition-opacity duration-200"
     >
-        <div class="overflow-x-auto rounded-2xl border border-[#E5ECF6] bg-white">
-        <table class="w-full border-collapse text-left">
-            <thead>
-                <tr class="border-b border-[#E5ECF6] bg-[#F7F9FC] text-[12px] font-semibold uppercase tracking-wide text-gray-500">
-                    <th class="px-5 py-3.5">Siswa</th>
-                    <th class="px-4 py-3.5">Ujian</th>
-                    <th class="px-4 py-3.5 text-right">PG / Essay</th>
-                    <th class="px-4 py-3.5 text-right">Nilai akhir</th>
-                    <th class="px-4 py-3.5">Status</th>
-                    <th class="px-5 py-3.5 text-right">Aksi</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-[#E5ECF6] text-[14px]">
-                @forelse ($attempts as $attempt)
-                    <tr class="h-[58px] transition duration-150 hover:bg-[#F7F9FC]">
-                        <td class="px-5 py-3 font-medium text-gray-900">
-                            {{ $attempt->user->name }}
-                        </td>
-                        <td class="px-4 py-3">
-                            <div class="font-medium text-gray-900">{{ $attempt->ujian->mataPelajaran->nama }}</div>
-                            <div class="text-[12px] text-gray-500">{{ $attempt->ujian->kelas->nama }}</div>
-                        </td>
-                        <td class="px-4 py-3 text-right text-[13px] tabular-nums text-gray-600">
-                            <span>{{ $attempt->nilai_pg !== null ? number_format($attempt->nilai_pg, 1) : '—' }}</span>
-                            <span class="mx-1 text-gray-300">/</span>
-                            <span>{{ $attempt->nilai_essay !== null ? number_format($attempt->nilai_essay, 1) : '—' }}</span>
-                        </td>
-                        <td class="px-4 py-3 text-right font-semibold tabular-nums text-navy-900">
-                            {{ $attempt->nilai_akhir !== null ? number_format($attempt->nilai_akhir, 1) : '—' }}
-                        </td>
-                        <td class="px-4 py-3">
+        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            @forelse ($attempts as $attempt)
+                @php
+                    $siswaInitial = strtoupper(mb_substr($attempt->user->name ?? 'S', 0, 1));
+                @endphp
+                <a
+                    href="{{ route('admin.hasil.show', $attempt) }}"
+                    class="group flex flex-col justify-between rounded-2xl border border-[#E5ECF6] bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#71A9DB] hover:shadow-sm"
+                >
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex min-w-0 items-center gap-2.5">
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF5FC] text-[13px] font-bold text-[#1860C3]">
+                                    {{ $siswaInitial }}
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="truncate text-[14px] font-semibold text-gray-900 group-hover:text-[#1860C3]">
+                                        {{ $attempt->user->name }}
+                                    </p>
+                                    <p class="truncate text-[12px] text-gray-500">
+                                        {{ $attempt->ujian->kelas->nama }}
+                                    </p>
+                                </div>
+                            </div>
+
                             @if ($attempt->status === 'selesai')
-                                <span class="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF3] px-2.5 py-1 text-[12px] font-medium text-success">
+                                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#ECFDF3] px-2.5 py-0.5 text-[11px] font-medium text-success">
                                     <span class="h-1.5 w-1.5 rounded-full bg-success"></span>
-                                    {{ $attempt->is_published ? 'Selesai · Terbit' : 'Selesai' }}
+                                    {{ $attempt->is_published ? 'Terbit' : 'Selesai' }}
                                 </span>
                             @elseif ($attempt->status === 'berlangsung')
-                                <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FFF6E8] px-2.5 py-1 text-[12px] font-medium text-[#B86E00]">
+                                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FFF6E8] px-2.5 py-0.5 text-[11px] font-medium text-[#B86E00]">
                                     <span class="h-1.5 w-1.5 rounded-full bg-[#FFBF6B]"></span>
                                     Berlangsung
                                 </span>
                             @else
-                                <span class="inline-flex items-center gap-1.5 rounded-full bg-[#EEF5FC] px-2.5 py-1 text-[12px] font-medium text-[#1860C3]">
+                                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#EEF5FC] px-2.5 py-0.5 text-[11px] font-medium text-[#1860C3]">
                                     <span class="h-1.5 w-1.5 rounded-full bg-[#71A9DB]"></span>
-                                    Menunggu penilaian
+                                    Perlu nilai
                                 </span>
                             @endif
-                        </td>
-                        <td class="px-5 py-3 text-right">
-                            <a
-                                href="{{ route('admin.hasil.show', $attempt) }}"
-                                class="inline-flex items-center gap-1 rounded-full bg-[#EEF5FC] px-3.5 py-1 text-[12px] font-semibold text-[#1860C3] transition hover:bg-[#1860C3] hover:text-white"
-                            >
-                                Detail →
-                            </a>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" class="px-5 py-12 text-center text-[14px] text-gray-500">
-                            Belum ada data hasil ujian.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+                        </div>
+
+                        <div class="mt-3 rounded-xl bg-[#F7F9FC] px-3 py-2">
+                            <p class="truncate text-[13px] font-semibold text-navy-900">
+                                {{ $attempt->ujian->mataPelajaran->nama }}
+                            </p>
+                        </div>
+
+                        <div class="mt-3 grid grid-cols-3 gap-2 text-center">
+                            <div class="rounded-xl border border-[#E5ECF6] px-2 py-2">
+                                <p class="text-[10px] font-medium uppercase tracking-wide text-gray-400">PG</p>
+                                <p class="mt-0.5 text-[14px] font-semibold tabular-nums text-gray-800">
+                                    {{ $attempt->nilai_pg !== null ? number_format($attempt->nilai_pg, 1) : '—' }}
+                                </p>
+                            </div>
+                            <div class="rounded-xl border border-[#E5ECF6] px-2 py-2">
+                                <p class="text-[10px] font-medium uppercase tracking-wide text-gray-400">Essay</p>
+                                <p class="mt-0.5 text-[14px] font-semibold tabular-nums text-gray-800">
+                                    {{ $attempt->nilai_essay !== null ? number_format($attempt->nilai_essay, 1) : '—' }}
+                                </p>
+                            </div>
+                            <div class="rounded-xl border border-[#E5ECF6] bg-[#EEF5FC]/70 px-2 py-2">
+                                <p class="text-[10px] font-medium uppercase tracking-wide text-[#1860C3]">Akhir</p>
+                                <p class="mt-0.5 text-[15px] font-bold tabular-nums text-[#1860C3]">
+                                    {{ $attempt->nilai_akhir !== null ? number_format($attempt->nilai_akhir, 1) : '—' }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 flex items-center justify-between border-t border-[#E5ECF6] pt-2.5 text-[12px]">
+                        <span class="text-gray-400">
+                            {{ $attempt->ujian->paket->nama ?? '' }}
+                        </span>
+                        <span class="font-semibold text-[#1860C3] transition-transform duration-150 group-hover:translate-x-0.5">
+                            Detail →
+                        </span>
+                    </div>
+                </a>
+            @empty
+                <div class="col-span-full rounded-2xl border border-[#E5ECF6] bg-white px-5 py-12 text-center text-[14px] text-gray-500">
+                    Belum ada data hasil ujian.
+                </div>
+            @endforelse
+        </div>
 
     @if ($attempts->hasPages())
         <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
