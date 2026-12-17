@@ -305,6 +305,7 @@ class HasilUjianController extends Controller
             ->get();
 
         $spreadsheet = new Spreadsheet();
+        $spreadsheet->getDefaultStyle()->getFont()->setName('Segoe UI')->setSize(11);
         $spreadsheet->removeSheetByIndex(0);
 
         $usedTitles = [];
@@ -427,19 +428,19 @@ class HasilUjianController extends Controller
         $sheet->setCellValue('A1', $title);
         $sheet->mergeCells('A1:M1');
         $sheet->getStyle('A1')->applyFromArray([
-            'font' => ['bold' => true, 'size' => 13, 'color' => ['rgb' => '1B2559']],
+            'font' => ['bold' => true, 'size' => 15, 'color' => ['rgb' => '1B2559']],
             'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
         ]);
-        $sheet->getRowDimension(1)->setRowHeight(24);
+        $sheet->getRowDimension(1)->setRowHeight(28);
 
         $sheet->setCellValue('A2', $subtitle);
         $sheet->mergeCells('A2:M2');
         $sheet->getStyle('A2')->applyFromArray([
-            'font' => ['size' => 10, 'color' => ['rgb' => '64748B']],
+            'font' => ['size' => 10.5, 'color' => ['rgb' => '64748B']],
             'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
         ]);
-        $sheet->getRowDimension(2)->setRowHeight(18);
-        $sheet->getRowDimension(3)->setRowHeight(8);
+        $sheet->getRowDimension(2)->setRowHeight(20);
+        $sheet->getRowDimension(3)->setRowHeight(10);
 
         $headers = [
             'No',
@@ -460,7 +461,7 @@ class HasilUjianController extends Controller
         $headerRow = 4;
         $sheet->fromArray($headers, null, "A{$headerRow}");
         $sheet->getStyle("A{$headerRow}:M{$headerRow}")->applyFromArray([
-            'font' => ['bold' => true, 'size' => 10.5, 'color' => ['rgb' => 'FFFFFF']],
+            'font' => ['bold' => true, 'size' => 11.5, 'color' => ['rgb' => 'FFFFFF']],
             'fill' => [
                 'fillType' => Fill::FILL_SOLID,
                 'startColor' => ['rgb' => '1860C3'],
@@ -473,70 +474,144 @@ class HasilUjianController extends Controller
                 'allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => '1860C3']],
             ],
         ]);
-        $sheet->getRowDimension($headerRow)->setRowHeight(25);
+        $sheet->getRowDimension($headerRow)->setRowHeight(30);
+
+        $sorted = $attempts
+            ->sortBy(fn ($a) => sprintf(
+                '%05d-%05d-%s',
+                $a->ujian?->kelas_id ?? 0,
+                $a->ujian?->mata_pelajaran_id ?? 0,
+                mb_strtolower($a->user?->name ?? '')
+            ))
+            ->values();
+
+        $grouped = $sorted->groupBy(fn ($a) => ($a->ujian?->kelas_id ?? 0) . '-' . ($a->ujian?->mata_pelajaran_id ?? 0));
 
         $row = $headerRow + 1;
-        foreach ($attempts as $index => $attempt) {
-            $statusLabel = match ($attempt->status) {
-                'selesai' => 'Selesai',
-                'berlangsung' => 'Berlangsung',
-                default => 'Menunggu Penilaian',
-            };
+        $no = 1;
 
-            $sheet->fromArray([
-                $index + 1,
-                $attempt->user?->name ?? '-',
-                $attempt->user?->nis ?? '-',
-                $attempt->ujian?->paket?->nama ?? '-',
-                $attempt->ujian?->kelas?->nama ?? '-',
-                $attempt->ujian?->mataPelajaran?->nama ?? '-',
-                $attempt->nilai_pg !== null ? (float) $attempt->nilai_pg : null,
-                $attempt->nilai_essay !== null ? (float) $attempt->nilai_essay : null,
-                $attempt->nilai_akhir !== null ? (float) $attempt->nilai_akhir : null,
-                $statusLabel,
-                $attempt->is_published ? 'Terbit' : 'Belum Terbit',
-                $attempt->started_at ? $attempt->started_at->format('d/m/Y H:i') : '-',
-                $attempt->submitted_at ? $attempt->submitted_at->format('d/m/Y H:i') : '-',
-            ], null, "A{$row}");
+        foreach ($grouped as $groupRows) {
+            $first = $groupRows->first();
+            $kelasNama = $first->ujian?->kelas?->nama ?? '-';
+            $mapelNama = $first->ujian?->mataPelajaran?->nama ?? '-';
 
-            $rowStyle = [
-                'font' => ['size' => 10, 'color' => ['rgb' => '1E293B']],
-                'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
-                'borders' => [
-                    'allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'E5ECF6']],
-                ],
-            ];
-            if ($index % 2 === 1) {
-                $rowStyle['fill'] = [
+            $sheet->setCellValue("A{$row}", "{$kelasNama} — {$mapelNama} ({$groupRows->count()} peserta)");
+            $sheet->mergeCells("A{$row}:M{$row}");
+            $sheet->getStyle("A{$row}:M{$row}")->applyFromArray([
+                'font' => ['bold' => true, 'size' => 11, 'color' => ['rgb' => '1860C3']],
+                'fill' => [
                     'fillType' => Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => 'F7F9FC'],
-                ];
-            }
-            $sheet->getStyle("A{$row}:M{$row}")->applyFromArray($rowStyle);
-            $sheet->getStyle("A{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-            $sheet->getStyle("C{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-            $sheet->getStyle("G{$row}:I{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
-            $sheet->getStyle("G{$row}:I{$row}")->getNumberFormat()->setFormatCode('0.0');
-            $sheet->getStyle("I{$row}")->getFont()->setBold(true);
-            $sheet->getStyle("J{$row}:K{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-            $sheet->getRowDimension($row)->setRowHeight(21);
-
+                    'startColor' => ['rgb' => 'EEF5FC'],
+                ],
+                'alignment' => [
+                    'horizontal' => Alignment::HORIZONTAL_LEFT,
+                    'vertical' => Alignment::VERTICAL_CENTER,
+                ],
+                'borders' => [
+                    'allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'D6E4F5']],
+                ],
+            ]);
+            $sheet->getRowDimension($row)->setRowHeight(25);
             $row++;
+
+            foreach ($groupRows->values() as $idx => $attempt) {
+                $statusLabel = match ($attempt->status) {
+                    'selesai' => 'Selesai',
+                    'berlangsung' => 'Berlangsung',
+                    default => 'Menunggu Penilaian',
+                };
+
+                $sheet->fromArray([
+                    $no++,
+                    $attempt->user?->name ?? '-',
+                    $attempt->user?->nis ?? '-',
+                    $attempt->ujian?->paket?->nama ?? '-',
+                    $kelasNama,
+                    $mapelNama,
+                    $attempt->nilai_pg !== null ? (float) $attempt->nilai_pg : null,
+                    $attempt->nilai_essay !== null ? (float) $attempt->nilai_essay : null,
+                    $attempt->nilai_akhir !== null ? (float) $attempt->nilai_akhir : null,
+                    $statusLabel,
+                    $attempt->is_published ? 'Terbit' : 'Belum Terbit',
+                    $attempt->started_at ? $attempt->started_at->format('d/m/Y H:i') : '-',
+                    $attempt->submitted_at ? $attempt->submitted_at->format('d/m/Y H:i') : '-',
+                ], null, "A{$row}");
+
+                $rowStyle = [
+                    'font' => ['size' => 11, 'color' => ['rgb' => '1E293B']],
+                    'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
+                    'borders' => [
+                        'allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'E5ECF6']],
+                    ],
+                ];
+                if ($idx % 2 === 1) {
+                    $rowStyle['fill'] = [
+                        'fillType' => Fill::FILL_SOLID,
+                        'startColor' => ['rgb' => 'F8FAFC'],
+                    ];
+                }
+                $sheet->getStyle("A{$row}:M{$row}")->applyFromArray($rowStyle);
+                $sheet->getStyle("A{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $sheet->getStyle("C{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $sheet->getStyle("G{$row}:I{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+                $sheet->getStyle("G{$row}:I{$row}")->getNumberFormat()->setFormatCode('0.0');
+                $sheet->getStyle("I{$row}")->getFont()->setBold(true);
+                $sheet->getStyle("J{$row}:K{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+                // Status Pengerjaan color coding
+                $statusColors = match ($attempt->status) {
+                    'selesai' => ['bg' => 'ECFDF3', 'fg' => '15803D'],
+                    'berlangsung' => ['bg' => 'FFF6E8', 'fg' => 'B45309'],
+                    default => ['bg' => 'EEF5FC', 'fg' => '1860C3'],
+                };
+                $sheet->getStyle("J{$row}")->applyFromArray([
+                    'font' => ['bold' => true, 'size' => 10.5, 'color' => ['rgb' => $statusColors['fg']]],
+                    'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => $statusColors['bg']]],
+                ]);
+
+                // Status Terbit color coding
+                $pubColors = $attempt->is_published
+                    ? ['bg' => 'ECFDF3', 'fg' => '15803D']
+                    : ['bg' => 'F1F5F9', 'fg' => '64748B'];
+                $sheet->getStyle("K{$row}")->applyFromArray([
+                    'font' => ['bold' => $attempt->is_published, 'size' => 10.5, 'color' => ['rgb' => $pubColors['fg']]],
+                    'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => $pubColors['bg']]],
+                ]);
+
+                $sheet->getRowDimension($row)->setRowHeight(26);
+                $row++;
+            }
         }
 
-        if ($attempts->isEmpty()) {
+        if ($sorted->isEmpty()) {
             $sheet->setCellValue("A{$row}", 'Belum ada data hasil ujian untuk kategori ini.');
             $sheet->mergeCells("A{$row}:M{$row}");
             $sheet->getStyle("A{$row}:M{$row}")->applyFromArray([
-                'font' => ['italic' => true, 'color' => ['rgb' => '64748B']],
+                'font' => ['italic' => true, 'size' => 11, 'color' => ['rgb' => '64748B']],
                 'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
                 'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'E5ECF6']]],
             ]);
-            $sheet->getRowDimension($row)->setRowHeight(28);
+            $sheet->getRowDimension($row)->setRowHeight(30);
         }
 
+        $minWidths = [
+            'A' => 6,
+            'B' => 24,
+            'C' => 14,
+            'D' => 12,
+            'E' => 12,
+            'F' => 24,
+            'G' => 12,
+            'H' => 13,
+            'I' => 13,
+            'J' => 22,
+            'K' => 15,
+            'L' => 19,
+            'M' => 19,
+        ];
         foreach (range('A', 'M') as $col) {
-            $sheet->getColumnDimension($col)->setAutoSize(true);
+            $sheet->getColumnDimension($col)->setAutoSize(false);
+            $sheet->getColumnDimension($col)->setWidth($minWidths[$col]);
         }
         $sheet->freezePane('A5');
     }
