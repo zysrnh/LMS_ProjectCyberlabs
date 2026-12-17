@@ -10,6 +10,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             PasSeeder::class,
+            GuruSeeder::class,
         ]);
     }
 }

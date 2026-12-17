@@ -7,6 +7,8 @@ use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
@@ -25,6 +27,26 @@ class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
+
+        $user = $request->user();
+        $activeThreshold = now()->subMinutes((int) config('session.lifetime', 120))->timestamp;
+        $currentSessionId = $request->session()->getId();
+
+        $hasActiveSession = DB::table('sessions')
+            ->where('user_id', $user->id)
+            ->where('id', '!=', $currentSessionId)
+            ->where('last_activity', '>=', $activeThreshold)
+            ->exists();
+
+        if ($hasActiveSession) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            throw ValidationException::withMessages([
+                'email' => 'Akun ini sedang aktif di perangkat atau browser lain. Silakan keluar terlebih dahulu atau gunakan akun lain.',
+            ]);
+        }
 
         $request->session()->regenerate();
 
