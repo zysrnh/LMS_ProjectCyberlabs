@@ -18,83 +18,186 @@
         </div>
 
         @php
-            $filterKelasOpts = collect([['value' => '', 'label' => 'Semua kelas']])
-                ->merge($kelasList->map(fn ($k) => ['value' => (string) $k->id, 'label' => ($k->paket?->nama ? $k->paket->nama . ' — ' : '') . $k->nama]))->all();
             $modalKelasOpts = $kelasList->map(fn ($k) => ['value' => (string) $k->id, 'label' => ($k->paket?->nama ? $k->paket->nama . ' — ' : '') . $k->nama])->all();
         @endphp
-        <form method="GET" action="{{ route('admin.siswa.index') }}" class="mb-4 rounded-2xl border border-[#E5ECF6] bg-white p-3.5">
-            <div class="flex flex-wrap items-end gap-3">
-            <div class="w-full sm:w-56">
-                <label for="kelas_id" class="mb-1.5 block text-[12px] font-medium text-gray-600">Kelas</label>
-                <x-custom-select
-                    name="kelas_id"
-                    id="kelas_id"
-                    placeholder="Semua kelas"
-                    :options="$filterKelasOpts"
-                    :value="$filters['kelas_id'] ?? ''"
-                    @custom-select-changed="$el.closest('form').submit();"
-                />
-            </div>
 
-            <div class="min-w-[200px] flex-1">
-                <label for="q" class="mb-1.5 block text-[12px] font-medium text-gray-600">Cari siswa</label>
-                <div class="flex gap-2">
-                    <input
-                        id="q"
-                        type="text"
-                        name="q"
-                        value="{{ $filters['q'] }}"
-                        placeholder="Nama siswa..."
-                        class="h-[44px] w-full rounded-xl border border-[#E5ECF6] bg-[#F7F9FC] px-3.5 text-[14px] text-gray-900 placeholder:text-gray-400 transition duration-150 focus:border-[#1860C3] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#71A9DB]/30"
-                    >
-                    <button
-                        type="submit"
-                        class="h-[44px] shrink-0 rounded-xl bg-[#EEF5FC] px-4 text-[13px] font-semibold text-[#1860C3] transition duration-150 hover:bg-[#1860C3] hover:text-white"
-                    >
-                        Cari
-                    </button>
-                </div>
-            </div>
-            </div>
-        </form>
+        {{-- Breadcrumb + Cari siswa --}}
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5ECF6] bg-white px-4 py-2.5">
+            <nav class="flex flex-wrap items-center gap-1.5 text-[13px]" aria-label="Breadcrumb">
+                <a
+                    href="{{ route('admin.siswa.index') }}"
+                    class="rounded-lg px-2 py-1 font-medium transition {{ $stage === 'paket' ? 'bg-[#EEF5FC] font-semibold text-[#1860C3]' : 'text-gray-500 hover:bg-[#F7F9FC] hover:text-[#1860C3]' }}"
+                >
+                    Semua Paket
+                </a>
 
-        <div class="overflow-x-auto rounded-2xl border border-[#E5ECF6] bg-white">
-            <table class="w-full border-collapse text-left">
-                <thead>
-                    <tr class="border-b border-[#E5ECF6] bg-[#F7F9FC] text-[12px] font-semibold uppercase tracking-wide text-gray-500">
-                        <th class="px-5 py-3">Nama</th>
-                        <th class="px-4 py-3">Paket</th>
-                        <th class="px-4 py-3">Kelas</th>
-                        <th class="px-5 py-3 text-right">Ujian dikerjakan</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-[#E5ECF6] text-[14px]">
-                    @forelse ($siswaList as $siswa)
-                        <tr class="h-[52px] transition duration-150 hover:bg-[#F7F9FC]">
-                            <td class="px-5 py-2.5 font-medium text-gray-900">{{ $siswa->name }}</td>
-                            <td class="px-4 py-2.5 text-gray-700">{{ $siswa->kelas?->paket?->nama ?? '—' }}</td>
-                            <td class="px-4 py-2.5 text-gray-700">{{ $siswa->kelas?->nama ?? '—' }}</td>
-                            <td class="px-5 py-2.5 text-right tabular-nums">
-                                <span class="inline-flex rounded-full bg-[#EEF5FC] px-2.5 py-0.5 text-[12px] font-semibold text-[#1860C3]">
-                                    {{ $siswa->attempts_count }}
-                                </span>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="4" class="px-4 py-12 text-center text-[14px] text-gray-500">
-                                Belum ada data siswa.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                @if ($selectedPaket)
+                    <span class="text-gray-300">›</span>
+                    <a
+                        href="{{ route('admin.siswa.index', ['paket_id' => $selectedPaket->id]) }}"
+                        class="rounded-lg px-2 py-1 font-medium transition {{ $stage === 'kelas' ? 'bg-[#EEF5FC] font-semibold text-[#1860C3]' : 'text-gray-500 hover:bg-[#F7F9FC] hover:text-[#1860C3]' }}"
+                    >
+                        {{ $selectedPaket->nama }}
+                    </a>
+                @endif
+
+                @if ($selectedKelas)
+                    <span class="text-gray-300">›</span>
+                    <span class="rounded-lg bg-[#EEF5FC] px-2 py-1 font-semibold text-[#1860C3]">
+                        {{ $selectedKelas->nama }}
+                    </span>
+                @endif
+
+                @if ($filters['q'] !== '')
+                    <span class="text-gray-300">›</span>
+                    <span class="rounded-lg bg-[#FFF6E8] px-2 py-1 font-semibold text-[#B86E00]">
+                        Pencarian: "{{ $filters['q'] }}"
+                    </span>
+                @endif
+            </nav>
+
+            <form method="GET" action="{{ route('admin.siswa.index') }}" class="flex w-full items-center gap-2 sm:w-auto">
+                @if ($filters['paket_id'])
+                    <input type="hidden" name="paket_id" value="{{ $filters['paket_id'] }}">
+                @endif
+                @if ($filters['kelas_id'])
+                    <input type="hidden" name="kelas_id" value="{{ $filters['kelas_id'] }}">
+                @endif
+                <input
+                    id="q"
+                    type="text"
+                    name="q"
+                    value="{{ $filters['q'] }}"
+                    placeholder="Cari nama siswa..."
+                    class="h-[38px] w-full rounded-xl border border-[#E5ECF6] bg-[#F7F9FC] px-3 text-[13px] text-gray-900 placeholder:text-gray-400 transition focus:border-[#1860C3] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#71A9DB]/30 sm:w-52"
+                >
+                <button
+                    type="submit"
+                    class="h-[38px] shrink-0 rounded-xl bg-[#EEF5FC] px-3.5 text-[12.5px] font-semibold text-[#1860C3] transition hover:bg-[#1860C3] hover:text-white"
+                >
+                    Cari
+                </button>
+                @if ($filters['q'] !== '')
+                    <a
+                        href="{{ route('admin.siswa.index', array_filter(['paket_id' => $filters['paket_id'], 'kelas_id' => $filters['kelas_id']])) }}"
+                        class="flex h-[38px] shrink-0 items-center rounded-xl border border-[#E5ECF6] px-3 text-[12.5px] font-medium text-gray-500 transition hover:bg-[#F7F9FC]"
+                    >
+                        Reset
+                    </a>
+                @endif
+            </form>
         </div>
 
-        @if ($siswaList->hasPages())
-            <div class="mt-4">
-                {{ $siswaList->links() }}
+        @if ($stage === 'paket')
+            {{-- Tahap 1: Card Paket A / B / C --}}
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                @foreach ($paketList as $paket)
+                    @php
+                        $totalSiswa = (int) ($paketSiswaCounts->get($paket->id) ?? 0);
+                    @endphp
+                    <a
+                        href="{{ route('admin.siswa.index', ['paket_id' => $paket->id]) }}"
+                        class="group flex flex-col justify-between rounded-2xl border border-[#E5ECF6] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#71A9DB] hover:shadow-sm"
+                    >
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EEF5FC] text-[18px] font-bold text-[#1860C3] transition group-hover:bg-[#1860C3] group-hover:text-white">
+                                    {{ strtoupper(mb_substr(str_replace('Paket ', '', $paket->nama), 0, 1)) }}
+                                </span>
+                                <span class="rounded-full bg-[#F7F9FC] px-2.5 py-0.5 text-[11px] font-medium text-gray-500">
+                                    {{ $paket->kelas_count }} kelas
+                                </span>
+                            </div>
+
+                            <h2 class="mt-4 text-[18px] font-bold text-navy-900 group-hover:text-[#1860C3]">
+                                {{ $paket->nama }}
+                            </h2>
+                            <p class="mt-1 text-[13px] text-gray-500">
+                                <span class="font-semibold text-gray-800">{{ $totalSiswa }}</span> siswa terdaftar
+                            </p>
+                        </div>
+
+                        <div class="mt-4 flex items-center justify-between border-t border-[#E5ECF6] pt-3 text-[12.5px] font-semibold text-[#1860C3]">
+                            <span>Lihat kelas</span>
+                            <span class="transition-transform duration-150 group-hover:translate-x-1">→</span>
+                        </div>
+                    </a>
+                @endforeach
             </div>
+        @elseif ($stage === 'kelas')
+            {{-- Tahap 2: Card Kelas --}}
+            <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($kelasInPaket as $kelas)
+                    @php
+                        $totalSiswa = (int) ($kelasSiswaCounts->get($kelas->id) ?? 0);
+                    @endphp
+                    <a
+                        href="{{ route('admin.siswa.index', ['paket_id' => $selectedPaket->id, 'kelas_id' => $kelas->id]) }}"
+                        class="group flex flex-col justify-between rounded-2xl border border-[#E5ECF6] bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#71A9DB] hover:shadow-sm"
+                    >
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EEF5FC] text-[14px] font-bold text-[#1860C3] transition group-hover:bg-[#1860C3] group-hover:text-white">
+                                        {{ preg_replace('/\D+/', '', $kelas->nama) ?: 'K' }}
+                                    </span>
+                                    <h2 class="text-[15.5px] font-bold text-navy-900 group-hover:text-[#1860C3]">
+                                        {{ $kelas->nama }}
+                                    </h2>
+                                </div>
+                                <span class="rounded-full bg-[#EEF5FC] px-2.5 py-0.5 text-[11.5px] font-semibold text-[#1860C3]">
+                                    {{ $totalSiswa }} siswa
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 flex items-center justify-between border-t border-[#E5ECF6] pt-2.5 text-[12px] font-semibold text-[#1860C3]">
+                            <span>Lihat daftar siswa</span>
+                            <span class="transition-transform duration-150 group-hover:translate-x-1">→</span>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+        @else
+            {{-- Tahap 3: Tabel Daftar Siswa --}}
+            <div class="overflow-x-auto rounded-2xl border border-[#E5ECF6] bg-white">
+                <table class="w-full border-collapse text-left">
+                    <thead>
+                        <tr class="border-b border-[#E5ECF6] bg-[#F7F9FC] text-[12px] font-semibold uppercase tracking-wide text-gray-500">
+                            <th class="px-5 py-3">Nama</th>
+                            <th class="px-4 py-3">Paket</th>
+                            <th class="px-4 py-3">Kelas</th>
+                            <th class="px-5 py-3 text-right">Ujian dikerjakan</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#E5ECF6] text-[14px]">
+                        @forelse ($siswaList as $siswa)
+                            <tr class="h-[52px] transition duration-150 hover:bg-[#F7F9FC]">
+                                <td class="px-5 py-2.5 font-medium text-gray-900">{{ $siswa->name }}</td>
+                                <td class="px-4 py-2.5 text-gray-700">{{ $siswa->kelas?->paket?->nama ?? '—' }}</td>
+                                <td class="px-4 py-2.5 text-gray-700">{{ $siswa->kelas?->nama ?? '—' }}</td>
+                                <td class="px-5 py-2.5 text-right tabular-nums">
+                                    <span class="inline-flex rounded-full bg-[#EEF5FC] px-2.5 py-0.5 text-[12px] font-semibold text-[#1860C3]">
+                                        {{ $siswa->attempts_count }}
+                                    </span>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="px-4 py-12 text-center text-[14px] text-gray-500">
+                                    Belum ada data siswa.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if ($siswaList && $siswaList->hasPages())
+                <div class="mt-3">
+                    {{ $siswaList->links() }}
+                </div>
+            @endif
         @endif
 
         {{-- Modal tambah siswa --}}
