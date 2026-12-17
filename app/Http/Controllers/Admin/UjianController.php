@@ -18,60 +18,93 @@ class UjianController extends Controller
         $paketId = $request->integer('paket_id') ?: null;
         $kelasId = $request->integer('kelas_id') ?: null;
         $mapelId = $request->integer('mata_pelajaran_id') ?: null;
+        $search = trim((string) $request->query('q', ''));
 
-        $kelasQuery = Kelas::query()->orderBy('nama');
-        if ($paketId) {
-            $kelasQuery->where('paket_id', $paketId);
+        $paketList = Paket::withCount('kelas')->orderBy('nama')->get();
+        $selectedPaket = $paketId ? $paketList->firstWhere('id', $paketId) : null;
+        if ($paketId && ! $selectedPaket) {
+            $paketId = null;
         }
-        $kelasList = $kelasQuery->get();
 
-        if ($kelasId && ! $kelasList->contains('id', $kelasId)) {
+        $kelasInPaket = $paketId
+            ? Kelas::where('paket_id', $paketId)->orderBy('id')->get()
+            : collect();
+
+        $selectedKelas = $kelasId ? $kelasInPaket->firstWhere('id', $kelasId) : null;
+        if (! $selectedPaket && $kelasId) {
+            $selectedKelas = Kelas::with('paket')->find($kelasId);
+            if ($selectedKelas) {
+                $selectedPaket = $selectedKelas->paket;
+                $paketId = $selectedPaket?->id;
+                $kelasInPaket = $paketId ? Kelas::where('paket_id', $paketId)->orderBy('id')->get() : collect();
+            } else {
+                $kelasId = null;
+            }
+        } elseif ($kelasId && ! $selectedKelas) {
             $kelasId = null;
         }
 
-        $mapelQuery = MataPelajaran::query()->orderBy('nama');
-        if ($paketId || $kelasId) {
-            $mapelQuery->whereHas('ujian', function ($u) use ($paketId, $kelasId) {
-                if ($paketId) {
-                    $u->where('paket_id', $paketId);
-                }
-                if ($kelasId) {
-                    $u->where('kelas_id', $kelasId);
-                }
-            });
-        }
-        $mapelList = $mapelQuery->get();
-
-        if ($mapelId && ! $mapelList->contains('id', $mapelId)) {
-            $mapelId = null;
+        $stage = 'paket';
+        if ($search !== '' || $mapelId || ($paketId && $kelasId)) {
+            $stage = 'ujian';
+        } elseif ($paketId) {
+            $stage = 'kelas';
         }
 
-        $ujianList = Ujian::query()
-            ->with(['paket', 'kelas', 'mataPelajaran'])
-            ->withCount([
-                'soal as pg_count' => fn ($q) => $q->where('tipe', 'pg'),
-                'soal as essay_count' => fn ($q) => $q->where('tipe', 'essay'),
-                'soal as video_count' => fn ($q) => $q->where('tipe', 'video'),
-            ])
-            ->when($paketId, fn ($q) => $q->where('paket_id', $paketId))
-            ->when($kelasId, fn ($q) => $q->where('kelas_id', $kelasId))
-            ->when($mapelId, fn ($q) => $q->where('mata_pelajaran_id', $mapelId))
-            ->orderBy('paket_id')
-            ->orderBy('kelas_id')
-            ->orderBy('urutan')
-            ->orderBy('mata_pelajaran_id')
-            ->paginate(20)
-            ->withQueryString();
+        $paketUjianCounts = collect();
+        $kelasUjianCounts = collect();
+        $ujianList = null;
+
+        if ($stage === 'paket') {
+            $paketUjianCounts = Ujian::query()
+                ->selectRaw('paket_id, COUNT(*) as total')
+                ->groupBy('paket_id')
+                ->pluck('total', 'paket_id');
+        } elseif ($stage === 'kelas') {
+            $kelasUjianCounts = Ujian::query()
+                ->whereIn('kelas_id', $kelasInPaket->pluck('id'))
+                ->selectRaw('kelas_id, COUNT(*) as total')
+                ->groupBy('kelas_id')
+                ->pluck('total', 'kelas_id');
+        } else {
+            $ujianList = Ujian::query()
+                ->with(['paket', 'kelas', 'mataPelajaran'])
+                ->withCount([
+                    'soal as pg_count' => fn ($q) => $q->where('tipe', 'pg'),
+                    'soal as essay_count' => fn ($q) => $q->where('tipe', 'essay'),
+                    'soal as video_count' => fn ($q) => $q->where('tipe', 'video'),
+                ])
+                ->when($paketId, fn ($q) => $q->where('paket_id', $paketId))
+                ->when($kelasId, fn ($q) => $q->where('kelas_id', $kelasId))
+                ->when($mapelId, fn ($q) => $q->where('mata_pelajaran_id', $mapelId))
+                ->when($search !== '', function ($q) use ($search) {
+                    $q->where(function ($sub) use ($search) {
+                        $sub->whereHas('mataPelajaran', fn ($m) => $m->where('nama', 'like', "%{$search}%"))
+                            ->orWhereHas('kelas', fn ($k) => $k->where('nama', 'like', "%{$search}%"));
+                    });
+                })
+                ->orderBy('paket_id')
+                ->orderBy('kelas_id')
+                ->orderBy('urutan')
+                ->orderBy('mata_pelajaran_id')
+                ->paginate(6)
+                ->withQueryString();
+        }
 
         return view('admin.ujian.index', [
+            'stage' => $stage,
             'ujianList' => $ujianList,
-            'paketList' => Paket::orderBy('nama')->get(),
-            'kelasList' => $kelasList,
-            'mapelList' => $mapelList,
+            'paketList' => $paketList,
+            'kelasInPaket' => $kelasInPaket,
+            'paketUjianCounts' => $paketUjianCounts,
+            'kelasUjianCounts' => $kelasUjianCounts,
+            'selectedPaket' => $selectedPaket,
+            'selectedKelas' => $selectedKelas,
             'filters' => [
                 'paket_id' => $paketId,
                 'kelas_id' => $kelasId,
                 'mata_pelajaran_id' => $mapelId,
+                'q' => $search,
             ],
         ]);
     }
