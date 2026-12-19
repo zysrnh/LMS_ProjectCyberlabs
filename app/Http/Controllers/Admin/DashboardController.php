@@ -18,6 +18,23 @@ class DashboardController extends Controller
 {
     public function index(Request $request): View
     {
+        $search = trim($request->string('cari')->toString());
+        $activity = Attempt::with(['user', 'ujian.kelas', 'ujian.mataPelajaran'])
+            ->whereNotNull('submitted_at')
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($match) use ($search): void {
+                    $match->whereHas('user', fn ($user) => $user->where('name', 'like', "%{$search}%"))
+                        ->orWhereHas('ujian.mataPelajaran', fn ($subject) => $subject->where('nama', 'like', "%{$search}%"))
+                        ->orWhereHas('ujian.kelas', fn ($class) => $class->where('nama', 'like', "%{$search}%"));
+                });
+            })
+            ->when($request->boolean('menunggu'), fn ($query) => $query->where('status', 'menunggu_penilaian'))
+            ->latest('submitted_at')->latest('id')->paginate(6)->withQueryString();
+
+        if ($request->header('X-Dashboard-Activity') === '1') {
+            return view('admin.activity', compact('activity', 'search'));
+        }
+
         $zone = 'Asia/Jakarta';
         $latest = Attempt::max('submitted_at');
         $date = $request->validate(['tanggal' => 'nullable|date_format:Y-m-d'])['tanggal'] ?? null;
@@ -58,19 +75,6 @@ class DashboardController extends Controller
                 ? StudentRegistration::whereNull('student_id')->whereNotNull('email_verified_at')->count()
                 : null,
         ];
-
-        $search = trim($request->string('cari')->toString());
-        $activity = Attempt::with(['user', 'ujian.kelas', 'ujian.mataPelajaran'])
-            ->whereNotNull('submitted_at')
-            ->when($search !== '', function ($query) use ($search): void {
-                $query->where(function ($match) use ($search): void {
-                    $match->whereHas('user', fn ($user) => $user->where('name', 'like', "%{$search}%"))
-                        ->orWhereHas('ujian.mataPelajaran', fn ($subject) => $subject->where('nama', 'like', "%{$search}%"))
-                        ->orWhereHas('ujian.kelas', fn ($class) => $class->where('nama', 'like', "%{$search}%"));
-                });
-            })
-            ->when($request->boolean('menunggu'), fn ($query) => $query->where('status', 'menunggu_penilaian'))
-            ->latest('submitted_at')->latest('id')->paginate(6)->withQueryString();
 
         return view('admin.dashboard', compact('stats', 'groups', 'hours', 'day', 'activity', 'search'));
     }

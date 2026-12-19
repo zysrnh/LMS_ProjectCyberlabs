@@ -55,7 +55,7 @@
                         </form>
                     </details>
                 @endforeach
-                {{ $pending->links() }}
+                <x-admin-pagination :pages="$pending"/>
             </section>
         @endif
 
@@ -234,7 +234,7 @@
 
         @if ($siswaList->hasPages())
             <div class="mt-3">
-                {{ $siswaList->links() }}
+                <x-admin-pagination :pages="$siswaList"/>
             </div>
         @endif
 

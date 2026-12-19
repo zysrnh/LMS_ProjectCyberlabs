@@ -39,11 +39,10 @@
                         <h2>Aktivitas ujian</h2>
                         <p class="text-xs text-slate-500">{{ array_sum($hours) }} pengumpulan · Per jam (WIB)</p>
                     </div>
-                    <form action="{{ route('admin.dashboard') }}#grafik">
-                        <input class="overview-input" type="date" name="tanggal" aria-label="Tanggal aktivitas ujian" value="{{ $day->toDateString() }}" max="{{ now('Asia/Jakarta')->toDateString() }}" required onchange="if(this.validity.valid) this.form.requestSubmit()">
+                    <form action="{{ route('admin.dashboard') }}" @date-selected="$el.requestSubmit()">
+                        <x-admin-calendar name="tanggal" label="Tanggal aktivitas ujian" :value="$day->toDateString()" :max="now('Asia/Jakarta')->toDateString()"/>
                         @if ($waiting)<input type="hidden" name="menunggu" value="1">@endif
                         <input type="hidden" name="cari" value="{{ $search }}">
-                        <noscript><button>Tampilkan</button></noscript>
                     </form>
                 </div>
                 @if (array_sum($hours))
@@ -105,22 +104,9 @@
                 @if ($waiting || $search !== '')
                     <a class="text-xs font-semibold text-blue-700" href="{{ route('admin.dashboard', ['tanggal' => $day->toDateString()]) }}#aktivitas">Lihat semua aktivitas</a>
                 @endif
-                <div class="mt-3 divide-y divide-slate-100">
-                    @forelse ($activity as $item)
-                        <a class="activity-row" href="{{ route('admin.hasil.show', $item) }}">
-                            <span class="min-w-0">
-                                <strong class="block truncate">{{ $item->user->name }}</strong>
-                                <span class="block truncate text-xs text-slate-500">{{ $item->ujian->mataPelajaran->nama }} · {{ $item->ujian->kelas->nama }}</span>
-                            </span>
-                            <span class="hidden text-xs text-slate-500 md:block">{{ $item->submitted_at->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('j M, H.i') }} WIB</span>
-                            <span @class(['rounded-full px-2.5 py-1 text-xs font-medium', 'bg-amber-50 text-amber-800' => $item->status !== 'selesai', 'bg-teal-50 text-teal-800' => $item->status === 'selesai'])>{{ $item->status === 'selesai' ? 'Dinilai' : 'Menunggu' }}</span>
-                            <x-admin-icon name="next" class="h-4 w-4 text-slate-400"/>
-                        </a>
-                    @empty
-                        <p class="py-8 text-center text-sm text-slate-500">{{ $search !== '' ? 'Tidak ada hasil yang cocok.' : 'Belum ada pengumpulan di daftar ini.' }}</p>
-                    @endforelse
+                <div data-activity-list aria-live="polite">
+                    @include('admin.activity')
                 </div>
-                {{ $activity->fragment('aktivitas')->links() }}
             </section>
             <section class="admin-card">
                 <h2>Perlu ditinjau</h2>
