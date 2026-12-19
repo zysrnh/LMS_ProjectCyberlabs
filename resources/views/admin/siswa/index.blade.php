@@ -4,22 +4,60 @@
     <div
         x-data="{ showAddModal: {{ $errors->any() ? 'true' : 'false' }} }"
     >
-        <div class="mb-4 flex items-center justify-between">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h1 class="text-[22px] font-semibold text-navy-900 sm:text-[24px]">Daftar Siswa</h1>
             @if (auth()->user()->isAdmin())
-                <button
-                    type="button"
-                    @click="showAddModal = true"
-                    class="inline-flex h-[40px] items-center gap-2 rounded-xl bg-[#1860C3] px-4 text-[13px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow-sm"
-                >
-                    + Tambah siswa
-                </button>
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ route('admin.siswa.template') }}"
+                       class="inline-flex h-11 items-center gap-2 rounded-xl border border-[#C7DBF5] bg-white px-3 text-[13px] font-semibold text-[#1860C3] transition hover:bg-[#EEF5FC]">
+                        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+                        </svg>
+                        Unduh template XLSX
+                    </a>
+                    <button
+                        type="button"
+                        @click="showAddModal = true"
+                        class="inline-flex h-11 items-center gap-2 rounded-xl bg-[#1860C3] px-4 text-[13px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow-sm"
+                    >
+                        + Tambah siswa
+                    </button>
+                </div>
             @endif
         </div>
 
         @php
             $modalKelasOpts = $kelasList->map(fn ($k) => ['value' => (string) $k->id, 'label' => ($k->paket?->nama ? $k->paket->nama . ' — ' : '') . $k->nama])->all();
         @endphp
+
+        @if (session('registrationError'))
+            <p role="alert" class="mb-4 rounded-xl bg-red-50 p-3 text-sm text-danger">{{ session('registrationError') }}</p>
+        @endif
+        @if ($pending && $pending->total())
+            <section class="mb-5 rounded-2xl border border-[#E5ECF6] bg-white p-5 text-sm text-navy-900">
+                <h2 class="mb-2 text-base font-semibold">Menunggu persetujuan ({{ $pending->total() }})</h2>
+                @foreach ($pending as $entry)
+                    <details class="border-t border-gray-200 py-3">
+                        <summary class="cursor-pointer font-medium">{{ $entry->name }} — {{ $entry->kelas->paket?->nama }}, {{ $entry->kelas->nama }}</summary>
+                        @php
+                            $profile = $entry->profile;
+                        @endphp
+                        <dl class="my-4 grid gap-3 break-words sm:grid-cols-2">
+                            <div><dt class="text-gray-500">Email terverifikasi</dt><dd>{{ $entry->email }}</dd></div>
+                            <div><dt class="text-gray-500">WhatsApp</dt><dd>{{ $profile['phone'] }}</dd></div>
+                            <div><dt class="text-gray-500">Tanggal lahir</dt><dd>{{ $profile['birth_date'] }}</dd></div>
+                            <div><dt class="text-gray-500">Jenis kelamin</dt><dd>{{ $profile['gender'] }}</dd></div>
+                            <div class="sm:col-span-2"><dt class="text-gray-500">Alamat</dt><dd>{{ $profile['address'] }}</dd></div>
+                        </dl>
+                        <form method="POST" action="{{ route('admin.siswa.approve', $entry) }}">
+                            @csrf
+                            <button class="rounded-xl bg-[#1860C3] px-4 py-3 font-semibold text-white hover:bg-[#104da1]">Setujui pendaftaran</button>
+                        </form>
+                    </details>
+                @endforeach
+                {{ $pending->links() }}
+            </section>
+        @endif
 
         {{-- Breadcrumb + Cari siswa --}}
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5ECF6] bg-white px-4 py-2.5">

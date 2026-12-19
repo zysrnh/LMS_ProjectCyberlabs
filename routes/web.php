@@ -65,6 +65,8 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function () {
         Route::get('/paket', [PaketController::class, 'index'])->name('paket.index');
+        Route::get('/siswa/template', [SiswaController::class, 'downloadTemplate'])->name('siswa.template');
+        Route::post('/siswa/pendaftaran/{registration}/setujui', [SiswaController::class, 'approve'])->name('siswa.approve');
         Route::post('/siswa', [SiswaController::class, 'store'])->name('siswa.store');
     });
 

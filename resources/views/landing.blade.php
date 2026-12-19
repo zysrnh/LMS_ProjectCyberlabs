@@ -122,7 +122,7 @@
                     <div class="text-base leading-relaxed">
                         <p>Pusat Kegiatan Belajar Masyarakat (PKBM) Citra Sarana Bahasa dan Informatika menyelenggarakan pendidikan kesetaraan di Bandung sejak 2003.</p>
                         <p class="mt-3">Melalui LMS CSBI, peserta dari Bandung dan luar kota dapat belajar sesuai jadwal masing-masing, dari jenjang setara SD hingga SMA.</p>
-                        <a class="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-[#1860c3] hover:underline" href="{{ $portal }}/student-registration">
+                        <a class="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-[#1860c3] hover:underline" href="{{ route('register') }}">
                             Daftar sebagai peserta <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
                         </a>
                     </div>

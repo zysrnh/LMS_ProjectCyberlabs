@@ -7,6 +7,7 @@ use App\Models\Jawaban;
 use App\Models\OpsiSoal;
 use App\Models\Paket;
 use App\Models\Soal;
+use App\Models\StudentRegistration;
 use App\Models\Ujian;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -61,6 +62,11 @@ class SiswaUjianController extends Controller
             ->first();
 
         if (! $siswa) {
+            if (StudentRegistration::whereNull('student_id')->where('kelas_id', $kelasId)
+                ->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->exists()) {
+                return back()->withInput()->withErrors(['name' => 'Pendaftaran masih menunggu persetujuan admin.']);
+            }
+
             $siswa = User::create([
                 'name' => $name,
                 'role' => 'siswa',

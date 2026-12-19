@@ -18,7 +18,7 @@ class LandingPageTest extends TestCase
             ->assertOk()
             ->assertViewIs('landing')
             ->assertSee('https://lms.example.test/dashboard/')
-            ->assertSee('https://lms.example.test/student-registration')
+            ->assertSee(route('register'))
             ->assertSee(route('login'))
             ->assertSee(route('ujian.identitas'));
 

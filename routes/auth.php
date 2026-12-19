@@ -15,7 +15,11 @@ Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->name('register');
 
-    Route::post('register', [RegisteredUserController::class, 'store']);
+    Route::middleware('throttle:12,1')->group(function () {
+        Route::post('register', [RegisteredUserController::class, 'store']);
+        Route::post('register/verify', [RegisteredUserController::class, 'verify'])->name('register.verify');
+        Route::post('register/resend', [RegisteredUserController::class, 'resend'])->name('register.resend');
+    });
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
