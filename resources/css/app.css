@@ -1,4 +1,5 @@
 @import './landing.css';
+@import './admin.css';
 
 @tailwind base;
 @tailwind components;
