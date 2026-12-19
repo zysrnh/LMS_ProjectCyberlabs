@@ -49,6 +49,7 @@ Route::middleware(['auth', 'role:admin,guru'])
         Route::get('/hasil/{attempt}', [HasilUjianController::class, 'show'])->name('hasil.show');
         Route::patch('/hasil/{attempt}/nilai', [HasilUjianController::class, 'nilaiEssay'])->name('hasil.nilai');
         Route::patch('/hasil/{attempt}/publikasikan', [HasilUjianController::class, 'togglePublish'])->name('hasil.togglePublish');
+        Route::delete('/hasil/{attempt}', [HasilUjianController::class, 'destroy'])->name('hasil.destroy');
 
         Route::get('/ujian', [UjianController::class, 'index'])->name('ujian.index');
         Route::patch('/ujian/urutan', [UjianController::class, 'updateUrutan'])->name('ujian.urutan');

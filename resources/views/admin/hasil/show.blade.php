@@ -28,18 +28,35 @@
             </p>
         </div>
 
-        @if ($attempt->status !== 'berlangsung')
-            <form method="POST" action="{{ route('admin.hasil.togglePublish', $attempt) }}">
+        <div class="flex flex-wrap items-center gap-2">
+            @if ($attempt->status !== 'berlangsung')
+                <form method="POST" action="{{ route('admin.hasil.togglePublish', $attempt) }}">
+                    @csrf
+                    @method('PATCH')
+                    <button
+                        type="submit"
+                        class="h-[44px] rounded border border-gray-200 bg-white px-4 text-[14px] font-medium transition duration-150 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 {{ $attempt->is_published ? 'text-success' : 'text-navy-900' }}"
+                    >
+                        {{ $attempt->is_published ? '✓ Nilai diterbitkan' : 'ACC tampilkan nilai' }}
+                    </button>
+                </form>
+            @endif
+
+            <form
+                method="POST"
+                action="{{ route('admin.hasil.destroy', $attempt) }}"
+                onsubmit="return confirm('Yakin reset ujian siswa ini? Semua jawaban pada percobaan ini akan dihapus dan siswa bisa mengerjakan ulang.');"
+            >
                 @csrf
-                @method('PATCH')
+                @method('DELETE')
                 <button
                     type="submit"
-                    class="h-[44px] rounded border border-gray-200 bg-white px-4 text-[14px] font-medium transition duration-150 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 {{ $attempt->is_published ? 'text-success' : 'text-navy-900' }}"
+                    class="h-[44px] rounded border border-red-200 bg-white px-4 text-[14px] font-medium text-red-600 transition duration-150 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2"
                 >
-                    {{ $attempt->is_published ? '✓ Nilai diterbitkan' : 'ACC tampilkan nilai' }}
+                    Reset Ujian
                 </button>
             </form>
-        @endif
+        </div>
     </div>
 
     <form method="POST" action="{{ route('admin.hasil.nilai', $attempt) }}" class="space-y-6">

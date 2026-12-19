@@ -285,6 +285,16 @@ class HasilUjianController extends Controller
         return back()->with('status', $attempt->is_published ? 'Nilai diterbitkan' : 'Publikasi dibatalkan');
     }
 
+    public function destroy(Attempt $attempt): RedirectResponse
+    {
+        $attempt->jawaban()->delete();
+        $attempt->delete();
+
+        return redirect()
+            ->route('admin.hasil.index')
+            ->with('status', 'Ujian siswa berhasil direset dan dapat dikerjakan ulang');
+    }
+
     public function export(Request $request): StreamedResponse
     {
         $paketId = $request->integer('paket_id') ?: null;
