@@ -2,6 +2,10 @@
 
 return [
 
+    'lms' => [
+        'url' => env('LMS_URL', 'https://lms.csbiindonesia.com'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

@@ -11,8 +11,9 @@
             ])->values(),
         ])->values();
 
-        $oldPaketId = old('paket_id', $siswa?->kelas?->paket_id ?? '');
-        $oldKelasId = old('kelas_id', $siswa?->kelas_id ?? '');
+        $pilihan = $paketList->firstWhere('nama', request()->query('paket'));
+        $oldPaketId = old('paket_id', $pilihan?->id ?? $siswa?->kelas?->paket_id ?? '');
+        $oldKelasId = old('kelas_id', $oldPaketId == $siswa?->kelas?->paket_id ? $siswa?->kelas_id : '');
     @endphp
 
     <div
@@ -90,7 +91,9 @@
 
         <div class="relative z-10 mx-auto flex min-h-screen w-full flex-col items-center justify-center gap-6 px-4 py-8 sm:px-8">
             <header class="animate-fade-up flex items-center justify-center transition-transform duration-200 hover:scale-105">
-                <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-16 w-auto object-contain sm:h-[72px]">
+                <a href="{{ route('landing') }}" aria-label="Kembali ke beranda CSBI">
+                    <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-16 w-auto object-contain sm:h-[72px]">
+                </a>
             </header>
 
             <main class="animate-fade-up relative z-20 w-full max-w-[440px]">

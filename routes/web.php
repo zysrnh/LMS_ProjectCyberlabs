@@ -9,8 +9,9 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiswaUjianController;
 use Illuminate\Support\Facades\Route;
 
-// Alur Ujian Siswa (tanpa login password, pakai NIS sebagai kode unik)
-Route::get('/', [SiswaUjianController::class, 'identitas'])->name('ujian.identitas');
+Route::view('/', 'landing')->name('landing');
+
+Route::get('/ujian/identitas', [SiswaUjianController::class, 'identitas'])->name('ujian.identitas');
 Route::post('/ujian/identitas', [SiswaUjianController::class, 'simpanIdentitas'])->name('ujian.identitas.simpan');
 Route::post('/ujian/ganti-identitas', [SiswaUjianController::class, 'gantiIdentitas'])->name('ujian.identitas.ganti');
 Route::get('/ujian/mapel', [SiswaUjianController::class, 'mapel'])->name('ujian.mapel');
