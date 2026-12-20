@@ -10,11 +10,40 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LearningMaterial extends Model
 {
-    protected $fillable = ['kelas_id', 'mata_pelajaran_id', 'chapter', 'subchapter', 'title', 'body', 'youtube_id', 'files', 'published_at'];
+    protected $fillable = ['kelas_id', 'mata_pelajaran_id', 'chapter', 'subchapter', 'title', 'body', 'youtube_id', 'files', 'published_at', 'quiz_access'];
 
     protected function casts(): array
     {
-        return ['quiz' => 'array', 'cover' => 'array', 'files' => 'array', 'published_at' => 'datetime'];
+        return ['quiz' => 'array', 'cover' => 'array', 'files' => 'array', 'published_at' => 'datetime', 'quiz_released_at' => 'datetime'];
+    }
+
+    public function quizAvailable(?MaterialProgress $progress): bool
+    {
+        return $progress?->completed_at !== null
+            && ($this->quiz_access !== 'teacher' || $this->quiz_released_at !== null);
+    }
+
+    public function pdfReadingFinished(MaterialProgress $progress): bool
+    {
+        return $this->unreadPdfFiles($progress) === [];
+    }
+
+    public function unreadPdfFiles(MaterialProgress $progress): array
+    {
+        $unread = [];
+        foreach ($this->files ?? [] as $id => $file) {
+            if (($file['type'] ?? '') !== 'application/pdf') {
+                continue;
+            }
+
+            $visits = $progress->visits()->where('file_id', $id);
+            $pages = (int) (clone $visits)->value('pages');
+            if (! $pages || $visits->count() < $pages) {
+                $unread[] = $id;
+            }
+        }
+
+        return $unread;
     }
 
     public function quizVersion(): string

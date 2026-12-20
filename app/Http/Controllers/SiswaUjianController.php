@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Attempt;
 use App\Models\ExamAccess;
 use App\Models\Jawaban;
+use App\Models\Kelas;
 use App\Models\OpsiSoal;
 use App\Models\Paket;
 use App\Models\Soal;
@@ -93,7 +94,7 @@ class SiswaUjianController extends Controller
     public function gantiIdentitas(): RedirectResponse
     {
         $portal = session()->has('student_pin_id');
-        session()->forget(['siswa_id', 'student_pin_id', 'student_pin_version', 'student_activation']);
+        session()->forget(['siswa_id', 'student_pin_id', 'student_pin_version', 'student_activation', 'student_class_id']);
         session()->regenerate(true);
         if ($portal) {
             return to_route('student.login');
@@ -124,6 +125,9 @@ class SiswaUjianController extends Controller
 
         return view('siswa.dashboard', [
             'siswa' => $siswa,
+            'availableClasses' => $siswa->all_packages_access && $siswa->registration?->hasPinSession()
+                ? Kelas::with('paket')->whereHas('paket', fn ($query) => $query->where('is_active', true))->orderBy('paket_id')->orderBy('nama')->get()
+                : collect(),
             'lessons' => $siswa->registration?->hasPinSession()
                 ? $siswa->kelas->publishedMaterials()->with([
                     'subject',
@@ -512,7 +516,7 @@ class SiswaUjianController extends Controller
         $student = User::where('id', $siswaId)->where('role', 'siswa')->first();
         $student?->setRelation('registration', $entry);
 
-        return $student;
+        return $student?->withStudentClassContext();
     }
 
     private function finalizeAttempt(Attempt $attempt): void

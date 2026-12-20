@@ -45,13 +45,12 @@ class MaterialProgressTest extends TestCase
         $this->get($url.'/file/'.$file)->assertOk();
         $lesson->quiz = app(\App\Services\MaterialQuiz::class)->import(public_path('kuis-materi.docx'));
         $lesson->save();
-        $this->get($url)->assertOk()->assertSee('Kirim jawaban kuis');
+        $this->get($url)->assertOk()->assertSee('Selesaikan materi dulu')->assertDontSee('Kirim jawaban kuis');
         $answers = ['C', 'Tiga kali empat', 'A', 'Bentuk persegi'];
         foreach (array_filter($lesson->quiz, fn ($question) => $question['type'] === 'PASANG') as $question) {
             $answers[] = hash('sha256', $question['parts'][1]['image']);
         }
-        $this->post($url.'/kuis', ['version' => $lesson->quizVersion(), 'answers' => $answers])->assertSessionHasNoErrors();
-        $this->assertSame(4, $lesson->progress()->first()->quiz_result['correct']);
+        $this->post($url.'/kuis', ['version' => $lesson->quizVersion(), 'answers' => $answers])->assertForbidden();
         $this->travel(15)->seconds();
         $this->postJson($url.'/waktu', ['seconds' => 15])->assertNoContent();
         $this->postJson($url.'/waktu', ['seconds' => 15])->assertNoContent();
@@ -63,10 +62,18 @@ class MaterialProgressTest extends TestCase
         $this->postJson($url.'/halaman', ['file_id' => $file, 'page' => 11, 'pages' => 10])->assertUnprocessable();
         $this->get($url)->assertSee('data-start="8"', false);
         $this->get('/siswa/dashboard')->assertSee('Terakhir di halaman 8')->assertSee('30% halaman dibuka')->assertSee('0 dari 1 selesai');
-        $this->post($url.'/selesai', ['seconds' => 10])->assertRedirect('/siswa/materi');
+        $this->post($url.'/selesai')->assertRedirect($url.'#materi-baca');
+        $this->assertNull($lesson->progress()->first()->completed_at);
+        foreach ([3, 4, 5, 6, 7, 9, 10] as $page) {
+            $this->postJson($url.'/halaman', ['file_id' => $file, 'page' => $page, 'pages' => 10])->assertOk();
+        }
+        $this->post($url.'/selesai', ['seconds' => 10])->assertRedirect($url.'#kuis');
+        $this->get($url)->assertSee('Kirim jawaban kuis');
+        $this->post($url.'/kuis', ['version' => $lesson->quizVersion(), 'answers' => $answers])->assertSessionHasNoErrors();
+        $this->assertSame(4, $lesson->progress()->first()->quiz_result['correct']);
         $this->travel(1)->minutes();
         $this->postJson($url.'/waktu', ['seconds' => 10])->assertNoContent();
-        $this->post($url.'/selesai')->assertRedirect('/siswa/materi');
+        $this->post($url.'/selesai')->assertRedirect($url.'#kuis');
         $this->assertSame(25, $lesson->progress()->first()->active_seconds);
         $this->get($url)->assertDontSee('Selesaikan materi')->assertSee('Materi selesai');
         $this->get('/siswa/dashboard')->assertSee('1 dari 1 selesai');
@@ -82,8 +89,15 @@ class MaterialProgressTest extends TestCase
         $this->get('/admin')->assertSee($photo);
         $this->get('/admin/materi/'.$lesson->id)->assertSee($photo);
         $this->get('/admin/materi')->assertViewHas('progress', fn ($stats) => (int) $stats->readers === 1 && (int) $stats->finished === 1);
-        $this->get('/admin')->assertOk()->assertSee('3/10 halaman dibuka')->assertSee('30%')->assertSee('Belum dibuka')->assertSee('1 menandai selesai');
-        $this->get('/admin/materi/'.$lesson->id)->assertOk()->assertSee('1, 2, 8')->assertSee('2 menit 15 detik')->assertSee('25 detik');
+        $this->get('/admin')->assertOk()->assertSee('10/10 halaman dibuka')->assertSee('100%')->assertSee('Belum dibuka')->assertSee('1 menandai selesai');
+        $this->get('/admin/materi/'.$lesson->id)->assertOk()->assertSee('1, 2, 3, 4, 5, 6, 7, 8, 9, 10')->assertSee('2 menit 15 detik')->assertSee('25 detik');
+        $lesson->update(['quiz_access' => 'teacher']);
+        $this->get($url)->assertSee('Menunggu guru membuka kuis')->assertDontSee('Kirim jawaban kuis');
+        $this->post($url.'/kuis', ['version' => $lesson->quizVersion(), 'answers' => $answers])->assertForbidden();
+        $this->patch('/admin/materi/'.$lesson->id.'/buka-kuis')->assertRedirect();
+        $this->get($url)->assertSee('Kirim jawaban kuis');
+        $this->patch('/admin/materi/'.$lesson->id.'/buka-kuis')->assertRedirect();
+        $this->get($url)->assertSee('Menunggu guru membuka kuis');
         $lesson->update(['kelas_id' => $other->id]);
         $this->get($url)->assertNotFound();
         $this->get($url.'/file/'.$file)->assertNotFound();

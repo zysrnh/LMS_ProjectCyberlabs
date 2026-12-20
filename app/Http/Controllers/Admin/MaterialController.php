@@ -107,6 +107,16 @@ class MaterialController
         return $quiz->import($request->file('document')->getRealPath());
     }
 
+    public function releaseQuiz(int $materi): RedirectResponse
+    {
+        $item = $this->materials()->findOrFail($materi);
+        abort_unless($item->quiz && $item->quiz_access === 'teacher', 422);
+        $item->quiz_released_at = $item->quiz_released_at ? null : now();
+        $item->save();
+
+        return to_route('admin.materi.show', $item)->with('status', $item->quiz_released_at ? 'Kuis dibuka untuk kelas.' : 'Kuis dikunci kembali.');
+    }
+
     public function store(Request $request): RedirectResponse
     {
         return $this->save($request, new LearningMaterial);
@@ -129,6 +139,7 @@ class MaterialController
             'body' => 'nullable|string|max:100000',
             'youtube' => 'nullable|string|max:500|url:https',
             'status' => 'required|in:draft,published',
+            'quiz_access' => 'nullable|in:after_read,teacher',
             'cover' => 'nullable|image|mimes:jpeg,jpg,png,webp|extensions:jpg,jpeg,png,webp|max:2048|dimensions:max_width=5000,max_height=5000',
             'remove_cover' => 'nullable|boolean',
             'uploads' => 'nullable|array|max:8',
@@ -208,7 +219,12 @@ class MaterialController
                 } else {
                     $item->created_by = $request->user()->id;
                 }
+                $access = $data['quiz_access'] ?? $item->quiz_access ?? 'after_read';
+                if ($item->quiz_access !== $access || $item->isDirty('quiz')) {
+                    $item->quiz_released_at = null;
+                }
                 $item->fill($request->only(['kelas_id', 'mata_pelajaran_id', 'chapter', 'subchapter', 'title', 'body']));
+                $item->quiz_access = $access;
                 $item->youtube_id = $video;
                 $item->cover = $cover;
                 $item->files = $files;

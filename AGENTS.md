@@ -1,3 +1,9 @@
+## Preferensi UI CSBI
+
+- Sertakan micro animation pada interaksi tombol, filter, menu, dan perpindahan halaman.
+- Gunakan umpan balik hover, tekan, fokus, serta animasi buka-tutup yang halus dan singkat.
+- Pertahankan efek buku yang sudah ada dan hormati preferensi reduced motion.
+
 <laravel-boost-guidelines>
 === foundation rules ===
 

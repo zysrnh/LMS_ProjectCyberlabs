@@ -25,6 +25,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'all_packages_access' => 'boolean',
         ];
     }
 
@@ -56,6 +57,24 @@ class User extends Authenticatable
     public function isSiswa(): bool
     {
         return $this->role === 'siswa';
+    }
+
+    public function withStudentClassContext(): self
+    {
+        if (! $this->isSiswa() || ! $this->all_packages_access || ! $this->registration?->hasPinSession()) {
+            return $this;
+        }
+
+        $classId = session('student_class_id');
+        if ($classId) {
+            $class = Kelas::whereHas('paket', fn ($query) => $query->where('is_active', true))->find($classId);
+            if ($class) {
+                // This context applies to the current request only.
+                $this->setAttribute('kelas_id', $class->id)->setRelation('kelas', $class);
+            }
+        }
+
+        return $this;
     }
 
     public function registration(): HasOne

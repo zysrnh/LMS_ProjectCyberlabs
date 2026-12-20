@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\LearningMaterial;
 use App\Models\StudentRegistration;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -32,8 +33,74 @@ class SiswaController extends Controller
         ]);
     }
 
+    public function show(Request $request, int $id): View
+    {
+        $student = $this->data->students()->with(['kelas.paket', 'registration'])->findOrFail($id);
+        $attempts = $student->attempts()
+            ->whereIn('ujian_id', $this->data->exams()->select('id'))
+            ->with('ujian.mataPelajaran')->latest('started_at')->paginate(3, ['*'], 'ujian');
+        $student->setAttribute('attempts_count', $attempts->total());
+        $materials = LearningMaterial::when(! $student->all_packages_access, fn ($query) => $query->where('kelas_id', $student->kelas_id))
+            ->whereHas('progress', fn ($query) => $query->where('user_id', $student->id))
+            ->with(['subject', 'progress' => fn ($query) => $query->where('user_id', $student->id)])
+            ->orderBy('title')->paginate(3, ['*'], 'materi');
+        $returnFilters = array_filter($request->only(['bagian', 'paket_id', 'kelas_id', 'q', 'page']),
+            fn ($value) => is_scalar($value) && $value !== '');
+
+        return view('admin.siswa.show', compact('student', 'attempts', 'materials', 'returnFilters'));
+    }
+
+    public function destroy(int $id): RedirectResponse
+    {
+        $this->deleteStudents([$id]);
+
+        return to_route('admin.siswa.index', ['bagian' => 'siswa'])->with('status', 'Siswa dan riwayat terkait berhasil dihapus.');
+    }
+
+    public function destroyMany(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'students' => ['required', 'array', 'min:1', 'max:100'],
+            'students.*' => ['required', 'integer', 'distinct', 'min:1'],
+        ]);
+        $this->deleteStudents($data['students']);
+
+        return to_route('admin.siswa.index', ['bagian' => 'siswa'])
+            ->with('status', count($data['students']).' siswa dan riwayat terkait berhasil dihapus.');
+    }
+
+    private function deleteStudents(array $ids): void
+    {
+        $photos = DB::transaction(function () use ($ids) {
+            $students = $this->data->students()->lockForUpdate()->whereIn('id', $ids)->get();
+            abort_unless($students->count() === count($ids), 404);
+            $photos = [];
+            foreach ($students as $student) {
+                $photo = $student->registration?->profile['photo_path'] ?? null;
+                if ($photo && str_starts_with($photo, 'student-photos/')) {
+                    $photos[] = $photo;
+                }
+                $student->delete();
+            }
+
+            return $photos;
+        });
+        if ($photos) {
+            Storage::disk('local')->delete($photos);
+        }
+    }
+
     public function index(Request $request): View
     {
+        $section = $request->query('bagian', 'siswa');
+        $section = in_array($section, ['siswa', 'paket', 'persetujuan'], true) ? $section : 'siswa';
+        if ($section === 'persetujuan' && ! $request->user()->isAdmin()) {
+            abort(403);
+        }
+        $approvalCount = $request->user()->isAdmin()
+            ? StudentRegistration::whereNull('student_id')->count()
+                + StudentRegistration::whereNotNull('student_id')->whereNull('pin_hash')->whereNull('activation_dismissed_at')->count()
+            : 0;
         $paketId = $request->integer('paket_id') ?: null;
         $kelasId = $request->integer('kelas_id') ?: null;
         $search = trim((string) $request->query('q', ''));
@@ -87,7 +154,7 @@ class SiswaController extends Controller
         }
 
         $siswaList = $this->data->students()
-            ->with(['kelas.paket'])
+            ->with(['kelas.paket', 'registration'])
             ->withCount(['attempts' => fn ($query) => $query->whereIn('ujian_id', $this->data->exams()->select('id'))])
             ->when($paketId && ! $kelasId, fn ($q) => $q->whereHas('kelas', fn ($k) => $k->where('paket_id', $paketId)))
             ->when($kelasId, fn ($q) => $q->where('kelas_id', $kelasId))
@@ -97,12 +164,20 @@ class SiswaController extends Controller
             ->withQueryString();
 
         return view('admin.siswa.index', [
-            'awaitingActivation' => $request->user()->isAdmin() && $stage === 'paket'
-                ? StudentRegistration::whereNotNull('student_id')->whereNull('pin_hash')
+            'section' => $section,
+            'approvalCount' => $approvalCount,
+            'showDismissedActivations' => $request->boolean('aktivasi_dihapus'),
+            'awaitingActivation' => $section === 'persetujuan'
+                ? StudentRegistration::with('kelas.paket')->whereNotNull('student_id')->whereNull('pin_hash')
+                    ->when($request->boolean('aktivasi_dihapus'), fn ($query) => $query->whereNotNull('activation_dismissed_at'),
+                        fn ($query) => $query->whereNull('activation_dismissed_at'))
                     ->orderByRaw('CASE WHEN activation_requested_at IS NULL THEN 1 ELSE 0 END')
                     ->orderBy('activation_requested_at')->latest('id')->paginate(5, ['*'], 'aktivasi')->withQueryString()
                 : null,
-            'pending' => $request->user()->isAdmin() && $stage === 'paket'
+            'dismissedActivationCount' => $section === 'persetujuan'
+                ? StudentRegistration::whereNotNull('student_id')->whereNull('pin_hash')->whereNotNull('activation_dismissed_at')->count()
+                : 0,
+            'pending' => $section === 'persetujuan'
                 ? StudentRegistration::with('kelas.paket')->whereNull('student_id')->oldest()->paginate(5, ['*'], 'pendaftaran')->withQueryString()
                 : null,
             'stage' => $stage,
@@ -122,6 +197,40 @@ class SiswaController extends Controller
         ]);
     }
 
+    public function dismissActivation(StudentRegistration $registration): RedirectResponse
+    {
+        $updated = StudentRegistration::whereKey($registration->id)->whereNotNull('student_id')
+            ->whereNull('pin_hash')->whereNull('activation_dismissed_at')->update(['activation_dismissed_at' => now()]);
+        abort_unless($updated, 409);
+
+        return to_route('admin.siswa.index', ['bagian' => 'persetujuan'])->with('status', 'Entri dihapus dari daftar aktivasi. Data siswa tetap tersimpan.');
+    }
+
+    public function dismissAllActivations(): RedirectResponse
+    {
+        StudentRegistration::whereNotNull('student_id')->whereNull('pin_hash')
+            ->whereNull('activation_dismissed_at')->update(['activation_dismissed_at' => now()]);
+
+        return to_route('admin.siswa.index', ['bagian' => 'persetujuan'])->with('status', 'Daftar aktivasi dikosongkan. Data siswa tetap tersimpan.');
+    }
+
+    public function restoreActivation(StudentRegistration $registration): RedirectResponse
+    {
+        $updated = StudentRegistration::whereKey($registration->id)->whereNotNull('student_id')
+            ->whereNull('pin_hash')->whereNotNull('activation_dismissed_at')->update(['activation_dismissed_at' => null]);
+        abort_unless($updated, 409);
+
+        return to_route('admin.siswa.index', ['bagian' => 'persetujuan', 'aktivasi_dihapus' => 1])->with('status', 'Entri dikembalikan ke daftar aktivasi.');
+    }
+
+    public function destroyPendingRegistration(StudentRegistration $registration): RedirectResponse
+    {
+        $deleted = StudentRegistration::whereKey($registration->id)->whereNull('student_id')->delete();
+        abort_unless($deleted, 409);
+
+        return to_route('admin.siswa.index', ['bagian' => 'persetujuan'])->with('status', 'Pendaftaran yang belum disetujui berhasil dihapus.');
+    }
+
     public function resendActivation(StudentRegistration $registration): RedirectResponse
     {
         abort_unless($registration->student_id && ! $registration->pin_hash && $registration->notificationEmail(), 409);
@@ -136,7 +245,7 @@ class SiswaController extends Controller
 
     private function notifyApproved(StudentRegistration $entry): RedirectResponse
     {
-        $response = to_route('admin.siswa.index');
+        $response = to_route('admin.siswa.index', ['bagian' => 'persetujuan']);
         if ($entry->sendStatus()) {
             if ($entry->activation_requested_at) {
                 StudentRegistration::whereKey($entry->id)->where('activation_requested_at', $entry->activation_requested_at)

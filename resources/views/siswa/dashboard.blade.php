@@ -1,5 +1,23 @@
 <x-siswa-dashboard :siswa="$siswa" title="Dashboard Siswa" :exams-open="$examsOpen">
     <div class="space-y-4 text-navy-900">
+        @if ($availableClasses->isNotEmpty())
+            <form method="POST" action="{{ route('student.class.switch') }}" class="flex flex-wrap items-end gap-3 rounded-2xl border border-blue-100 bg-white p-4">
+                @csrf
+                <label class="grid flex-1 gap-1 text-sm font-semibold text-navy-900">
+                    Paket dan kelas belajar
+                    <select name="kelas_id" class="rounded-xl border-blue-100 bg-slate-50 px-3 py-2.5 text-sm">
+                        @foreach ($availableClasses->groupBy('paket_id') as $classes)
+                            <optgroup label="{{ $classes->first()->paket->nama }}">
+                                @foreach ($classes as $class)
+                                    <option value="{{ $class->id }}" @selected($siswa->kelas_id === $class->id)>{{ $class->nama }}</option>
+                                @endforeach
+                            </optgroup>
+                        @endforeach
+                    </select>
+                </label>
+                <button class="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 motion-safe:active:scale-95">Buka kelas</button>
+            </form>
+        @endif
         <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pb-1">
             <div class="min-w-0">
                 <h1 class="break-words text-2xl font-bold tracking-tight sm:text-[27px]">Halo, {{ $profileSummary['nickname'] ?? str($siswa->name)->before(' ') }}!</h1>

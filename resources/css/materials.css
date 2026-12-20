@@ -207,3 +207,61 @@ html:has(.pdf-room[open]) { overflow:hidden; }
     .attachment-row { grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px; }
     .attachment-actions { grid-column:1/-1;justify-content:space-between; }
 }
+
+.material-reading-header {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 3vw, 32px);
+    padding: 16px;
+    border: 1px solid #dce9f8;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #edf5ff, #f8fbff 75%);
+}
+.material-reading-header .reading-cover {
+    display: grid;
+    place-items: center;
+    flex: none;
+    padding: 10px;
+    border-radius: 10px;
+    background: #dfebf9;
+}
+.reading-cover .bound-book { width: clamp(76px, 9vw, 112px); }
+.quiz-eyebrow { color: #245fb3; font-size: 13px; font-weight: 600; }
+.quiz-access-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.quiz-lock-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    color: #856019;
+    background: #fff3d9;
+    border-radius: 12px;
+}
+.quiz-access-panel > :first-child:not(.quiz-lock-icon) { flex: 1; }
+.quiz-access-panel .lesson-btn:disabled { opacity: .7; cursor: not-allowed; }
+.quiz-access-options { display: grid; gap: 8px; }
+.quiz-access-options legend { margin-bottom: 8px; }
+.lesson-space .quiz-access-option {
+    display: flex;
+    align-items: start;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #dce6f5;
+    border-radius: 12px;
+    cursor: pointer;
+}
+.quiz-access-option input { margin-top: 4px; accent-color: #1860c3; }
+.quiz-access-option:has(input:checked) { background: #edf5ff; border-color: #82b3ef; }
+.quiz-access-option small { display: block; color: #526581; }
+.quiz-access-option { transition: background-color .16s, border-color .16s; }
+@media (max-width: 640px) {
+    .material-reading-header { gap: 12px; padding: 12px; }
+    .material-reading-header .reading-cover { padding: 6px; }
+    .reading-cover .bound-book { width: 68px; }
+    .quiz-access-panel > button, .quiz-access-panel > form { width: 100%; }
+    .quiz-access-panel > form button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .quiz-access-option { transition: none; }
+}

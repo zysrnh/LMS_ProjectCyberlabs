@@ -28,7 +28,7 @@
         </div>
         @unless($admin)
             <div hidden data-finish class="mx-auto mt-2 max-w-xs text-center">
-                @if($item->quiz)
+                @if($item->quiz && $completed && ($item->quiz_access !== 'teacher' || $item->quiz_released_at))
                     <a href="#kuis" class="lesson-btn primary" onclick="this.closest('dialog').close()">Kerjakan kuis</a>
                 @endif
                 @if($completed)

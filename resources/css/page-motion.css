@@ -31,3 +31,44 @@
     max-width: 48px;
     flex: none;
 }
+
+/* Shared feedback for interactive controls. Individual transforms preserve book effects. */
+.catalog-filters > .filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 8px 12px;
+    list-style: none;
+    background: white;
+    border: 1px solid #dce6f5;
+    border-radius: 10px;
+}
+.filter-toggle::-webkit-details-marker { display: none; }
+.filter-chevron { flex: none; }
+.catalog-filters[open] > .filter-toggle { background: #eaf2ff; border-color: #aacbf6; }
+.catalog-filters[open] .filter-chevron { rotate: 90deg; }
+.filter-toggle:focus-visible { outline: 2px solid #1860c3; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+    :where(button, .lesson-btn, .book-link, .side-link > a, .filter-toggle) {
+        transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease,
+            box-shadow 160ms ease, translate 160ms ease, scale 100ms ease;
+    }
+    .filter-chevron { transition: rotate 180ms ease; }
+    @media (hover: hover) {
+        .catalog-filters > .filter-toggle:hover { background: #edf5ff; border-color: #aacbf6; }
+        :where(button:not(:disabled), .lesson-btn, .book-link, .filter-toggle):hover { translate: 0 -1px; }
+    }
+    :where(button:not(:disabled), .lesson-btn, .book-link, .filter-toggle):active { scale: .97; }
+    .catalog-filters[open] > form { animation: filter-appear 180ms ease-out; }
+    .catalog-filters::details-content {
+        transition: opacity 150ms ease, content-visibility 150ms allow-discrete;
+        opacity: 0;
+    }
+    .catalog-filters[open]::details-content { opacity: 1; }
+    @keyframes filter-appear {
+        from { opacity: .6; transform: translateY(-4px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+}

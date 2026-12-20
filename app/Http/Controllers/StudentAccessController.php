@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\StudentPinReset;
 use App\Models\StudentRegistration;
+use App\Models\Kelas;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -275,10 +276,21 @@ class StudentAccessController extends Controller
         return $this->enter($this->matchIdentity($request, 'login'));
     }
 
+    public function switchClass(Request $request): RedirectResponse
+    {
+        $entry = StudentRegistration::with('student')->where('student_id', session('student_pin_id'))->first();
+        abort_unless($entry?->hasPinSession() && $entry->student?->isSiswa() && $entry->student->all_packages_access, 403);
+        $data = $request->validate(['kelas_id' => ['required', 'integer']]);
+        $class = Kelas::whereHas('paket', fn ($query) => $query->where('is_active', true))->findOrFail($data['kelas_id']);
+        $request->session()->put('student_class_id', $class->id);
+
+        return to_route('student.dashboard')->with('status', 'Kelas belajar berhasil diganti.');
+    }
+
     private function enter(StudentRegistration $entry): RedirectResponse
     {
         session()->regenerate(true);
-        session()->forget('student_activation');
+        session()->forget(['student_activation', 'student_class_id']);
         session(['student_pin_version' => $entry->pinVersion(), 'student_pin_id' => $entry->student_id, 'siswa_id' => $entry->student_id]);
 
         return to_route('student.dashboard');

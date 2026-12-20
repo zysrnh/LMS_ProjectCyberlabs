@@ -3,8 +3,8 @@
     <div class="lesson-space space-y-5 break-words">
         <a class="inline-flex min-h-10 items-center gap-2 font-medium text-blue-700 transition hover:-translate-x-1" href="{{ route('admin.materi.index') }}"><x-admin-icon name="next" class="rotate-180"/> Semua materi</a>
         <article class="lesson-card">
-            <header class="flex flex-wrap items-center gap-4 sm:gap-6">
-                <div class="book-preview"><x-material-cover :row="$item" :admin="true"/></div>
+            <header class="material-reading-header admin-material-header">
+                <div class="reading-cover"><x-material-cover :row="$item" :admin="true"/></div>
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
                         <span class="text-blue-700">{{ $item->kelas->paket->nama }} · {{ $item->kelas->nama }}</span>
@@ -63,6 +63,21 @@
                 </div>
             @endif
         </article>
+        @if($item->quiz)
+            <section class="lesson-card quiz-access-panel">
+                <div>
+                    <p class="quiz-eyebrow">Kuis materi · {{ count($item->quiz) }} soal</p>
+                    <h2 class="text-lg font-bold">{{ $item->quiz_access === 'teacher' ? ($item->quiz_released_at ? 'Kuis sudah dibuka' : 'Kuis menunggu guru') : 'Terbuka setelah materi selesai' }}</h2>
+                    <p class="text-sm text-slate-600">{{ $item->quiz_access === 'teacher' ? 'Pengaturan berlaku untuk seluruh kelas. Siswa tetap perlu menandai materi selesai.' : 'Siswa dapat mengerjakan kuis setelah menandai materi selesai.' }}</p>
+                </div>
+                @if($item->quiz_access === 'teacher' && !auth()->user()->isPengawas())
+                    <form method="post" action="{{ route('admin.materi.quiz.release', $item) }}">
+                        @csrf @method('PATCH')
+                        <button class="lesson-btn {{ $item->quiz_released_at ? '' : 'primary' }}">{{ $item->quiz_released_at ? 'Kunci kembali' : 'Buka kuis untuk kelas' }}</button>
+                    </form>
+                @endif
+            </section>
+        @endif
         @if($report)
             @include('admin.materi.progress', $report)
         @endif

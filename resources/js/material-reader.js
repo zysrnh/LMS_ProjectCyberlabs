@@ -92,7 +92,10 @@ export async function readPdf(root) {
             if (!response.ok) throw new Error();
             const result = await response.json();
             if (!result.saved) throw new Error();
-            if (finish) finish.hidden = page !== pdf.numPages;
+            if (finish) finish.hidden = result.visited !== pdf.numPages;
+            if (result.visited === pdf.numPages) {
+                document.dispatchEvent(new CustomEvent('material-pdf-finished', { detail: root.dataset.file }));
+            }
             const percentage = Math.floor(result.visited * 100 / pdf.numPages);
             root.querySelectorAll('[data-step]').forEach(step => {
                 const achieved = percentage >= Number(step.dataset.step);

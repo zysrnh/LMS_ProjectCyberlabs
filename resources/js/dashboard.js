@@ -1,4 +1,4 @@
-const pagedLists = document.querySelectorAll('[data-paged-list]');
+const boundLists = new WeakSet();
 
 function animatePage(list, direction) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -52,6 +52,7 @@ async function changePage(event) {
         }
 
         // Keep the independent student and registration paginators in sync.
+        const pagedLists = document.querySelectorAll('[data-paged-list]');
         if (pagedLists.length > 1) {
             const current = new URL(location.href);
             current.searchParams.set(pageName, url.searchParams.get(pageName));
@@ -80,4 +81,12 @@ async function changePage(event) {
     }
 }
 
-pagedLists.forEach(list => list.addEventListener('click', changePage));
+export function bindPagedLists(root = document) {
+    root.querySelectorAll('[data-paged-list]').forEach(list => {
+        if (boundLists.has(list)) return;
+        boundLists.add(list);
+        list.addEventListener('click', changePage);
+    });
+}
+
+bindPagedLists();

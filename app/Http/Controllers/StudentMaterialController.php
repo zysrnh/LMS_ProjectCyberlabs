@@ -26,7 +26,7 @@ class StudentMaterialController implements HasMiddleware
             if (! $entry?->hasPinSession() || $entry->student?->role !== 'siswa' || ! $entry->student->kelas) {
                 return to_route('student.login');
             }
-            $request->attributes->set('learner', $entry->student->setRelation('registration', $entry));
+            $request->attributes->set('learner', $entry->student->setRelation('registration', $entry)->withStudentClassContext());
 
             return $next($request);
         }];
@@ -68,7 +68,10 @@ class StudentMaterialController implements HasMiddleware
         $positions = $progress->visits()->latest('updated_at')->latest('id')->get()->unique('file_id')->keyBy('file_id');
         $positions->put($progress->file_id, $progress);
 
-        return view('siswa.material', compact('siswa', 'item', 'progress', 'positions') + ['examsOpen' => ExamAccess::isOpen()]);
+        $unreadPdfs = $progress->completed_at ? [] : $item->unreadPdfFiles($progress);
+        $readingFinished = $unreadPdfs === [];
+
+        return view('siswa.material', compact('siswa', 'item', 'progress', 'positions', 'readingFinished', 'unreadPdfs') + ['examsOpen' => ExamAccess::isOpen()]);
     }
 
     public function quiz(Request $request, int $id): RedirectResponse
@@ -76,6 +79,7 @@ class StudentMaterialController implements HasMiddleware
         $item = $this->material($id);
         abort_unless($item->quiz, 404);
         $progress = $item->progress()->where('user_id', $this->student()->id)->firstOrFail();
+        abort_unless($item->quizAvailable($progress), 403, 'Kuis belum tersedia. Selesaikan materi dan tunggu jika guru perlu membuka kuis.');
         $version = $item->quizVersion();
         if ($request->input('version') !== $version) {
             return back()->withErrors(['answers' => 'Soal berubah. Silakan periksa kuis terbaru.']);
@@ -172,7 +176,17 @@ class StudentMaterialController implements HasMiddleware
 
     public function complete(Request $request, int $id): RedirectResponse
     {
+        $item = $this->material($id);
+        $progress = $item->progress()->where('user_id', $this->student()->id)->firstOrFail();
+        if (! $progress->completed_at && ! $item->pdfReadingFinished($progress)) {
+            return redirect()->to(route('student.materials.show', $item).'#materi-baca')
+                ->with('status', 'Buka semua halaman PDF terlebih dahulu.');
+        }
         $this->recordTime($request, $id, true);
+
+        if ($item->quiz) {
+            return redirect()->to(route('student.materials.show', $item).'#kuis')->with('success', 'Materi berhasil ditandai selesai.');
+        }
 
         return to_route('student.materials')->with('success', 'Materi sudah ditandai selesai.');
     }

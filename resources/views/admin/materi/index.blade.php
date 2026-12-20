@@ -19,7 +19,12 @@
             ['Total penyelesaian', $progress->finished, 'checked', 'bg-teal-50 text-teal-700'],
         ]"/>
         <details class="catalog-filters mb-4" @if(request()->hasAny(['q','paket_id','kelas_id','mata_pelajaran_id','status'])) open @endif>
-        <summary class="cursor-pointer font-semibold text-blue-700">Filter materi</summary>
+        <summary class="filter-toggle cursor-pointer font-semibold text-blue-700">
+            <svg class="filter-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Filter materi
+        </summary>
         <form class="lesson-card mt-3 space-y-4" data-material-filter method="get" action="{{ route('admin.materi.index') }}">
             @include('admin.materi.fields')
             <div class="flex flex-wrap items-center gap-3">

@@ -55,8 +55,8 @@ class RegistrationTest extends TestCase
         $this->get('/admin/siswa')->assertOk()->assertDontSee($data['email']);
         $this->post($url)->assertForbidden();
         $this->actingAs(User::factory()->create(['role' => 'admin']));
-        $this->get('/admin/siswa')->assertOk()->assertSee($data['email']);
-        $this->post($url)->assertRedirect(route('admin.siswa.index'));
+        $this->get('/admin/siswa?bagian=persetujuan')->assertOk()->assertSee($data['email']);
+        $this->post($url)->assertRedirect(route('admin.siswa.index', ['bagian' => 'persetujuan']));
         $this->post($url)->assertConflict();
         Mail::assertSentCount(2);
         $mail = Mail::sent(RegistrationStatus::class)->last();
@@ -71,7 +71,7 @@ class RegistrationTest extends TestCase
         $this->post('/register', $data);
         $entry = StudentRegistration::sole();
         $this->actingAs(User::factory()->create(['role' => 'admin']));
-        $this->post(route('admin.siswa.approve', $entry))->assertRedirect(route('admin.siswa.index'));
+        $this->post(route('admin.siswa.approve', $entry))->assertRedirect(route('admin.siswa.index', ['bagian' => 'persetujuan']));
         auth()->logout();
 
         return [$entry->refresh(), ['activation_code' => Mail::sent(RegistrationStatus::class)->last()->code] + $data];
@@ -148,7 +148,7 @@ class RegistrationTest extends TestCase
             ->assertSessionHas('registrationError', fn ($message) => str_contains($message, 'batas kirim'));
         $this->assertNotNull($entry->refresh()->student_id);
         $this->assertNull($entry->activation_hash);
-        $this->get('/admin/siswa')->assertOk()->assertSee('Kirim ulang kode');
+        $this->get('/admin/siswa?bagian=persetujuan')->assertOk()->assertSee('Kirim ulang kode');
         Mail::swap($original);
         Mail::fake();
         $this->post(route('admin.siswa.resend', $entry))->assertSessionHas('status');
@@ -212,7 +212,7 @@ class RegistrationTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'guru']));
         $this->post(route('admin.siswa.resend', $entry))->assertForbidden();
         $this->actingAs(User::factory()->create(['role' => 'admin']));
-        $this->get('/admin/siswa')->assertOk()->assertSee('Minta kode baru');
+        $this->get('/admin/siswa?bagian=persetujuan')->assertOk()->assertSee('Minta kode baru');
         $this->post(route('admin.siswa.resend', $entry))->assertSessionHas('status');
         $this->assertNull($entry->refresh()->activation_requested_at);
         auth()->logout();
@@ -228,7 +228,7 @@ class RegistrationTest extends TestCase
         [$entry, $data] = $this->approved();
         $entry->update(['email' => null]);
         $this->actingAs(User::factory()->create(['role' => 'admin']));
-        $this->get('/admin/siswa')->assertSee('Lengkapi email');
+        $this->get('/admin/siswa?bagian=persetujuan')->assertSee('Belum diisi');
         $url = route('admin.siswa.email', $entry);
         $this->post($url, ['notification_email' => $data['email']])->assertRedirect();
         $this->post($url, ['notification_email' => 'other@example.test'])->assertConflict();

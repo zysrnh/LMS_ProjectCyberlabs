@@ -7,7 +7,23 @@ import './dashboard';
 import './material-attachments';
 import './material-time';
 import './material-filter';
+import './student-search';
+import './student-bulk';
 import './page-motion';
+
+const readingCard = document.querySelector('[data-unread-pdfs]');
+if (readingCard) {
+    const unread = new Set(JSON.parse(readingCard.dataset.unreadPdfs));
+    document.addEventListener('material-pdf-finished', event => {
+        unread.delete(event.detail);
+        if (!unread.size) {
+            const button = readingCard.querySelector('[data-complete-material]');
+            if (button) button.disabled = false;
+            const hint = readingCard.querySelector('[data-reading-hint]');
+            if (hint) hint.hidden = true;
+        }
+    });
+}
 
 window.Alpine = Alpine;
 

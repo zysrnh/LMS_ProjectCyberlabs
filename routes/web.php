@@ -46,6 +46,7 @@ Route::prefix('siswa/materi')->controller(StudentMaterialController::class)->gro
     Route::post('/{id}/selesai', 'complete')->name('student.materials.complete');
 });
 Route::get('/siswa/dashboard', [SiswaUjianController::class, 'dashboard'])->name('student.dashboard');
+Route::post('/siswa/ganti-kelas', [StudentAccessController::class, 'switchClass'])->name('student.class.switch');
 Route::post('/ujian/ganti-identitas', [SiswaUjianController::class, 'gantiIdentitas'])->name('ujian.identitas.ganti');
 Route::get('/ujian/nilai', [SiswaUjianController::class, 'nilai'])->name('ujian.nilai');
 Route::get('/ujian/{attempt}/selesai', [SiswaUjianController::class, 'selesaiView'])->name('ujian.selesai.view');
@@ -83,6 +84,7 @@ Route::middleware(['auth', 'role:superadmin,admin,guru,pengawas'])
 
         Route::middleware('role:superadmin,admin,guru')->group(function () {
             Route::post('materi/impor-kuis', [MaterialController::class, 'importQuiz'])->name('materi.quiz.import');
+            Route::patch('materi/{materi}/buka-kuis', [MaterialController::class, 'releaseQuiz'])->name('materi.quiz.release');
             Route::resource('materi', MaterialController::class)->except(['index', 'show']);
         });
         Route::resource('materi', MaterialController::class)->only(['index', 'show']);
@@ -102,6 +104,7 @@ Route::middleware(['auth', 'role:superadmin,admin,guru,pengawas'])
         Route::patch('/ujian/{ujian}/soal/{soal}', [UjianController::class, 'updateSoal'])->name('ujian.soal.update');
 
         Route::get('/siswa', [SiswaController::class, 'index'])->name('siswa.index');
+        Route::get('/siswa/{id}', [SiswaController::class, 'show'])->whereNumber('id')->name('siswa.show');
         Route::get('/siswa/{id}/foto', [SiswaController::class, 'photo'])->whereNumber('id')->name('siswa.photo');
     });
 
@@ -120,7 +123,13 @@ Route::middleware(['auth', 'role:superadmin,admin'])
         Route::post('/siswa/pendaftaran/{registration}/setujui', [SiswaController::class, 'approve'])->name('siswa.approve');
         Route::post('/siswa/pendaftaran/{registration}/kirim-ulang', [SiswaController::class, 'resendActivation'])->middleware('throttle:10,1')->name('siswa.resend');
         Route::post('/siswa/pendaftaran/{registration}/email', [SiswaController::class, 'addEmail'])->name('siswa.email');
+        Route::delete('/siswa/pendaftaran/{registration}', [SiswaController::class, 'destroyPendingRegistration'])->name('siswa.registration.destroy');
+        Route::delete('/siswa/aktivasi', [SiswaController::class, 'dismissAllActivations'])->name('siswa.activation.clear');
+        Route::delete('/siswa/aktivasi/{registration}', [SiswaController::class, 'dismissActivation'])->name('siswa.activation.dismiss');
+        Route::patch('/siswa/aktivasi/{registration}', [SiswaController::class, 'restoreActivation'])->name('siswa.activation.restore');
         Route::post('/siswa', [SiswaController::class, 'store'])->name('siswa.store');
+        Route::delete('/siswa/hapus-massal', [SiswaController::class, 'destroyMany'])->name('siswa.destroyMany');
+        Route::delete('/siswa/{id}', [SiswaController::class, 'destroy'])->whereNumber('id')->name('siswa.destroy');
     });
 
 Route::middleware('auth')->group(function () {
