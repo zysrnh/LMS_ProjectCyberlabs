@@ -1,0 +1,64 @@
+<x-admin-layout>
+    <x-slot:title>Materi</x-slot:title>
+    <form class="lesson-space space-y-5" method="post" enctype="multipart/form-data"
+          action="{{ $item->exists ? route('admin.materi.update',$item) : route('admin.materi.store') }}">
+        @csrf
+        @if($item->exists) @method('PUT') @endif
+        <div class="flex items-center gap-3">
+            <a class="lesson-btn !px-3" href="{{ $item->exists ? route('admin.materi.show',$item) : route('admin.materi.index') }}" aria-label="Kembali"><x-admin-icon name="next" class="rotate-180"/></a>
+            <h1 class="text-2xl font-bold">{{ $item->exists ? 'Edit materi' : 'Tambah materi' }}</h1>
+        </div>
+        @if($errors->any())
+            <ul role="alert" class="rounded-xl bg-red-50 p-4 text-red-700">
+                @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+            </ul>
+        @endif
+        <section class="lesson-card space-y-4">
+            <h2 class="text-lg font-semibold">Kelas dan bab</h2>
+            @include('admin.materi.fields')
+            <div class="grid gap-3 sm:grid-cols-2">
+                <div>
+                    <label for="chapter">Bab</label>
+                    <input class="lesson-input" required maxlength="120" name="chapter" id="chapter" placeholder="Contoh, Bab 1 – Statistika" value="{{ old('chapter',$item->chapter) }}">
+                </div>
+                <div>
+                    <label for="subchapter">Subbab <span class="text-slate-500">(opsional)</span></label>
+                    <input class="lesson-input" maxlength="120" name="subchapter" id="subchapter" placeholder="Contoh, 1.1 Penyajian data" value="{{ old('subchapter',$item->subchapter) }}">
+                </div>
+            </div>
+        </section>
+        <section class="lesson-card space-y-4">
+            <div>
+                <h2 class="text-lg font-semibold">Isi materi</h2>
+                <p class="text-slate-500">Isi setidaknya satu dari teks, video YouTube, atau lampiran.</p>
+            </div>
+            <div>
+                <label for="title">Judul materi</label>
+                <input class="lesson-input" required name="title" maxlength="180" id="title" placeholder="Contoh, Membaca diagram batang" value="{{ old('title',$item->title) }}">
+            </div>
+            <div>
+                <label for="body">Teks materi</label>
+                <textarea class="lesson-input" name="body" rows="6" id="body" maxlength="100000" placeholder="Tulis penjelasan atau petunjuk belajar di sini">{{ old('body',$item->body) }}</textarea>
+            </div>
+            <div>
+                <label for="youtube">Tautan YouTube</label>
+                <input class="lesson-input" type="url" name="youtube" id="youtube" placeholder="https://youtu.be/…" value="{{ old('youtube',$item->youtube_id ? 'https://youtu.be/'.$item->youtube_id : '') }}">
+            </div>
+            <div x-data="{ names: [] }">
+                <label for="uploads" class="cursor-pointer rounded-xl border border-dashed border-blue-300 bg-blue-50/50 px-4 py-5 text-center text-blue-700 transition hover:bg-blue-50 focus-within:ring-2">
+                    + Pilih lampiran
+                    <input class="sr-only" type="file" multiple name="uploads[]" id="uploads" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.ppt,.pptx,.xls,.xlsx" @change="names = Array.from($el.files, file => file.name)">
+                    <span class="mt-1 block text-xs font-normal text-slate-500">PDF, JPG, PNG, WebP, Word, Excel, PowerPoint · Maks. 8 file, 10 MB per file</span>
+                </label>
+                <p class="break-words text-blue-700" x-text="names.join(' · ')" aria-live="polite"></p>
+                @foreach($item->files ?? [] as $id => $file)
+                    <label class="break-words pt-2"><input type="checkbox" class="mr-2 rounded text-red-600" name="remove[]" value="{{ $id }}"> Hapus {{ $file['name'] }}</label>
+                @endforeach
+            </div>
+        </section>
+        <div class="flex flex-wrap justify-end gap-3">
+            <button class="lesson-btn" name="status" value="draft">{{ $item->published_at ? 'Kembalikan ke draf' : 'Simpan draf' }}</button>
+            <button class="lesson-btn primary" name="status" value="published">{{ $item->published_at ? 'Simpan perubahan' : 'Terbitkan' }}</button>
+        </div>
+    </form>
+</x-admin-layout>

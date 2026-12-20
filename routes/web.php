@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HasilUjianController;
+use App\Http\Controllers\Admin\MaterialController;
 use App\Http\Controllers\Admin\PaketController;
 use App\Http\Controllers\Admin\SiswaController;
 use App\Http\Controllers\Admin\StaffController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Admin\UjianController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiswaUjianController;
 use App\Http\Controllers\StudentAccessController;
+use App\Http\Controllers\StudentMaterialController;
 use App\Http\Controllers\StudentProfileController;
 use App\Http\Middleware\EnsureExamsOpen;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +36,13 @@ Route::prefix('siswa')->name('student.')->controller(StudentAccessController::cl
 Route::get('/siswa/profil/foto', [StudentProfileController::class, 'photo'])->name('student.photo');
 Route::get('/siswa/profil', [StudentProfileController::class, 'edit'])->name('student.profile');
 Route::patch('/siswa/profil', [StudentProfileController::class, 'update'])->name('student.profile.update');
+Route::prefix('siswa/materi')->controller(StudentMaterialController::class)->group(function () {
+    Route::get('/', 'index')->name('student.materials');
+    Route::get('/{id}', 'show')->name('student.materials.show');
+    Route::get('/{id}/file/{file}', 'file')->name('student.materials.file');
+    Route::post('/{id}/halaman', 'page')->name('student.materials.page');
+    Route::post('/{id}/selesai', 'complete')->name('student.materials.complete');
+});
 Route::get('/siswa/dashboard', [SiswaUjianController::class, 'dashboard'])->name('student.dashboard');
 Route::post('/ujian/ganti-identitas', [SiswaUjianController::class, 'gantiIdentitas'])->name('ujian.identitas.ganti');
 Route::get('/ujian/nilai', [SiswaUjianController::class, 'nilai'])->name('ujian.nilai');
@@ -69,6 +78,12 @@ Route::middleware(['auth', 'role:superadmin,admin,guru,pengawas'])
     ->name('admin.')
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::middleware('role:superadmin,admin,guru')->group(function () {
+            Route::resource('materi', MaterialController::class)->except(['index', 'show']);
+        });
+        Route::resource('materi', MaterialController::class)->only(['index', 'show']);
+        Route::get('materi/{materi}/file/{file}', [MaterialController::class, 'file'])->name('materi.file');
 
         Route::get('/hasil', [HasilUjianController::class, 'index'])->name('hasil.index');
         Route::get('/hasil/export', [HasilUjianController::class, 'export'])->name('hasil.export');

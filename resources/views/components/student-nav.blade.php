@@ -3,7 +3,7 @@
     @foreach ($items as [$route, $label, $icon])
         @php
             $locked = $icon === 'lock';
-            $active = request()->routeIs($route);
+            $active = request()->routeIs($route === 'student.materials' ? 'student.materials*' : $route);
         @endphp
         <a @if ($locked) role="link" aria-disabled="true" @else href="{{ route($route) }}" @endif
             @if ($active) aria-current="page" @endif

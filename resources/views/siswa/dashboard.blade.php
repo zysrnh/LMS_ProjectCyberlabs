@@ -1,26 +1,18 @@
 <x-siswa-dashboard :siswa="$siswa" title="Dashboard Siswa" :exams-open="$examsOpen">
     <div class="space-y-4 text-navy-900">
-        <h1 class="text-2xl font-bold tracking-tight">Dashboard Siswa</h1>
-        <section class="relative isolate flex items-center overflow-hidden rounded-3xl border border-blue-100 bg-[#e9f3ff] p-5 sm:p-8">
-            <div class="relative z-10 w-full sm:w-[49%] lg:w-[44%]">
-                <p class="text-sm font-semibold text-[#1860C3]">{{ $siswa->kelas->paket->nama }} · {{ $siswa->kelas->nama }}</p>
-                <h2 class="mt-2 break-words text-2xl font-bold tracking-tight sm:text-3xl">Halo, {{ $profileSummary['nickname'] ?? str($siswa->name)->before(' ') }}!</h2>
-                @if (!empty($profileSummary['missing']))
-                    <a href="{{ route('student.profile') }}" class="group mt-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#1860C3] transition hover:text-blue-900">
-                        Lengkapi profil kamu, yuk!
-                        <span class="font-semibold tabular-nums">{{ $profileSummary['filled'] }}/{{ $profileSummary['total'] }}</span>
-                        <x-admin-icon name="next" class="h-4 w-4 transition motion-safe:group-hover:translate-x-0.5"/>
-                    </a>
-                @else
-                    <p class="mt-2 max-w-xl text-sm leading-relaxed text-slate-600">Pilih materi sesuai kelasmu dan lanjutkan belajar di LMS CSBI.</p>
-                @endif
-                <a class="mt-4 flex w-fit min-h-11 items-center gap-3 rounded-xl bg-[#1860C3] px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 motion-safe:active:scale-95"
-                   href="{{ rtrim(config('services.lms.url'), '/') }}/#course" target="_blank" rel="noopener">
-                    <x-admin-icon name="paket"/> Buka materi di LMS <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
-                </a>
+        <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pb-1">
+            <div class="min-w-0">
+                <h1 class="break-words text-2xl font-bold tracking-tight sm:text-[27px]">Halo, {{ $profileSummary['nickname'] ?? str($siswa->name)->before(' ') }}!</h1>
+                <p class="mt-1 text-sm text-slate-500">{{ $siswa->kelas->paket->nama }} · {{ $siswa->kelas->nama }}</p>
             </div>
-            <img src="{{ asset('images/dashboard-siswa.webp') }}" alt="" class="absolute right-3 hidden h-[92%] w-[47%] object-contain object-right sm:block lg:w-[55%]">
-        </section>
+            @if (!empty($profileSummary['missing']))
+                <a href="{{ route('student.profile') }}" class="group inline-flex min-h-10 items-center gap-1.5 text-[13px] font-medium text-[#1860C3] transition hover:text-blue-900">
+                    Lengkapi profil kamu, yuk!
+                    <span class="font-semibold tabular-nums">{{ $profileSummary['filled'] }}/{{ $profileSummary['total'] }}</span>
+                    <x-admin-icon name="next" class="h-4 w-4 transition motion-safe:group-hover:translate-x-0.5"/>
+                </a>
+            @endif
+        </header>
 
         @foreach ($ongoing as $attempt)
             <a href="{{ route('ujian.kerjakan', $attempt) }}" class="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900 transition hover:bg-amber-100">
@@ -30,7 +22,13 @@
             </a>
         @endforeach
 
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-4 md:grid-cols-3">
+            <a href="{{ rtrim(config('services.lms.url'), '/') }}/#course" target="_blank" rel="noopener"
+               class="flex items-center gap-4 rounded-2xl border border-[#E0EBF7] bg-white p-5 transition hover:border-blue-300 motion-safe:hover:-translate-y-0.5">
+                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-700"><x-admin-icon name="paket" class="h-6 w-6"/></span>
+                <span><strong class="block">Materi belajar</strong><span class="text-[13px] text-slate-600">Buka materi di LMS</span></span>
+                <svg class="ml-auto shrink-0 text-blue-500" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+            </a>
             <a @if ($examsOpen) href="{{ route('ujian.mapel') }}" @else role="link" aria-disabled="true" @endif
                class="flex items-center gap-4 rounded-2xl border border-[#E0EBF7] bg-white p-5 transition {{ $examsOpen ? 'hover:border-blue-300 motion-safe:hover:-translate-y-0.5' : 'cursor-not-allowed' }}">
                 <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl {{ $examsOpen ? 'bg-violet-50 text-violet-600' : 'bg-amber-50 text-amber-700' }}">

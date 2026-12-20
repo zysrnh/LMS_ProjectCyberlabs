@@ -1,0 +1,176 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Models\LearningMaterial;
+use App\Models\MataPelajaran;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
+
+class MaterialController
+{
+    public function __construct(private AdminData $data) {}
+
+    private function packages(): Builder
+    {
+        return $this->data->packages()->whereIn('nama', ['Paket A', 'Paket B', 'Paket C']);
+    }
+
+    private function materials(): Builder
+    {
+        return LearningMaterial::whereHas('kelas', fn (Builder $q) => $q->whereIn('paket_id', $this->packages()->select('id')));
+    }
+
+    private function options(): array
+    {
+        return [
+            'groups' => $this->packages()->with('kelas:id,paket_id,nama')->orderBy('nama')->get(['id', 'nama']),
+            'subjects' => MataPelajaran::orderBy('nama')->get()->map(fn (MataPelajaran $subject): array => ['label' => $subject->nama, 'value' => $subject->id])->all(),
+        ];
+    }
+
+    public function index(Request $request): View
+    {
+        $request->validate(['paket_id' => 'nullable|integer', 'kelas_id' => 'nullable|integer', 'mata_pelajaran_id' => 'nullable|integer', 'q' => 'nullable|string|max:150', 'status' => 'nullable|in:draft,published']);
+        $items = $this->materials()->with(['kelas.paket', 'subject'])
+            ->when($request->integer('paket_id'), fn (Builder $q, int $id) => $q->whereHas('kelas', fn (Builder $class) => $class->where('paket_id', $id)))
+            ->when($request->integer('kelas_id'), fn (Builder $q, int $id) => $q->where('kelas_id', $id))
+            ->when($request->integer('mata_pelajaran_id'), fn (Builder $q, int $id) => $q->where('mata_pelajaran_id', $id))
+            ->when($request->status === 'draft', fn (Builder $q) => $q->whereNull('published_at'))
+            ->when($request->status === 'published', fn (Builder $q) => $q->whereNotNull('published_at'))
+            ->when($request->filled('q'), fn (Builder $q) => $q->whereAny(['title', 'chapter', 'subchapter'], 'like', '%'.$request->q.'%'))
+            ->orderBy('kelas_id')->orderBy('mata_pelajaran_id')->orderBy('chapter')->orderBy('subchapter')->orderBy('id')
+            ->paginate(12)->withQueryString();
+
+        return view('admin.materi.index', $this->options() + compact('items'));
+    }
+
+    public function create(): View
+    {
+        return view('admin.materi.form', $this->options() + ['item' => new LearningMaterial]);
+    }
+
+    public function edit(int $materi): View
+    {
+        return view('admin.materi.form', $this->options() + ['item' => $this->materials()->findOrFail($materi)]);
+    }
+
+    public function show(int $materi): View
+    {
+        return view('admin.materi.show', ['item' => $this->materials()->findOrFail($materi)]);
+    }
+
+    public function file(int $materi, string $file): StreamedResponse
+    {
+        return $this->materials()->findOrFail($materi)->attachment($file);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        return $this->save($request, new LearningMaterial);
+    }
+
+    public function update(Request $request, int $materi): RedirectResponse
+    {
+        return $this->save($request, $this->materials()->findOrFail($materi));
+    }
+
+    private function save(Request $request, LearningMaterial $item): RedirectResponse
+    {
+        $data = $request->validate([
+            'paket_id' => 'required|integer',
+            'kelas_id' => 'required|integer',
+            'mata_pelajaran_id' => 'required|integer|exists:mata_pelajaran,id',
+            'chapter' => 'required|string|max:120',
+            'subchapter' => 'nullable|string|max:120',
+            'title' => 'required|string|max:180',
+            'body' => 'nullable|string|max:100000',
+            'youtube' => 'nullable|string|max:500|url:https',
+            'status' => 'required|in:draft,published',
+            'uploads' => 'nullable|array|max:8',
+            'uploads.*' => 'required|file|extensions:pdf,jpg,jpeg,png,webp,doc,docx,ppt,pptx,xls,xlsx|mimes:pdf,jpg,jpeg,png,webp,doc,docx,ppt,pptx,xls,xlsx|max:10240',
+            'remove' => 'nullable|array|max:8',
+            'remove.*' => 'uuid',
+        ], [
+            'required' => ':attribute wajib diisi.',
+            'youtube.url' => 'Gunakan tautan YouTube yang diawali https://.',
+            'uploads.*.extensions' => 'Ekstensi file tidak didukung.',
+            'uploads.*.mimes' => 'Pilih PDF, gambar JPG, PNG, WebP, atau dokumen Word, Excel, dan PowerPoint.',
+            'uploads.*.max' => 'Ukuran tiap file maksimal 10 MB.',
+        ], ['title' => 'Judul', 'chapter' => 'Bab', 'kelas_id' => 'Kelas', 'paket_id' => 'Paket', 'mata_pelajaran_id' => 'Mata pelajaran']);
+        if (! $this->packages()->whereKey($data['paket_id'])->whereHas('kelas', fn (Builder $q) => $q->whereKey($data['kelas_id']))->exists()) {
+            throw ValidationException::withMessages(['kelas_id' => 'Pilih kelas yang sesuai dengan paket.']);
+        }
+        $video = null;
+        if ($request->filled('youtube')) {
+            if (! preg_match('~^https://(?:(?:www\.|m\.)?youtube\.com/(?:watch\?(?:[^#]*&)?v=|shorts/|embed/)|youtu\.be/)([\w-]{11})(?:[?&#].*)?$~iD', $data['youtube'], $match)) {
+                throw ValidationException::withMessages(['youtube' => 'Gunakan tautan video YouTube yang valid.']);
+            }
+            $video = $match[1];
+        }
+
+        $uploads = $request->file('uploads', []);
+        $removed = array_intersect_key($item->files ?? [], array_flip($data['remove'] ?? []));
+        $files = array_diff_key($item->files ?? [], $removed);
+        if (! $files && ! $uploads && ! $video && ! $request->filled('body')) {
+            throw ValidationException::withMessages(['body' => 'Tambahkan teks, video YouTube, atau file materi.']);
+        }
+        if (count($files) + count($uploads) > 8) {
+            throw ValidationException::withMessages(['uploads' => 'Satu materi bisa memuat hingga 8 file.']);
+        }
+
+        $added = [];
+        try {
+            foreach ($uploads as $upload) {
+                $path = $upload->store('materi', 'local');
+                if (! $path) {
+                    throw ValidationException::withMessages(['uploads' => 'File tidak berhasil disimpan. Coba lagi.']);
+                }
+                $added[] = $path;
+                $files[(string) Str::uuid()] = ['path' => $path, 'name' => $upload->getClientOriginalName(), 'type' => $upload->getMimeType()];
+            }
+            DB::transaction(function () use ($item, $request, $data, $video, $files): void {
+                if ($item->exists) {
+                    $current = $this->materials()->lockForUpdate()->findOrFail($item->id);
+                    if ($current->files !== $item->files) {
+                        throw ValidationException::withMessages(['uploads' => 'Lampiran berubah. Muat ulang halaman lalu coba lagi.']);
+                    }
+                } else {
+                    $item->created_by = $request->user()->id;
+                }
+                $item->fill($request->only(['kelas_id', 'mata_pelajaran_id', 'chapter', 'subchapter', 'title', 'body']));
+                $item->youtube_id = $video;
+                $item->files = $files;
+                $item->published_at = $data['status'] === 'published' ? ($item->published_at ?? now()) : null;
+                $item->save();
+            });
+        } catch (Throwable $error) {
+            Storage::disk('local')->delete($added);
+            throw $error;
+        }
+        Storage::disk('local')->delete(array_column($removed, 'path'));
+
+        return to_route('admin.materi.show', $item)->with('status', $item->published_at ? 'Materi sudah diterbitkan.' : 'Draf materi tersimpan.');
+    }
+
+    public function destroy(int $materi): RedirectResponse
+    {
+        $files = DB::transaction(function () use ($materi): array {
+            $item = $this->materials()->lockForUpdate()->findOrFail($materi);
+            $item->delete();
+
+            return $item->files;
+        });
+        Storage::disk('local')->delete(array_column($files,'path'));
+
+        return to_route('admin.materi.index')->with('status', 'Materi sudah dihapus.');
+    }
+}

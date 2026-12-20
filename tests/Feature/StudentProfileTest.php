@@ -29,7 +29,7 @@ class StudentProfileTest extends TestCase
         $this->get('/siswa/profil')->assertRedirect(route('student.login'));
         $this->withSession(['siswa_id' => $user->id])->patch('/siswa/profil', $profile)->assertRedirect(route('student.login'));
         $this->post('/siswa/masuk', ['name' => $user->name, 'pin' => '012345'])->assertRedirect(route('student.dashboard'));
-        $this->get('/siswa/dashboard')->assertOk()->assertSee('6/8')->assertSee('Lengkapi profil kamu, yuk!');
+        $this->get('/siswa/dashboard')->assertOk()->assertDontSee('dashboard-siswa.webp')->assertSee('6/8')->assertSee('Lengkapi profil kamu, yuk!');
         $this->get('/siswa/profil')->assertOk()->assertSee('wali@example.test')->assertSee('081234567890');
         $this->patch('/siswa/profil', ['photo' => UploadedFile::fake()->create('bad.txt', 10)] + $profile)->assertSessionHasErrors('photo');
         $this->patch('/siswa/profil', ['photo' => UploadedFile::fake()->image('face.png')] + $profile)->assertSessionHasNoErrors();

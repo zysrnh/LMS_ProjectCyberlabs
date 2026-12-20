@@ -3,6 +3,7 @@
 @php
     $navItems = [
         ['student.dashboard', 'Beranda', 'dashboard'],
+        ['student.materials', 'Materi', 'paket'],
         ['ujian.mapel', 'Ujian', $examsOpen ? 'ujian' : 'lock'],
         ['ujian.nilai', 'Nilai', 'hasil'],
     ];

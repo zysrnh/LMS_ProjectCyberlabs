@@ -14,7 +14,7 @@
             'C' => ['SMA', '10–12', 'Lanjutkan pendidikan setelah SMP atau Paket B untuk mempersiapkan diri ke jenjang kuliah atau dunia kerja.'],
         ];
         $questions = [
-            'Bagaimana cara mengakses materi?' => 'Pilih “Mulai belajar” untuk membuka portal belajar CSBI. Setelah disetujui, aktifkan akun dengan kode dari email. Masuk dengan nama lengkap dan PIN, lalu pilih “Buka materi di LMS”.',
+            'Bagaimana cara mengakses materi?' => 'Pilih “Mulai belajar” untuk membuka portal belajar CSBI. Setelah disetujui, aktifkan akun dengan kode dari email. Masuk dengan nama lengkap dan PIN, lalu pilih “Materi belajar”.',
             'Apakah saya bisa belajar lewat HP?' => 'Bisa. Buka portal belajar melalui browser di HP, tablet, atau komputer dengan koneksi internet.',
             'Bagaimana cara mengikuti ujian?' => 'Pilih “Portal siswa” di menu Masuk. Setelah masuk dengan nama lengkap dan PIN, pilih “Ujian” di dashboard siswa. Jika terkunci, tunggu sampai admin membuka akses.',
             'Kapan nilai ujian bisa dilihat?' => 'Nilai bisa kamu lihat di halaman nilai setelah guru atau admin memublikasikan hasil ujian.',

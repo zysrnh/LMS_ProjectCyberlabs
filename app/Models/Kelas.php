@@ -22,6 +22,12 @@ class Kelas extends Model
         return $this->hasMany(Ujian::class, 'kelas_id');
     }
 
+    public function publishedMaterials(): HasMany
+    {
+        return $this->hasMany(LearningMaterial::class, 'kelas_id')->whereNotNull('published_at')
+            ->orderBy('mata_pelajaran_id')->orderBy('chapter')->orderBy('subchapter')->orderBy('id');
+    }
+
     public function siswa(): HasMany
     {
         return $this->hasMany(User::class, 'kelas_id');

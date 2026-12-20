@@ -16,7 +16,7 @@
         $user = auth()->user();
         $sections = [
             'Utama' => ['dashboard' => 'Dashboard', 'siswa' => 'Daftar Siswa'],
-            'Akademik' => ['paket' => 'Paket & Kelas', 'ujian' => 'Ujian & Soal', 'hasil' => 'Hasil Ujian'],
+            'Akademik' => ['paket' => 'Paket & Kelas', 'materi' => 'Materi', 'ujian' => 'Ujian & Soal', 'hasil' => 'Hasil Ujian'],
         ];
         if ($user->isGuru()) {
             unset($sections['Akademik']['paket']);
@@ -145,7 +145,7 @@
                     </a>
                 @endforeach
                 <button type="button" @click="mobile = true" aria-controls="admin-menu" :aria-expanded="mobile"
-                        @class(['active' => request()->routeIs('admin.paket.*', 'admin.staff.*')])>
+                        @class(['active' => request()->routeIs('admin.paket.*', 'admin.staff.*', 'admin.materi.*')])>
                     <span><x-admin-icon name="menu"/></span>Menu
                 </button>
             </nav>

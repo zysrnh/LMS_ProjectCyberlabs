@@ -124,6 +124,10 @@ class SiswaUjianController extends Controller
 
         return view('siswa.dashboard', [
             'siswa' => $siswa,
+            'lessons' => $siswa->registration?->hasPinSession()
+                ? $siswa->kelas->publishedMaterials()->with(['subject', 'progress' => fn ($query) => $query->where('user_id', $siswa->id)])
+                    ->get(['id', 'title', 'chapter', 'subchapter', 'mata_pelajaran_id'])
+                : collect(),
             'profileSummary' => $siswa->registration?->profileSummary(),
             'ongoing' => $ongoing,
             'published' => $activity->where('is_published', true)->count(),

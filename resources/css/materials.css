@@ -1,0 +1,11 @@
+.lesson-space { color: #192957; font-size: 14px; min-width: 0; }
+.lesson-card { padding: clamp(16px, 2vw, 26px); border: 1px solid #dfeafa; background: white; border-radius: 18px; }
+.lesson-space label { display: block; font-weight: 500; margin-bottom: 6px; }
+.lesson-space .lesson-input { width: 100%; border: 1px solid #dce6f5; border-radius: 12px; padding: 10px 14px; min-height: 44px; font-size: 14px; line-height: 22px; transition: border-color .18s, box-shadow .18s; }
+.lesson-space .lesson-input:focus { border-color: #1860c3; outline: none; box-shadow: 0 0 0 3px #1860c319; }
+.lesson-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 17px; color: #1659b6; background: #eef5ff; border-radius: 12px; font-weight: 600; transition: background .18s, transform .18s, box-shadow .18s; }
+.lesson-btn.primary { background: #1860c3; color: white; }
+.lesson-btn:hover { background: #e0edff; transform: translateY(-1px); }
+.lesson-btn.primary:hover { background: #104fa9; box-shadow: 0 4px 14px #1860c326; }
+.lesson-btn:active { transform: scale(.98); }
+@media (prefers-reduced-motion: reduce) { .lesson-btn { transition: none; transform: none !important; } }
