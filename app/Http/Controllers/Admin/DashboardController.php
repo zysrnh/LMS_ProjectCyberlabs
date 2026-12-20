@@ -3,16 +3,29 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ExamAccess;
 use App\Models\Paket;
 use App\Models\Soal;
 use App\Models\StudentRegistration;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
     public function __construct(private AdminData $data) {}
+
+    public function updateExamAccess(Request $request): RedirectResponse
+    {
+        $request->validate(['open' => ['required', 'boolean']]);
+        $open = $request->boolean('open');
+        ExamAccess::setOpen($open);
+
+        return to_route('admin.dashboard')->with('status', $open
+            ? 'Akses ujian semua paket dibuka.'
+            : 'Akses ujian semua paket ditutup.');
+    }
 
     public function index(Request $request): View
     {

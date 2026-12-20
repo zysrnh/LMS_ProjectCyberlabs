@@ -19,14 +19,14 @@
                 Ujian {{ $attempt->ujian->mataPelajaran->nama }} ({{ $attempt->ujian->kelas->nama }}) telah selesai dan tercatat untuk {{ $siswa->name }}.
             </p>
 
-            @if ($hasPendingVideo)
+            @if ($hasPendingVideo && \App\Models\ExamAccess::isOpen())
                 <div class="mb-5 rounded-xl border border-[#FFD6B3] bg-[#FFF6E8] p-3.5 text-[13px] text-[#9A5300]">
                     Masih ada tugas video yang belum diupload. Kamu bisa mengunggahnya menyusul lewat menu <strong>Nilai</strong> sebelum dinilai guru.
                 </div>
             @endif
 
             <div class="flex flex-wrap items-center justify-center gap-3">
-                @if ($hasPendingVideo)
+                @if ($hasPendingVideo && \App\Models\ExamAccess::isOpen())
                     <a
                         href="{{ route('ujian.nilai') }}"
                         class="inline-flex h-[42px] items-center justify-center rounded-xl border border-[#1860C3] bg-[#EEF5FC] px-5 text-[13.5px] font-semibold text-[#1860C3] transition hover:bg-[#1860C3] hover:text-white"
@@ -35,10 +35,10 @@
                     </a>
                 @endif
                 <a
-                    href="{{ route('ujian.mapel') }}"
+                    href="{{ route('student.dashboard') }}"
                     class="inline-flex h-[42px] items-center justify-center rounded-xl bg-[#1860C3] px-5 text-[13.5px] font-semibold text-white transition hover:bg-[#3D80CB]"
                 >
-                    Kembali ke daftar mapel
+                    Kembali ke dashboard siswa
                 </a>
             </div>
         </div>

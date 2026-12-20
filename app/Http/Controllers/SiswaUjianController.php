@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Attempt;
+use App\Models\ExamAccess;
 use App\Models\Jawaban;
 use App\Models\OpsiSoal;
 use App\Models\Paket;
@@ -83,9 +84,10 @@ class SiswaUjianController extends Controller
         if (! $entry) {
             session()->forget(['student_pin_id', 'student_activation']);
         }
+        session()->regenerate(true);
         session(['siswa_id' => $siswa->id]);
 
-        return redirect()->route('ujian.mapel');
+        return to_route('student.dashboard');
     }
 
     public function gantiIdentitas(): RedirectResponse
@@ -98,6 +100,35 @@ class SiswaUjianController extends Controller
         }
 
         return redirect()->route('ujian.identitas');
+    }
+
+    public function dashboard(): View|RedirectResponse
+    {
+        $siswa = $this->currentSiswa();
+        if (! $siswa || ! $siswa->kelas_id) {
+            return to_route('student.login');
+        }
+
+        $siswa->load('kelas.paket');
+        $activity = Attempt::where('user_id', $siswa->id)
+            ->whereHas('ujian', fn ($query) => $query->where('kelas_id', $siswa->kelas_id))
+            ->with('ujian.mataPelajaran')
+            ->latest('updated_at')->get();
+        foreach ($activity->where('status', 'berlangsung') as $attempt) {
+            if ($attempt->ends_at && now()->gte($attempt->ends_at)) {
+                $this->finalizeAttempt($attempt);
+                $attempt->refresh();
+            }
+        }
+        $ongoing = $activity->where('status', 'berlangsung');
+
+        return view('siswa.dashboard', [
+            'siswa' => $siswa,
+            'ongoing' => $ongoing,
+            'published' => $activity->where('is_published', true)->count(),
+            'recent' => $activity->whereNotNull('submitted_at')->take(4),
+            'examsOpen' => ExamAccess::isOpen(),
+        ]);
     }
 
     public function mapel(): View|RedirectResponse

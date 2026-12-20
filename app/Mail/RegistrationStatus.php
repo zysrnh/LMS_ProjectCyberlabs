@@ -14,7 +14,7 @@ class RegistrationStatus extends Mailable
     {
         return new Envelope(subject: $this->approved
             ? 'Kode aktivasi akun siswa PKBM CSBI'
-            : 'Pendaftaran siswa PKBM CSBI diterima');
+            : 'Pendaftaran siswa PKBM CSBI menunggu persetujuan admin');
     }
 
     public function content(): Content

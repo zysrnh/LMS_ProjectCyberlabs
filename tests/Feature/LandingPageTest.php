@@ -17,13 +17,17 @@ class LandingPageTest extends TestCase
         $page = $this->get('/')
             ->assertOk()
             ->assertViewIs('landing')
-            ->assertSeeInOrder(['Portal siswa', 'Ikuti ujian', 'Guru, admin, dan pengawas', 'Daftar siswa baru'])
+            ->assertSeeInOrder(['Portal siswa', 'Guru, admin, dan pengawas', 'Daftar siswa baru'])
             ->assertDontSee('Guru dan admin ujian')
             ->assertSee(route('student.login'))
             ->assertSee('https://lms.example.test/#course')
             ->assertSee(route('register'))
             ->assertSee(route('login'))
             ->assertSee(route('ujian.identitas'));
+
+        $menu = str($page->getContent())->between('id="login-options"', '</header>');
+        $this->assertStringContainsString('Portal siswa', (string) $menu);
+        $this->assertStringNotContainsString('Ikuti ujian', (string) $menu);
 
         foreach (['Paket A', 'Paket B', 'Paket C'] as $name) {
             $page->assertSee(route('ujian.identitas', ['paket' => $name]));

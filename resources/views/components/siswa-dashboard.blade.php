@@ -1,29 +1,25 @@
-@props(['siswa', 'title' => 'Dashboard Ujian'])
+@props(['siswa', 'title' => 'Dashboard Ujian', 'examsOpen' => true])
 
 @php
     $navItems = [
-        ['route' => 'ujian.mapel', 'match' => 'ujian.mapel', 'label' => 'Dashboard Ujian', 'icon' => 'dashboard'],
-        ['route' => 'ujian.nilai', 'match' => 'ujian.nilai', 'label' => 'Nilai', 'icon' => 'nilai'],
+        ['student.dashboard', 'Beranda', 'dashboard'],
+        ['ujian.mapel', 'Ujian', $examsOpen ? 'ujian' : 'lock'],
+        ['ujian.nilai', 'Nilai', 'hasil'],
     ];
-
-    $today = now()->locale('id');
+    $examPage = request()->routeIs('ujian.mapel');
+    $today = now('Asia/Jakarta')->locale('id');
     $monthStart = $today->copy()->startOfMonth();
     $daysInMonth = $today->daysInMonth;
     $leadingBlanks = $monthStart->dayOfWeekIso - 1;
     $initial = strtoupper(mb_substr($siswa->name, 0, 1));
 
-    $doneUjianIds = \App\Models\Attempt::where('user_id', $siswa->id)
-        ->whereIn('status', ['selesai', 'menunggu_penilaian'])
-        ->pluck('ujian_id');
-
-    $upcomingExams = \App\Models\Ujian::with('mataPelajaran')
-        ->where('kelas_id', $siswa->kelas_id)
-        ->where('is_active', true)
-        ->whereNotIn('id', $doneUjianIds)
-        ->orderBy('urutan')
-        ->orderBy('id')
-        ->take(3)
-        ->get();
+    if ($examPage) {
+        $upcomingExams = \App\Models\Ujian::with('mataPelajaran')
+            ->where('kelas_id', $siswa->kelas_id)->where('is_active', true)->whereHas('soal')
+            ->whereDoesntHave('attempts', fn ($query) => $query->where('user_id', $siswa->id)
+                ->whereIn('status', ['selesai', 'menunggu_penilaian']))
+            ->orderBy('urutan')->orderBy('id')->take(3)->get();
+    }
 @endphp
 
 <x-siswa-layout>
@@ -40,11 +36,11 @@
             }
         }"
         @mousemove.window="mx = ($event.clientX / window.innerWidth - 0.5) * 20; my = ($event.clientY / window.innerHeight - 0.5) * 20"
-        class="flex min-h-screen flex-col bg-[#F7F9FC] lg:h-screen lg:flex-row lg:overflow-hidden"
+        class="student-shell flex min-h-screen flex-col bg-[#F7F9FC] lg:h-screen lg:flex-row lg:overflow-hidden"
     >
         {{-- Header mobile --}}
         <header class="border-b border-[#E5ECF6] bg-white px-4 py-3 lg:hidden">
-            <div class="mb-3 flex items-center justify-between">
+            <div class="flex items-center justify-between">
                 <div class="inline-flex items-center">
                     <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-9 w-auto object-contain">
                 </div>
@@ -55,19 +51,7 @@
                     </button>
                 </form>
             </div>
-            <nav class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex gap-2">
-                    @foreach ($navItems as $item)
-                        <a
-                            href="{{ route($item['route']) }}"
-                            class="rounded-lg px-2.5 py-1 text-[13px] font-medium transition {{ request()->routeIs($item['match']) ? 'bg-[#EEF5FC] text-[#1860C3]' : 'text-gray-600 hover:bg-[#F7F9FC] hover:text-[#1860C3]' }}"
-                        >
-                            {{ $item['label'] }}
-                        </a>
-                    @endforeach
-                </div>
-                <span class="truncate text-[12px] text-gray-500">{{ $siswa->name }}</span>
-            </nav>
+            <x-student-nav :items="$navItems" mobile/>
         </header>
 
         {{-- Sidebar desktop putih bersih (collapsible + animasi smooth) --}}
@@ -112,36 +96,11 @@
                     </button>
                 </div>
 
-                <nav class="space-y-1">
-                    @foreach ($navItems as $item)
-                        @php $isActive = request()->routeIs($item['match']); @endphp
-                        <a
-                            href="{{ route($item['route']) }}"
-                            title="{{ $item['label'] }}"
-                            :class="sidebarCollapsed ? 'justify-center px-0' : 'px-3.5'"
-                            class="relative flex items-center gap-3 rounded-xl py-2.5 text-[14px] transition-all duration-200 {{ $isActive ? 'bg-[#EEF5FC] font-semibold text-[#1860C3]' : 'font-medium text-gray-600 hover:bg-[#F7F9FC] hover:text-[#1860C3]' }}"
-                        >
-                            @if ($isActive)
-                                <span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#1860C3]"></span>
-                            @endif
-
-                            @if ($item['icon'] === 'dashboard')
-                                <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
-                                </svg>
-                            @else
-                                <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/>
-                                </svg>
-                            @endif
-
-                            <span x-show="!sidebarCollapsed" x-transition.opacity.duration.150ms class="truncate whitespace-nowrap">{{ $item['label'] }}</span>
-                        </a>
-                    @endforeach
-                </nav>
+                <x-student-nav :items="$navItems"/>
             </div>
 
-            <div class="space-y-3">
+            <div class="relative space-y-3">
+                @if ($examPage)
                 <div
                     x-show="!sidebarCollapsed"
                     x-transition.opacity.duration.150ms
@@ -153,6 +112,9 @@
                     </p>
                 </div>
 
+                @else
+                    <div x-show="!sidebarCollapsed" class="side-art"><x-school-art/></div>
+                @endif
                 <div class="border-t border-[#E5ECF6] pt-3">
                     <form method="POST" action="{{ route('ujian.identitas.ganti') }}">
                         @csrf
@@ -253,16 +215,16 @@
                 </div>
             </div>
 
-            <div class="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col lg:min-h-0">
+            <div class="relative z-10 flex w-full flex-1 flex-col lg:min-h-0">
                 <div class="mb-4 flex shrink-0 items-center justify-between">
                     <div class="text-[13px] font-medium text-gray-500">
                         {{ $today->translatedFormat('l, d F Y') }}
                     </div>
-                    <div class="flex items-center gap-2 xl:hidden">
+                    <div class="flex min-w-0 items-center gap-2 {{ $examPage ? 'xl:hidden' : '' }}">
                         <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#EEF5FC] text-[13px] font-semibold text-[#1860C3]">
                             {{ $initial }}
                         </span>
-                        <span class="text-[13px] font-medium text-gray-800">{{ $siswa->name }}</span>
+                        <span class="max-w-[32vw] truncate text-[13px] font-medium text-gray-800">{{ $siswa->name }}</span>
                     </div>
                 </div>
 
@@ -274,8 +236,9 @@
             </div>
         </main>
 
+        @if ($examPage)
         {{-- Right panel --}}
-        <aside class="hidden w-[280px] shrink-0 flex-col justify-between gap-3.5 border-l border-[#E5ECF6] bg-white p-4 xl:flex xl:h-full xl:overflow-hidden">
+        <aside class="hidden w-[280px] shrink-0 flex-col justify-between gap-3.5 border-l border-[#E5ECF6] bg-white p-4 xl:flex xl:h-full xl:overflow-y-auto">
             {{-- Profile --}}
             <div class="flex flex-col items-center rounded-2xl bg-[#F7F9FC] p-3 text-center">
                 <div class="flex h-11 w-11 items-center justify-center rounded-full bg-[#71A9DB]/25 text-[18px] font-semibold text-[#1860C3]">
@@ -345,5 +308,6 @@
                 </div>
             </div>
         </aside>
+        @endif
     </div>
 </x-siswa-layout>

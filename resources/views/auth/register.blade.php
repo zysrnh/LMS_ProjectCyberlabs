@@ -14,8 +14,8 @@
             @elseif (session('notification_sent') === false)
                 <p class="mb-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Email konfirmasi belum terkirim. Data sudah tersimpan dan tidak perlu dikirim ulang.</p>
             @endif
-            <a href="{{ route('landing') }}" class="{{ $primary }}">Kembali ke beranda</a>
-            <a href="{{ route('student.activate') }}" class="mt-4 block text-center text-sm font-semibold text-[#1860C3]">Sudah punya kode? Aktifkan akun</a>
+            <a href="{{ route('student.activate') }}" class="{{ $primary }}">Sudah punya kode? Aktifkan akun</a>
+            <a href="{{ route('landing') }}" class="mt-4 block text-center text-sm font-semibold text-slate-600">Kembali ke beranda</a>
         @else
             <h1 class="text-2xl font-semibold">Pendaftaran siswa</h1>
             <p class="mb-6 mt-1 text-sm text-gray-600">Setelah admin menyetujui pendaftaran, kode aktivasi akan dikirim ke email siswa atau wali.</p>

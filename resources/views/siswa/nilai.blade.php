@@ -1,4 +1,5 @@
-<x-siswa-dashboard :siswa="$siswa" title="Nilai">
+@php $examsOpen = \App\Models\ExamAccess::isOpen(); @endphp
+<x-siswa-dashboard :siswa="$siswa" title="Nilai" :exams-open="$examsOpen">
     <div
         x-data="{
             activeAttempt: null,
@@ -67,7 +68,7 @@
         <div class="mb-4 shrink-0">
             <h1 class="text-[22px] font-semibold text-navy-900 sm:text-[24px]">Nilai &amp; Tugas Video</h1>
             <p class="mt-0.5 text-[13px] text-gray-500">
-                Nilai tampil setelah disetujui guru. Video praktik bisa diupload menyusul sebelum dinilai.
+                Nilai tampil setelah disetujui guru. {{ $examsOpen ? 'Video praktik bisa diunggah sebelum dinilai.' : 'Unggahan video ditutup sementara.' }}
             </p>
         </div>
 
@@ -98,7 +99,7 @@
                                 ];
                             })->values();
                             $uploadedCount = $videoPayload->whereNotNull('file_url')->count();
-                            $canUploadLate = $attempt->status === 'menunggu_penilaian' && $videoSoals->isNotEmpty();
+                            $canUploadLate = $examsOpen && $attempt->status === 'menunggu_penilaian' && $videoSoals->isNotEmpty();
                         @endphp
                         <tr class="h-[52px] transition duration-150 hover:bg-[#F7F9FC]">
                             <td class="px-4 py-2.5 font-medium text-gray-900">

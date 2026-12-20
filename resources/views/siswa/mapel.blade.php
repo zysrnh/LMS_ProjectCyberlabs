@@ -1,7 +1,4 @@
-<x-siswa-dashboard :siswa="$siswa" :title="session('student_pin_id') ? 'Portal siswa' : 'Dashboard Ujian'">
-    @if (session('student_pin_id'))
-        <a class="mb-4 inline-flex items-center gap-3 rounded-xl bg-[#1860C3] px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-800" href="{{ rtrim(config('services.lms.url'), '/') }}/#course" target="_blank" rel="noopener">Buka materi di LMS <span aria-hidden="true">↗</span></a>
-    @endif
+<x-siswa-dashboard :siswa="$siswa" title="Dashboard Ujian">
     @php
         $totalMapel = $ujianList->count();
         $berlangsungCount = $ujianList->filter(fn ($u) => ($attempts->get($u->id)?->status ?? null) === 'berlangsung')->count();

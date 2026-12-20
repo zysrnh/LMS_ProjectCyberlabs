@@ -19,6 +19,24 @@
             <h1 class="text-2xl font-bold tracking-tight sm:text-[27px]">Halo, {{ auth()->user()->name }}!</h1>
             <p class="mt-1 text-sm text-slate-500">Ringkasan kegiatan belajar di PKBM CSBI</p>
         </div>
+        @if (auth()->user()->isAdmin())
+            @php $open = \App\Models\ExamAccess::isOpen(); @endphp
+            <form method="POST" action="{{ route('admin.exams.access') }}" class="admin-card flex flex-wrap items-center gap-3">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="open" value="{{ $open ? 0 : 1 }}">
+                <span class="grid h-11 w-11 place-items-center rounded-xl {{ $open ? 'bg-teal-50 text-teal-700' : 'bg-amber-50 text-amber-800' }}">
+                    <x-admin-icon :name="$open ? 'ujian' : 'lock'"/>
+                </span>
+                <div class="min-w-0 flex-auto">
+                    <h2>Akses ujian <span class="text-sm {{ $open ? 'text-teal-700' : 'text-amber-800' }}">{{ $open ? 'Terbuka' : 'Terkunci' }}</span></h2>
+                    <p class="mt-1 text-xs text-slate-600">Semua paket · Ujian yang sudah dimulai tetap bisa diselesaikan sampai waktunya habis.</p>
+                </div>
+                <button class="min-h-11 rounded-xl px-5 text-sm font-semibold transition motion-safe:active:scale-95 {{ $open ? 'border border-red-200 bg-red-50 text-red-700 hover:bg-red-100' : 'bg-[#1860C3] text-white hover:bg-blue-800' }}">
+                    {{ $open ? 'Tutup ujian' : 'Buka ujian' }}
+                </button>
+            </form>
+        @endif
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:gap-5">
             @foreach ($cards as [$key, $label, $color, $bg])
                 <div class="admin-card flex flex-wrap items-center gap-3 xl:gap-4">

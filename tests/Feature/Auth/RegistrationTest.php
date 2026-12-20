@@ -80,31 +80,50 @@ class RegistrationTest extends TestCase
     {
         [$entry, $data] = $this->approved();
         $login = ['name' => 'siswa  contoh', 'pin' => '012345'];
-        $this->get('/siswa/masuk')->assertOk();
-        $this->get('/siswa/aktivasi')->assertOk();
+        $this->get('/siswa/masuk')->assertOk()->assertSee('Pertama kali masuk?')->assertDontSee('Kirim ulang')->assertDontSee(route('student.resend'));
+        $this->get('/siswa/aktivasi')->assertOk()->assertSee(route('student.resend'))->assertSee('Minta bantuan admin');
         $this->post('/ujian/identitas', $data)->assertRedirect(route('student.activate'))->assertSessionMissing('siswa_id');
         $this->post('/siswa/pin', $login)->assertRedirect(route('student.activate'));
-        $this->post('/siswa/aktivasi', ['phone' => '0811111111'] + $data)->assertSessionHasErrors('name')->assertSessionMissing('_old_input.activation_code');
-        $this->post('/siswa/aktivasi', ['phone' => '+6281234567890'] + $data)->assertRedirect(route('student.pin'));
+        $this->assertMatchesRegularExpression('/^[0-9]{12}$/', $data['activation_code']);
+        $this->post('/siswa/aktivasi', ['activation_code' => '000000000000'])->assertSessionHasErrors('activation_code')->assertSessionMissing('_old_input.activation_code');
+        $this->post('/siswa/aktivasi', ['activation_code' => $data['activation_code']])->assertRedirect(route('student.pin'));
         $this->get('/siswa/pin')->assertOk();
-        $this->post('/siswa/aktivasi', $data)->assertSessionHasErrors('name');
+        $this->post('/siswa/aktivasi', ['activation_code' => $data['activation_code']])->assertSessionHasErrors('activation_code');
         $this->post('/siswa/pin', $login)->assertSessionHasErrors('pin')->assertSessionMissing('_old_input.pin');
-        $this->post('/siswa/pin', $login + ['pin_confirmation' => '012345'])->assertSessionHas('siswa_id', $entry->student_id);
+        $this->post('/siswa/pin', $login + ['pin_confirmation' => '012345'])->assertRedirect(route('student.dashboard'))->assertSessionHas('siswa_id', $entry->student_id);
         $this->assertNotSame('012345', $entry->refresh()->pin_hash);
-        $this->get('/ujian/mapel')->assertOk()->assertSee('Buka materi');
+        $this->get('/siswa/dashboard')->assertOk()->assertSee('Buka materi')->assertSee(route('ujian.mapel'));
+        $this->get('/ujian/mapel')->assertOk()->assertDontSee('Buka materi');
         $this->post('/ujian/ganti-identitas')->assertSessionMissing('siswa_id')->assertSessionMissing('student_pin_id');
         $this->post('/ujian/identitas', $data)->assertRedirect(route('student.login'));
         $this->post('/siswa/kirim-ulang', $data)->assertSessionHasErrors('name');
         $this->post('/siswa/masuk', ['pin' => '222222'] + $login)->assertSessionHasErrors('name')->assertSessionMissing('siswa_id');
-        $this->post('/siswa/masuk', $login)->assertSessionHas('student_pin_id', $entry->student_id);
+        $this->post('/siswa/masuk', $login)->assertRedirect(route('student.dashboard'))->assertSessionHas('student_pin_id', $entry->student_id);
         Mail::assertSentCount(2);
+    }
+
+    public function test_code_alone_selects_the_correct_registration_and_limits_guesses(): void
+    {
+        [$entry, $data] = $this->approved();
+        $other = $entry->replicate();
+        $other->email = 'second@example.test';
+        $other->student_id = User::factory()->create(['name' => $entry->name, 'role' => 'siswa'])->id;
+        $other->activation_hash = StudentRegistration::activationHash('000000123456');
+        $other->save();
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->post('/siswa/aktivasi', ['activation_code' => '000000000000'])->assertSessionHasErrors('activation_code');
+        }
+        $this->post('/siswa/aktivasi', ['activation_code' => $data['activation_code']])->assertSessionMissing('student_activation');
+        $this->travel(6)->minutes();
+        $this->post('/siswa/aktivasi', ['activation_code' => '0000 0012 3456'])->assertSessionHas('student_activation.id', $other->id);
+        $this->assertNull($entry->refresh()->email_verified_at);
     }
 
     public function test_same_name_never_logs_in_to_an_ambiguous_account(): void
     {
         [$entry, $data] = $this->approved();
         $pin = '095623';
-        $entry->forceFill(['pin_hash' => bcrypt($pin)])->save();
+        $entry->forceFill(['pin_hash' => bcrypt($pin), 'activation_hash' => null, 'activation_expires_at' => null])->save();
         $other = $entry->replicate();
         $other->email = 'other@example.test';
         $other->student_id = User::factory()->create(['name' => $entry->name, 'role' => 'siswa'])->id;
@@ -115,13 +134,48 @@ class RegistrationTest extends TestCase
         $this->post('/siswa/masuk', $credentials)->assertSessionHas('siswa_id', $entry->student_id);
     }
 
+    public function test_admin_can_retry_after_smtp_rejects_activation(): void
+    {
+        $this->post('/register', $this->application());
+        $entry = StudentRegistration::sole();
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $original = Mail::getFacadeRoot();
+        Mail::swap(\Mockery::mock(\Illuminate\Mail\MailManager::class));
+        Mail::shouldReceive('to')->once()->andReturnSelf();
+        Mail::shouldReceive('send')->once()->andThrow(new \RuntimeException('550 User account has sent too many emails'));
+        $this->post(route('admin.siswa.approve', $entry))
+            ->assertSessionHas('registrationError', fn ($message) => str_contains($message, 'batas kirim'));
+        $this->assertNotNull($entry->refresh()->student_id);
+        $this->assertNull($entry->activation_hash);
+        $this->get('/admin/siswa')->assertOk()->assertSee('Kirim ulang kode');
+        Mail::swap($original);
+        Mail::fake();
+        $this->post(route('admin.siswa.resend', $entry))->assertSessionHas('status');
+        Mail::assertSent(RegistrationStatus::class, fn ($mail) => $mail->approved && $mail->hasTo($entry->email));
+        $this->assertNotNull($entry->refresh()->activation_hash);
+        $this->post(route('admin.siswa.resend', $entry))->assertSessionHas('registrationError');
+        Mail::assertSentCount(1);
+    }
+
     public function test_expired_code_and_resend_limits(): void
     {
         [$entry, $data] = $this->approved();
         $this->travel(16)->minutes();
-        $this->post('/siswa/aktivasi', $data)->assertSessionHasErrors('name');
-        $this->post('/siswa/kirim-ulang', $data)->assertRedirect(route('student.activate'));
-        $this->post('/siswa/kirim-ulang', $data)->assertSessionHasErrors('phone');
+        $this->post('/siswa/aktivasi', ['activation_code' => $data['activation_code']])->assertSessionHasErrors('activation_code');
+        $this->post('/siswa/kirim-ulang', ['name' => $data['name'], 'phone' => $data['phone']])->assertRedirect(route('student.activate'))->assertSessionHas('status');
+        $requested = $entry->refresh()->activation_requested_at;
+        $this->assertNotNull($requested);
+        $this->travel(2)->seconds();
+        $this->post('/siswa/kirim-ulang', $data)->assertSessionHas('status');
+        $this->assertTrue($requested->equalTo($entry->refresh()->activation_requested_at));
+        Mail::assertSentCount(2);
+        $this->actingAs(User::factory()->create(['role' => 'guru']));
+        $this->post(route('admin.siswa.resend', $entry))->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $this->get('/admin/siswa')->assertOk()->assertSee('Minta kode baru');
+        $this->post(route('admin.siswa.resend', $entry))->assertSessionHas('status');
+        $this->assertNull($entry->refresh()->activation_requested_at);
+        auth()->logout();
         Mail::assertSentCount(3);
         $data['activation_code'] = Mail::sent(RegistrationStatus::class)->last()->code;
         $this->post('/siswa/aktivasi', $data)->assertRedirect(route('student.pin'));

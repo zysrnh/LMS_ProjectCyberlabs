@@ -49,14 +49,13 @@ class StudentAccessController extends Controller
         if (! $login) {
             $rules['phone'] = ['required', 'string', 'regex:/^\+?[0-9]{9,15}$/'];
         }
-        if ($action !== 'resend') {
-            $rules[$login ? 'pin' : 'activation_code'] = ['required', 'string', 'regex:/^[0-9]{6}$/'];
+        if ($login) {
+            $rules['pin'] = ['required', 'string', 'regex:/^[0-9]{6}$/'];
         }
         $request->validate($rules, [
             'name.*' => 'Isi nama lengkap sesuai pendaftaran.',
             'phone.*' => 'Masukkan nomor WhatsApp saat daftar tanpa spasi.',
             'pin.*' => 'Masukkan PIN 6 digit.',
-            'activation_code.*' => 'Masukkan kode 6 digit dari email.',
         ]);
 
         $name = $request->string('name')->squish()->toString();
@@ -68,51 +67,69 @@ class StudentAccessController extends Controller
 
         $matches = $this->candidates($name)
             ->when($login, fn ($q) => $q->whereNotNull('pin_hash'), fn ($q) => $q->whereNull('pin_hash'))
-            ->get()->filter(function ($entry) use ($request, $login, $action) {
+            ->get()->filter(function ($entry) use ($request, $login) {
                 if ($login) {
                     return Hash::check($request->input('pin'), $entry->pin_hash);
                 }
 
-                return $this->phone($entry->profile['phone'] ?? '') === $this->phone($request->input('phone'))
-                    && ($action === 'resend' || ($entry->activation_expires_at?->isFuture()
-                        && $entry->activation_hash && Hash::check($request->input('activation_code'), $entry->activation_hash)));
+                return $this->phone($entry->profile['phone'] ?? '') === $this->phone($request->input('phone'));
             });
 
         if ($matches->count() !== 1) {
             throw ValidationException::withMessages(['name' => $login
                 ? 'Nama atau PIN tidak cocok. Jika baru disetujui, aktifkan akun dulu.'
-                : 'Periksa nama, nomor WhatsApp, dan persetujuan admin. Gunakan kode terbaru yang masih berlaku.']);
+                : 'Cek nama dan nomor WhatsApp saat daftar. Permintaan hanya bisa diajukan setelah admin menyetujui pendaftaran.']);
         }
-        if ($action !== 'resend') {
+        if ($login) {
             RateLimiter::clear($key);
         }
 
         return $matches->first();
     }
 
-    public function resend(Request $request): RedirectResponse
+    public function requestActivation(Request $request): RedirectResponse
     {
         $entry = $this->matchIdentity($request, 'resend');
-        $key = 'student:send:'.$entry->id;
-        if (RateLimiter::tooManyAttempts($key, 1)) {
-            return back()->withInput($request->only('name', 'phone'))->withErrors(['phone' => 'Tunggu satu menit sebelum meminta kode lagi.']);
-        }
-        RateLimiter::hit($key, 60);
+        $created = StudentRegistration::whereKey($entry->id)->whereNotNull('student_id')
+            ->whereNull('pin_hash')->whereNull('activation_requested_at')
+            ->update(['activation_requested_at' => now()]);
 
-        return to_route('student.activate')->withInput($request->only('name', 'phone'))->with('status', $entry->sendStatus()
-            ? 'Kode baru dikirim. Cek kotak masuk atau folder spam.'
-            : 'Kode belum terkirim. Hubungi admin CSBI.');
+        return to_route('student.activate')->withInput($request->only('name', 'phone'))
+            ->with('status', $created
+                ? 'Permintaanmu sudah masuk ke admin CSBI. Cek email setelah admin mengirim kode baru.'
+                : 'Permintaanmu masih menunggu admin. Kamu tidak perlu mengajukannya lagi.');
     }
 
     public function identify(Request $request): RedirectResponse
     {
-        $entry = $this->matchIdentity($request, 'activate');
+        $key = 'student:activate:'.$request->ip();
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            throw ValidationException::withMessages(['activation_code' => 'Coba lagi dalam '.RateLimiter::availableIn($key).' detik.']);
+        }
+
+        $code = $request->validate([
+            'activation_code' => ['required', 'string', 'max:20', 'regex:/^[0-9 -]+$/'],
+        ], ['activation_code.*' => 'Masukkan 12 angka dari email CSBI.'])['activation_code'];
+        $code = str_replace([' ', '-'], '', $code);
+        $hash = StudentRegistration::activationHash($code);
+        $matches = StudentRegistration::where('activation_hash', $hash)
+            ->where('activation_expires_at', '>', now())->whereNull('pin_hash')
+            ->whereHas('student', fn ($q) => $q->where('role', 'siswa'))->limit(2)->get();
+        if (strlen($code) !== 12 || $matches->count() !== 1) {
+            RateLimiter::hit($key, 300);
+            throw ValidationException::withMessages(['activation_code' => 'Kode salah atau sudah kedaluwarsa. Cek email terbaru atau minta bantuan admin.']);
+        }
+
+        $entry = $matches->first();
         $grant = bin2hex(random_bytes(32));
         $updated = StudentRegistration::whereKey($entry->id)->whereNull('pin_hash')
             ->where('activation_hash', $entry->activation_hash)->where('activation_expires_at', '>', now())
-            ->update(['activation_hash' => hash('sha256', $grant), 'activation_expires_at' => null,
+            ->update(['activation_hash' => hash('sha256', $grant), 'activation_expires_at' => null, 'activation_requested_at' => null,
                 'email_verified_at' => now()]);
-        abort_unless($updated, 409);
+        if (! $updated) {
+            throw ValidationException::withMessages(['activation_code' => 'Kode sudah tidak berlaku. Cek email terbaru.']);
+        }
+        RateLimiter::clear($key);
         $request->session()->regenerate(true);
         $request->session()->put('student_activation', [
             'id' => $entry->id, 'token' => $grant, 'expires' => now()->addMinutes(10)->timestamp,
@@ -174,6 +191,6 @@ class StudentAccessController extends Controller
         session()->forget('student_activation');
         session(['student_pin_id' => $entry->student_id, 'siswa_id' => $entry->student_id]);
 
-        return to_route('ujian.mapel');
+        return to_route('student.dashboard');
     }
 }

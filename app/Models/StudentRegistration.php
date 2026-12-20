@@ -5,18 +5,19 @@ namespace App\Models;
 use App\Mail\RegistrationStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 
 class StudentRegistration extends Model
 {
+    public bool $sendingLimitReached = false;
+
     protected $fillable = ['name', 'email', 'kelas_id', 'profile', 'email_verified_at'];
 
     protected $hidden = ['profile', 'pin_hash', 'activation_hash'];
 
     protected function casts(): array
     {
-        return ['profile' => 'encrypted:array', 'email_verified_at' => 'datetime', 'activation_expires_at' => 'datetime'];
+        return ['profile' => 'encrypted:array', 'email_verified_at' => 'datetime', 'activation_expires_at' => 'datetime', 'activation_requested_at' => 'datetime'];
     }
 
     public function kelas(): BelongsTo
@@ -34,8 +35,14 @@ class StudentRegistration extends Model
         return $this->email ?? ($this->profile['notification_email'] ?? null);
     }
 
+    public static function activationHash(string $code): string
+    {
+        return hash_hmac('sha256', 'student-activation:'.$code, config('app.key'));
+    }
+
     public function sendStatus(): ?bool
     {
+        $this->sendingLimitReached = false;
         $recipient = $this->notificationEmail();
         if (! $recipient) {
             return null;
@@ -47,10 +54,13 @@ class StudentRegistration extends Model
 
         $code = null;
         if ($this->student_id) {
-            $code = (string) random_int(100000, 999999);
+            do {
+                $code = (string) random_int(100000000000, 999999999999);
+                $hash = static::activationHash($code);
+            } while (static::where('activation_hash', $hash)->exists());
             $updated = static::whereKey($this->id)->whereNull('pin_hash')
                 ->where('student_id', $this->student_id)->where('activation_hash', $this->activation_hash)
-                ->update(['activation_hash' => Hash::make($code), 'activation_expires_at' => now()->addMinutes(15)]);
+                ->update(['activation_hash' => $hash, 'activation_expires_at' => now()->addMinutes(15)]);
             if (! $updated) {
                 return false;
             }
@@ -61,6 +71,12 @@ class StudentRegistration extends Model
 
             return true;
         } catch (\Exception $exception) {
+            if (isset($hash)) {
+                // A failed resend must not invalidate a previously delivered code.
+                static::whereKey($this->id)->whereNull('pin_hash')->where('activation_hash', $hash)
+                    ->update(['activation_hash' => $this->activation_hash, 'activation_expires_at' => $this->activation_expires_at]);
+            }
+            $this->sendingLimitReached = str_contains(strtolower($exception->getMessage()), 'too many emails');
             report($exception);
 
             return false;

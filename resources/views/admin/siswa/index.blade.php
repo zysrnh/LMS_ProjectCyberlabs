@@ -30,20 +30,42 @@
             $modalKelasOpts = $kelasList->map(fn ($k) => ['value' => (string) $k->id, 'label' => ($k->paket?->nama ? $k->paket->nama . ' — ' : '') . $k->nama])->all();
         @endphp
 
-        @foreach ($missingEmails as $entry)
-            <form class="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-blue-100 bg-white p-4 text-sm" method="POST" action="{{ route('admin.siswa.email', $entry) }}">
-                @csrf
-                <div class="flex-1"><strong>{{ $entry->name }}</strong><p>Sudah disetujui. Lengkapi email untuk aktivasi.</p></div>
-                <input type="email" name="notification_email" required maxlength="255" aria-label="Email siswa atau wali" placeholder="Email siswa atau wali" class="w-full rounded-xl border-blue-100 text-sm sm:w-auto">
-                <button class="rounded-xl bg-[#1860C3] px-4 py-3 font-semibold text-white transition hover:bg-blue-800">Kirim kode aktivasi</button>
-            </form>
-        @endforeach
         @if (session('registrationError'))
             <p role="alert" class="mb-4 rounded-xl bg-red-50 p-3 text-sm text-danger">{{ session('registrationError') }}</p>
         @endif
         @if ($errors->approval->any())
             <p role="alert" class="mb-4 rounded-xl bg-red-50 p-3 text-sm text-danger">{{ $errors->approval->first() }}</p>
         @endif
+        @if ($awaitingActivation?->total())
+            <section class="mb-5 rounded-2xl border border-blue-100 bg-white p-5">
+                <h2 class="mb-3 text-base font-semibold text-navy-900">Sudah disetujui, belum membuat PIN ({{ $awaitingActivation->total() }})</h2>
+                @foreach ($awaitingActivation as $entry)
+                    @php $recipient = $entry->notificationEmail(); @endphp
+                    <form class="flex flex-wrap items-center gap-3 border-t border-slate-100 py-3 text-sm" method="POST"
+                          action="{{ route($recipient ? 'admin.siswa.resend' : 'admin.siswa.email', $entry) }}">
+                        @csrf
+                        <div class="min-w-0 flex-auto">
+                            @if ($entry->activation_requested_at)
+                                <span class="mb-1 flex w-fit items-center gap-1.5 rounded-lg bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-900">
+                                    <x-admin-icon name="clock" class="h-4 w-4"/>
+                                    Minta kode baru · {{ $entry->activation_requested_at->timezone('Asia/Jakarta')->format('d/m H.i') }} WIB
+                                </span>
+                            @endif
+                            <strong>{{ $entry->name }}</strong>
+                            <p class="break-all text-slate-600">{{ $recipient ?: 'Lengkapi email untuk aktivasi.' }}</p>
+                        </div>
+                        @unless ($recipient)
+                            <input type="email" name="notification_email" required maxlength="255" aria-label="Email siswa atau wali" placeholder="Email siswa atau wali" class="w-full rounded-xl border-blue-100 text-sm sm:w-auto">
+                        @endunless
+                        <button class="rounded-xl bg-[#1860C3] px-4 py-3 font-semibold text-white transition hover:bg-blue-800 motion-safe:active:scale-95">
+                            {{ $recipient ? 'Kirim ulang kode' : 'Kirim kode aktivasi' }}
+                        </button>
+                    </form>
+                @endforeach
+                <x-admin-pagination :pages="$awaitingActivation"/>
+            </section>
+        @endif
+
         @if ($pending && $pending->total())
             <section id="registrations" data-paged-list aria-live="polite" class="mb-5 rounded-2xl border border-[#E5ECF6] bg-white p-5 text-sm text-navy-900">
                 <h2 class="flex items-center gap-2.5 pb-4 text-base font-semibold">

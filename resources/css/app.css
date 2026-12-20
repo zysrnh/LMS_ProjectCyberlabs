@@ -68,3 +68,19 @@
     --success: #2E9E6B;
     --danger: #D64545;
 }
+
+html:has(.student-shell), .student-shell * { scrollbar-width: none; }
+html:has(.student-shell)::-webkit-scrollbar, .student-shell *::-webkit-scrollbar { display: none; }
+.student-toolbar {
+    position: fixed; z-index: 35; inset: auto 0 0; background: white;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+    border-top: 1px solid #e0ebf7; box-shadow: 0 -6px 24px #15356a09;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+}
+.student-toolbar a { min-height: 52px; }
+@media (max-width: 1023px) {
+    .student-shell { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .student-shell * { animation: none !important; transition: none !important; }
+}

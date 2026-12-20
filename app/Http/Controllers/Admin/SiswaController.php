@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -81,10 +82,11 @@ class SiswaController extends Controller
             ->withQueryString();
 
         return view('admin.siswa.index', [
-            'missingEmails' => $request->user()->isAdmin() && $stage === 'paket'
-                ? StudentRegistration::whereNotNull('student_id')->whereNull('pin_hash')->whereNull('email')
-                    ->get()->reject(fn ($entry) => $entry->notificationEmail())
-                : collect(),
+            'awaitingActivation' => $request->user()->isAdmin() && $stage === 'paket'
+                ? StudentRegistration::whereNotNull('student_id')->whereNull('pin_hash')
+                    ->orderByRaw('CASE WHEN activation_requested_at IS NULL THEN 1 ELSE 0 END')
+                    ->orderBy('activation_requested_at')->latest('id')->paginate(5, ['*'], 'aktivasi')->withQueryString()
+                : null,
             'pending' => $request->user()->isAdmin() && $stage === 'paket'
                 ? StudentRegistration::with('kelas.paket')->whereNull('student_id')->oldest()->paginate(5, ['*'], 'pendaftaran')->withQueryString()
                 : null,
@@ -105,6 +107,35 @@ class SiswaController extends Controller
         ]);
     }
 
+    public function resendActivation(StudentRegistration $registration): RedirectResponse
+    {
+        abort_unless($registration->student_id && ! $registration->pin_hash && $registration->notificationEmail(), 409);
+        $key = 'student:send:'.$registration->id;
+        if (RateLimiter::tooManyAttempts($key, 1)) {
+            return back()->with('registrationError', 'Tunggu satu menit sebelum mengirim ulang.');
+        }
+        RateLimiter::hit($key, 60);
+
+        return $this->notifyApproved($registration);
+    }
+
+    private function notifyApproved(StudentRegistration $entry): RedirectResponse
+    {
+        $response = to_route('admin.siswa.index');
+        if ($entry->sendStatus()) {
+            if ($entry->activation_requested_at) {
+                StudentRegistration::whereKey($entry->id)->where('activation_requested_at', $entry->activation_requested_at)
+                    ->update(['activation_requested_at' => null]);
+            }
+
+            return $response->with('status', 'Kode aktivasi sudah dikirim ke email siswa atau wali.');
+        }
+
+        return $response->with('registrationError', $entry->sendingLimitReached
+            ? 'Pendaftaran sudah disetujui. Kode gagal dikirim karena batas kirim email tercapai. Kirim ulang setelah kuota tersedia.'
+            : 'Pendaftaran sudah disetujui. Kode gagal dikirim. Periksa email siswa dan layanan pengirim, lalu kirim ulang.');
+    }
+
     public function addEmail(Request $request, StudentRegistration $registration): RedirectResponse
     {
         $data = $request->validateWithBag('approval', ['notification_email' => ['required', 'email', 'max:255']]);
@@ -116,9 +147,7 @@ class SiswaController extends Controller
             return $registration;
         });
 
-        return $registration->sendStatus()
-            ? back()->with('status', 'Kode aktivasi dikirim.')
-            : back()->with('registrationError', 'Email tersimpan. Minta kode baru dari halaman aktivasi.');
+        return $this->notifyApproved($registration);
     }
 
     public function approve(Request $request, StudentRegistration $registration): RedirectResponse
@@ -164,13 +193,7 @@ class SiswaController extends Controller
             return $result;
         }
 
-        $message = match ($result->sendStatus()) {
-            true => 'Pendaftaran disetujui dan kode aktivasi dikirim.',
-            false => 'Pendaftaran disetujui, tetapi kode aktivasi gagal dikirim.',
-            null => 'Pendaftaran siswa disetujui.',
-        };
-
-        return to_route('admin.siswa.index')->with('status', $message);
+        return $this->notifyApproved($result);
     }
 
     public function downloadTemplate(): BinaryFileResponse

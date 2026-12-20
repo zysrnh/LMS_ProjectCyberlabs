@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\UjianController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiswaUjianController;
 use App\Http\Controllers\StudentAccessController;
+use App\Http\Middleware\EnsureExamsOpen;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'landing')->name('landing');
@@ -20,22 +21,25 @@ Route::prefix('siswa')->name('student.')->controller(StudentAccessController::cl
     Route::middleware('throttle:12,1')->group(function () {
         Route::post('/masuk', 'login');
         Route::post('/aktivasi', 'identify');
-        Route::post('/kirim-ulang', 'resend')->name('resend');
+        Route::post('/kirim-ulang', 'requestActivation')->name('resend');
         Route::post('/pin', 'setPin');
     });
 });
 
-Route::get('/ujian/identitas', [SiswaUjianController::class, 'identitas'])->name('ujian.identitas');
-Route::post('/ujian/identitas', [SiswaUjianController::class, 'simpanIdentitas'])->name('ujian.identitas.simpan');
+Route::get('/siswa/dashboard', [SiswaUjianController::class, 'dashboard'])->name('student.dashboard');
 Route::post('/ujian/ganti-identitas', [SiswaUjianController::class, 'gantiIdentitas'])->name('ujian.identitas.ganti');
-Route::get('/ujian/mapel', [SiswaUjianController::class, 'mapel'])->name('ujian.mapel');
 Route::get('/ujian/nilai', [SiswaUjianController::class, 'nilai'])->name('ujian.nilai');
-Route::post('/ujian/{ujian}/mulai', [SiswaUjianController::class, 'mulai'])->name('ujian.mulai');
-Route::get('/ujian/{attempt}/kerjakan', [SiswaUjianController::class, 'kerjakan'])->name('ujian.kerjakan');
-Route::post('/ujian/{attempt}/simpan', [SiswaUjianController::class, 'simpanJawaban'])->name('ujian.simpan');
-Route::post('/ujian/{attempt}/upload-video', [SiswaUjianController::class, 'uploadVideo'])->name('ujian.uploadVideo');
-Route::post('/ujian/{attempt}/selesai', [SiswaUjianController::class, 'submitUjian'])->name('ujian.submit');
 Route::get('/ujian/{attempt}/selesai', [SiswaUjianController::class, 'selesaiView'])->name('ujian.selesai.view');
+Route::middleware(EnsureExamsOpen::class)->group(function () {
+    Route::get('/ujian/identitas', [SiswaUjianController::class, 'identitas'])->name('ujian.identitas');
+    Route::post('/ujian/identitas', [SiswaUjianController::class, 'simpanIdentitas'])->name('ujian.identitas.simpan');
+    Route::get('/ujian/mapel', [SiswaUjianController::class, 'mapel'])->name('ujian.mapel');
+    Route::post('/ujian/{ujian}/mulai', [SiswaUjianController::class, 'mulai'])->name('ujian.mulai');
+    Route::get('/ujian/{attempt}/kerjakan', [SiswaUjianController::class, 'kerjakan'])->name('ujian.kerjakan');
+    Route::post('/ujian/{attempt}/simpan', [SiswaUjianController::class, 'simpanJawaban'])->name('ujian.simpan');
+    Route::post('/ujian/{attempt}/upload-video', [SiswaUjianController::class, 'uploadVideo'])->name('ujian.uploadVideo');
+    Route::post('/ujian/{attempt}/selesai', [SiswaUjianController::class, 'submitUjian'])->name('ujian.submit');
+});
 
 // Redirect dashboard setelah login Breeze (Admin / Guru)
 Route::get('/dashboard', function () {
@@ -81,11 +85,13 @@ Route::middleware(['auth', 'role:superadmin,admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
+        Route::patch('/akses-ujian', [DashboardController::class, 'updateExamAccess'])->name('exams.access');
         Route::get('/akses', [StaffController::class, 'index'])->name('staff.index');
         Route::post('/akses', [StaffController::class, 'store'])->name('staff.store');
         Route::patch('/akses/{staff}', [StaffController::class, 'update'])->name('staff.update');
         Route::get('/siswa/template', [SiswaController::class, 'downloadTemplate'])->name('siswa.template');
         Route::post('/siswa/pendaftaran/{registration}/setujui', [SiswaController::class, 'approve'])->name('siswa.approve');
+        Route::post('/siswa/pendaftaran/{registration}/kirim-ulang', [SiswaController::class, 'resendActivation'])->middleware('throttle:10,1')->name('siswa.resend');
         Route::post('/siswa/pendaftaran/{registration}/email', [SiswaController::class, 'addEmail'])->name('siswa.email');
         Route::post('/siswa', [SiswaController::class, 'store'])->name('siswa.store');
     });
