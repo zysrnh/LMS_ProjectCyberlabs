@@ -26,29 +26,20 @@
             </div>
         </form>
         <div id="material-list" data-paged-list aria-live="polite">
-            @forelse($items->getCollection()->groupBy(fn ($row) => json_encode([$row->kelas_id,$row->mata_pelajaran_id,$row->chapter])) as $rows)
+            @forelse($items->getCollection()->groupBy(fn ($row) => $row->kelas_id.'-'.$row->mata_pelajaran_id) as $rows)
                 @php($head = $rows->first())
-                <section class="lesson-card mb-4 break-words">
-                    <p class="font-medium text-blue-700">{{ $head->kelas->paket->nama }} · {{ $head->kelas->nama }} · {{ $head->subject->nama }}</p>
-                    <h2 class="mt-1 text-lg font-semibold">{{ $head->chapter }}</h2>
-                    @foreach($rows->groupBy('subchapter') as $sub => $entries)
-                        @if(filled($sub))<h3 class="my-3 font-semibold text-slate-600">{{ $sub }}</h3>@endif
-                        @foreach($entries as $row)
-                            <a href="{{ route('admin.materi.show',$row) }}" class="activity-row group mt-2 flex items-center gap-3 rounded-xl border border-blue-100 p-3 transition hover:border-blue-300 hover:bg-blue-50">
-                                @if($row->cover)
-                                    <img class="h-16 w-12 shrink-0 rounded-md object-cover" loading="lazy" alt="" src="{{ route('admin.materi.file',[$row,'cover']) }}">
-                                @else
-                                    <x-admin-icon name="paket" class="hidden text-blue-600 sm:block"/>
-                                @endif
-                                <div class="min-w-0 flex-1">
-                                    <strong class="text-base font-semibold">{{ $row->title }}</strong>
-                                    <p class="text-xs text-slate-500">{{ implode(' · ',array_filter([$row->body !== null ? 'Teks' : null,$row->youtube_id ? 'YouTube' : null,$row->files ? count($row->files).' file' : null])) }}</p>
-                                </div>
-                                <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $row->published_at ? 'bg-teal-50 text-teal-700' : 'bg-amber-50 text-amber-800' }}">{{ $row->published_at ? 'Terbit' : 'Draf' }}</span>
-                                <x-admin-icon name="next" class="h-4 w-4 text-blue-500 transition group-hover:translate-x-1"/>
+                <section class="mb-6 break-words">
+                    <h2 class="mb-3 flex flex-wrap items-center gap-2 text-lg font-bold">
+                        <x-admin-icon name="paket" class="text-blue-600"/>{{ $head->subject->nama }}
+                        <span class="text-sm font-medium text-slate-500">{{ $head->kelas->paket->nama }} · {{ $head->kelas->nama }}</span>
+                    </h2>
+                    <div class="book-shelf">
+                        @foreach($rows as $row)
+                            <a href="{{ route('admin.materi.show',$row) }}" class="book-card group">
+                                <x-material-card :row="$row" :admin="true"/>
                             </a>
                         @endforeach
-                    @endforeach
+                    </div>
                 </section>
             @empty
                 <div class="lesson-card text-center !py-12">

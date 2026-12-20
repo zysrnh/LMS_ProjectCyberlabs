@@ -7,8 +7,6 @@
 .csbi p { color: #50617c; }
 .csbi svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .csbi :focus-visible { outline: 3px solid #397edd; outline-offset: 4px; }
-html:has(.csbi), .csbi * { scrollbar-width: none; }
-html:has(.csbi)::-webkit-scrollbar, .csbi *::-webkit-scrollbar { display: none; }
 .csbi { padding-bottom: var(--toolbar); }
 .csbi main > section {
     position: relative; isolation: isolate; overflow: clip;

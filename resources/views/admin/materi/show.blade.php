@@ -1,47 +1,60 @@
 <x-admin-layout>
     <x-slot:title>Pratinjau materi</x-slot:title>
     <div class="lesson-space space-y-5 break-words">
-        <div class="flex flex-wrap items-center gap-3">
-            <a class="mr-auto flex items-center gap-2 font-medium text-blue-700 transition hover:-translate-x-1" href="{{ route('admin.materi.index') }}"><x-admin-icon name="next" class="rotate-180"/> Semua materi</a>
-            @unless(auth()->user()->isPengawas())
-                <div x-data="{confirming: false}" @keydown.escape="confirming = false">
-                    <button class="p-2 font-medium text-red-600 hover:underline" @click="confirming = !confirming">Hapus</button>
-                    <form class="mt-2 rounded-xl bg-red-50 p-3 text-red-800" x-cloak x-transition x-show="confirming" action="{{ route('admin.materi.destroy',$item) }}" method="post">
-                        @csrf @method('DELETE')
-                        <p>Hapus materi dan semua lampirannya?</p>
-                        <button type="button" class="mr-3 py-2" @click="confirming = false">Batal</button>
-                        <button class="font-bold">Ya, hapus</button>
-                    </form>
+        <a class="inline-flex min-h-10 items-center gap-2 font-medium text-blue-700 transition hover:-translate-x-1" href="{{ route('admin.materi.index') }}"><x-admin-icon name="next" class="rotate-180"/> Semua materi</a>
+        <article class="lesson-card">
+            <header class="flex flex-wrap items-center gap-4 sm:gap-6">
+                <div class="book-preview"><x-material-cover :row="$item" :admin="true"/></div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                        <span class="text-blue-700">{{ $item->kelas->paket->nama }} · {{ $item->kelas->nama }}</span>
+                        @unless($item->published_at)<span class="text-amber-800">Draf</span>@endunless
+                    </div>
+                    <h1 class="my-1 text-lg font-bold leading-snug sm:text-2xl">{{ $item->title }}</h1>
+                    <p class="text-sm text-slate-600">{{ $item->subject->nama }} · {{ $item->chapter }} @if($item->subchapter) · {{ $item->subchapter }} @endif</p>
                 </div>
-                <a class="lesson-btn primary" href="{{ route('admin.materi.edit',$item) }}">Edit materi</a>
-            @endunless
-        </div>
-        <article class="lesson-card flow-root">
-            @if($item->cover)
-                <img class="float-right mb-3 ml-4 w-20 rounded-xl shadow-sm sm:w-32" alt="Sampul materi" src="{{ route('admin.materi.file',[$item,'cover']) }}">
-            @endif
-            <div class="flex flex-wrap items-center gap-3 font-medium text-blue-700">
-                <span>{{ $item->kelas->paket->nama }} · {{ $item->kelas->nama }} · {{ $item->subject->nama }}</span>
-                <span class="rounded-full px-3 py-1 text-xs {{ $item->published_at ? 'bg-teal-50 text-teal-700' : 'bg-amber-50 text-amber-800' }}">{{ $item->published_at ? 'Terbit' : 'Draf' }}</span>
-            </div>
-            <p class="mt-4 text-slate-500">{{ $item->chapter }} @if($item->subchapter) · {{ $item->subchapter }} @endif</p>
-            <h1 class="mt-1 text-2xl font-bold">{{ $item->title }}</h1>
+                @unless(auth()->user()->isPengawas())
+                    <div class="flex w-full items-center gap-2 sm:w-auto" x-data>
+                        <a class="lesson-btn primary flex-1" href="{{ route('admin.materi.edit',$item) }}">Edit materi</a>
+                        <button class="lesson-btn !bg-red-50 !text-red-700" @click="$refs.remove.showModal()">Hapus</button>
+                        <dialog x-ref="remove" class="m-auto w-[min(90vw,380px)] rounded-2xl p-6 shadow-xl backdrop:bg-slate-900/40">
+                            <form action="{{ route('admin.materi.destroy',$item) }}" method="post">
+                                @csrf @method('DELETE')
+                                <h2 class="text-lg font-bold">Hapus materi?</h2>
+                                <p class="my-4 text-slate-600">Semua lampiran dan progres siswa untuk materi ini juga akan dihapus.</p>
+                                <div class="flex justify-end gap-3">
+                                    <button type="button" class="lesson-btn" @click="$refs.remove.close()">Batal</button>
+                                    <button class="lesson-btn !bg-red-600 !text-white">Ya, hapus</button>
+                                </div>
+                            </form>
+                        </dialog>
+                    </div>
+                @endunless
+            </header>
             @if($item->body !== null)<p class="mt-5 max-w-3xl whitespace-pre-wrap text-base leading-7 text-slate-700">{{ $item->body }}</p>@endif
             @if($item->youtube_id)
                 <iframe class="mt-6 aspect-video w-full max-w-3xl rounded-2xl" title="{{ $item->title }}" src="https://www.youtube-nocookie.com/embed/{{ $item->youtube_id }}" allowfullscreen></iframe>
             @endif
             @if($item->files)
                 <h2 class="mb-3 mt-6 border-t border-blue-100 pt-4 text-lg font-semibold">Lampiran</h2>
-                <div class="grid gap-3 sm:grid-cols-2">
+                <div class="grid gap-3 {{ count($item->files) > 1 ? 'sm:grid-cols-2' : '' }}">
                     @foreach($item->files as $id => $file)
                         @php($url = route('admin.materi.file', [$item,$id]))
-                        <a href="{{ $url }}" class="min-w-0 rounded-xl border border-blue-100 p-4 font-medium text-blue-700 transition hover:bg-blue-50">
+                        @if($file['type'] === 'application/pdf')
+                            <div class="min-w-0">
+                                <x-pdf-reader :url="$url" :file="$file" :item="$item" :file-id="$id" :admin="true"/>
+                                <a class="mt-1 inline-flex min-h-10 items-center text-sm font-medium text-blue-700 hover:underline" href="{{ $url }}" download>↓ Unduh PDF</a>
+                            </div>
+                            @continue
+                        @endif
+                        <a href="{{ $url }}" class="flex min-w-0 items-center gap-3 rounded-xl bg-slate-50 p-3 font-medium transition hover:bg-blue-50" download>
                             @if(str_starts_with($file['type'],'image/'))
-                                <img src="{{ $url }}" alt="" class="mb-3 max-h-64 rounded-lg object-contain">
+                                <img src="{{ $url }}" alt="" class="h-12 w-12 shrink-0 rounded-lg object-cover">
                             @else
-                                <span aria-hidden="true">↓ </span>
+                                <span class="rounded-lg bg-white px-2 py-3 text-xs font-bold text-blue-700 shadow-sm">{{ strtoupper(pathinfo($file['name'], PATHINFO_EXTENSION)) }}</span>
                             @endif
-                            {{ $file['name'] }}
+                            <span class="min-w-0 flex-1">{{ $file['name'] }}</span>
+                            <svg width="20" height="20" class="shrink-0 text-blue-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Unduh"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
                         </a>
                     @endforeach
                 </div>

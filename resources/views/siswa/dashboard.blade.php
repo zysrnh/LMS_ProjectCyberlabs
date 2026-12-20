@@ -52,9 +52,7 @@
         @if($resume)
             @php($last = $resume->progress->first())
             <a href="{{ route('student.materials.show',$resume) }}" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-white p-5 transition hover:border-blue-300">
-                @if($resume->cover)
-                    <img src="{{ route('student.materials.file',[$resume,'cover']) }}" class="h-20 w-14 rounded-lg object-cover shadow-sm" alt="">
-                @endif
+                <x-material-cover :row="$resume" :compact="true"/>
                 <div class="min-w-0 flex-1 break-words">
                     <p class="text-sm text-slate-500">{{ $resume->subject->nama }} · {{ $resume->chapter }} @if($resume->subchapter) · {{ $resume->subchapter }} @endif</p>
                     <strong>{{ $resume->title }}</strong>

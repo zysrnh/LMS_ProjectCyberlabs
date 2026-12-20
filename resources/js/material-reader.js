@@ -46,7 +46,17 @@ export async function readPdf(root) {
             page = number;
             field.value = page;
             area.scrollTo(0, 0);
-            if (!root.open) return;
+            if (!root.open) {
+                root.parentElement.querySelector('[data-open-reader]').addEventListener('click', () => {
+                    page = 0;
+                    render(number);
+                }, { once: true });
+                return;
+            }
+            if (!root.dataset.save) {
+                notice.textContent = 'Pratinjau materi';
+                return;
+            }
             notice.textContent = 'Menyimpan…';
             const response = await fetch(root.dataset.save, {
                 method: 'POST',

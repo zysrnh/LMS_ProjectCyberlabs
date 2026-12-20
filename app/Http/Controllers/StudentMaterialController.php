@@ -54,7 +54,7 @@ class StudentMaterialController implements HasMiddleware
                 'progress' => fn ($query) => $query->where('user_id', $siswa->id)
                     ->withCount(['visits' => fn ($visits) => $visits->whereColumn('material_pages.file_id', 'material_progress.file_id')]),
             ])
-                ->get(['id', 'title', 'chapter', 'subchapter', 'mata_pelajaran_id', 'cover']),
+                ->get(['id', 'title', 'chapter', 'subchapter', 'mata_pelajaran_id', 'cover', 'body', 'youtube_id']),
         ]);
     }
 
@@ -65,7 +65,10 @@ class StudentMaterialController implements HasMiddleware
         $progress = $item->progress()->firstOrCreate(['user_id' => $siswa->id], ['last_opened_at' => now()]);
         $progress->increment('opens', 1, ['last_opened_at' => now()]);
 
-        return view('siswa.material', compact('siswa', 'item', 'progress') + ['examsOpen' => ExamAccess::isOpen()]);
+        $positions = $progress->visits()->latest('updated_at')->latest('id')->get()->unique('file_id')->keyBy('file_id');
+        $positions->put($progress->file_id, $progress);
+
+        return view('siswa.material', compact('siswa', 'item', 'progress', 'positions') + ['examsOpen' => ExamAccess::isOpen()]);
     }
 
     public function file(int $id, string $file): StreamedResponse

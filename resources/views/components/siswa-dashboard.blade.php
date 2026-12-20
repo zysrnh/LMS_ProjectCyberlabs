@@ -142,7 +142,9 @@
 
         {{-- Main content + ornamen terbang pastel --}}
         <main class="relative min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6 lg:flex lg:h-full lg:flex-col lg:overflow-y-auto lg:p-6">
-            {{-- Ornamen background terbang --}}
+            @if (!request()->routeIs('student.dashboard'))
+                <x-student-ornaments/>
+            @else
             <div class="pointer-events-none absolute inset-0 overflow-hidden z-0" aria-hidden="true">
                 <div
                     class="absolute -right-14 -top-14 h-44 w-44 rounded-full bg-[#71A9DB]/15 transition-transform duration-500 ease-out"
@@ -221,6 +223,7 @@
                 </div>
             </div>
 
+            @endif
             <div class="relative z-10 flex w-full flex-1 flex-col lg:min-h-0">
                 <div class="mb-4 flex shrink-0 items-center justify-between">
                     <div class="text-[13px] font-medium text-gray-500">

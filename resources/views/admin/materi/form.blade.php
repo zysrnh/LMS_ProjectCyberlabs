@@ -44,11 +44,11 @@
                 <label for="youtube">Tautan YouTube</label>
                 <input class="lesson-input" type="url" name="youtube" id="youtube" placeholder="https://youtu.be/…" value="{{ old('youtube',$item->youtube_id ? 'https://youtu.be/'.$item->youtube_id : '') }}">
             </div>
-            <div x-data="{ preview: '', removed: false }" class="flex flex-wrap items-center gap-4 rounded-2xl border border-blue-100 p-4">
+            <div x-data="{ preview: '', removed: false, hasCover: @js((bool)$item->cover) }" class="flex flex-wrap items-center gap-4 rounded-2xl border border-blue-100 p-4">
                 <div class="grid h-28 w-20 shrink-0 place-items-center overflow-hidden rounded-lg bg-blue-50 text-blue-600">
                     <img x-cloak x-show="!removed && (preview || $el.dataset.original)" class="h-full w-full object-cover" alt="Pratinjau sampul"
                          data-original="{{ $item->cover ? route('admin.materi.file',[$item,'cover']) : '' }}" :src="preview || $el.dataset.original || null">
-                    <x-admin-icon name="paket" x-show="removed || (!preview && !@js((bool)$item->cover))" class="h-8 w-8"/>
+                    <x-admin-icon name="paket" x-show="removed || (!preview && !hasCover)" class="h-8 w-8"/>
                 </div>
                 <div class="min-w-0 flex-1">
                     <h3 class="font-semibold">Sampul materi <span class="font-normal text-slate-500">(opsional)</span></h3>
@@ -56,8 +56,8 @@
                     <input type="hidden" name="remove_cover" :value="removed ? 1 : 0">
                     <input class="hidden" type="file" name="cover" x-ref="cover" accept="image/jpeg,image/png,image/webp"
                         @change="if ($el.files.length) { URL.revokeObjectURL(preview); preview = URL.createObjectURL($el.files[0]); removed = false }">
-                    <button type="button" class="lesson-btn" @click="$refs.cover.click()" x-text="!removed && (preview || @js((bool)$item->cover)) ? 'Ganti sampul' : 'Pilih sampul'">Pilih sampul</button>
-                    <button type="button" x-cloak x-show="!removed && (preview || @js((bool)$item->cover))" class="p-2 text-red-600"
+                    <button type="button" class="lesson-btn" @click="$refs.cover.click()" x-text="!removed && (preview || hasCover) ? 'Ganti sampul' : 'Pilih sampul'">Pilih sampul</button>
+                    <button type="button" x-cloak x-show="!removed && (preview || hasCover)" class="p-2 text-red-600"
                         @click="URL.revokeObjectURL(preview); preview = ''; removed = true; $refs.cover.value = ''">Hapus sampul</button>
                 </div>
             </div>

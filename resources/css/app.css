@@ -70,8 +70,9 @@
     --danger: #D64545;
 }
 
-html:has(.student-shell), .student-shell * { scrollbar-width: none; }
-html:has(.student-shell)::-webkit-scrollbar, .student-shell *::-webkit-scrollbar { display: none; }
+/* Keep scrolling available on the page and nested panels. */
+* { scrollbar-width: none; }
+::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .student-toolbar {
     position: fixed; z-index: 35; inset: auto 0 0; background: white;
     display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px;
