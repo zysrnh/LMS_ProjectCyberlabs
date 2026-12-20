@@ -104,7 +104,7 @@
                 @if ($waiting || $search !== '')
                     <a class="text-xs font-semibold text-blue-700" href="{{ route('admin.dashboard', ['tanggal' => $day->toDateString()]) }}#aktivitas">Lihat semua aktivitas</a>
                 @endif
-                <div data-activity-list aria-live="polite">
+                <div id="activity-list" data-paged-list aria-live="polite">
                     @include('admin.activity')
                 </div>
             </section>

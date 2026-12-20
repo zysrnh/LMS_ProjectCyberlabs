@@ -4,12 +4,26 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HasilUjianController;
 use App\Http\Controllers\Admin\PaketController;
 use App\Http\Controllers\Admin\SiswaController;
+use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\UjianController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiswaUjianController;
+use App\Http\Controllers\StudentAccessController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'landing')->name('landing');
+
+Route::prefix('siswa')->name('student.')->controller(StudentAccessController::class)->group(function () {
+    Route::get('/masuk', 'loginForm')->name('login');
+    Route::get('/aktivasi', 'activationForm')->name('activate');
+    Route::get('/pin', 'pinForm')->name('pin');
+    Route::middleware('throttle:12,1')->group(function () {
+        Route::post('/masuk', 'login');
+        Route::post('/aktivasi', 'identify');
+        Route::post('/kirim-ulang', 'resend')->name('resend');
+        Route::post('/pin', 'setPin');
+    });
+});
 
 Route::get('/ujian/identitas', [SiswaUjianController::class, 'identitas'])->name('ujian.identitas');
 Route::post('/ujian/identitas', [SiswaUjianController::class, 'simpanIdentitas'])->name('ujian.identitas.simpan');
@@ -27,7 +41,7 @@ Route::get('/ujian/{attempt}/selesai', [SiswaUjianController::class, 'selesaiVie
 Route::get('/dashboard', function () {
     $user = auth()->user();
 
-    if ($user->isAdmin()) {
+    if ($user->isAdmin() || $user->isPengawas()) {
         return redirect()->route('admin.dashboard');
     }
 
@@ -38,7 +52,7 @@ Route::get('/dashboard', function () {
     return redirect()->route('ujian.identitas');
 })->middleware(['auth'])->name('dashboard');
 
-Route::middleware(['auth', 'role:admin,guru'])
+Route::middleware(['auth', 'role:superadmin,admin,guru,pengawas'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
@@ -60,13 +74,19 @@ Route::middleware(['auth', 'role:admin,guru'])
         Route::get('/siswa', [SiswaController::class, 'index'])->name('siswa.index');
     });
 
-Route::middleware(['auth', 'role:admin'])
+Route::get('/admin/paket', [PaketController::class, 'index'])
+    ->middleware(['auth', 'role:superadmin,admin,pengawas'])->name('admin.paket.index');
+
+Route::middleware(['auth', 'role:superadmin,admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::get('/paket', [PaketController::class, 'index'])->name('paket.index');
+        Route::get('/akses', [StaffController::class, 'index'])->name('staff.index');
+        Route::post('/akses', [StaffController::class, 'store'])->name('staff.store');
+        Route::patch('/akses/{staff}', [StaffController::class, 'update'])->name('staff.update');
         Route::get('/siswa/template', [SiswaController::class, 'downloadTemplate'])->name('siswa.template');
         Route::post('/siswa/pendaftaran/{registration}/setujui', [SiswaController::class, 'approve'])->name('siswa.approve');
+        Route::post('/siswa/pendaftaran/{registration}/email', [SiswaController::class, 'addEmail'])->name('siswa.email');
         Route::post('/siswa', [SiswaController::class, 'store'])->name('siswa.store');
     });
 

@@ -118,7 +118,8 @@
                         <p class="mt-1 text-[13px] text-gray-500">Masukkan nama lengkap, lalu pilih paket dan kelas Anda.</p>
                     </div>
 
-                    <form method="POST" action="{{ route('ujian.identitas.simpan') }}" class="space-y-4">
+                    <a class="mb-4 block text-center text-sm font-semibold text-[#1860C3] hover:underline" href="{{ route('student.login') }}">Sudah terdaftar? Masuk dengan PIN</a>
+                    <form method="POST"  action="{{ route('ujian.identitas.simpan') }}" class="space-y-4">
                         @csrf
 
                         <div>

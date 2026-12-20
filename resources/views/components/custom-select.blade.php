@@ -24,6 +24,7 @@
     {{ $attributes->merge(['class' => 'relative w-full']) }}
     x-data="{
         open: false,
+        above: false,
         search: '',
         localValue: @js((string) $value),
         staticOptions: @js(array_values($options)),
@@ -60,7 +61,14 @@
 
     <button
         type="button"
-        @click="if (!({{ $disabledExpr ?: 'false' }})) { open = !open; if (open) search = ''; }"
+        id="{{ $inputId }}-trigger"
+        @click="
+            const rect = $el.getBoundingClientRect();
+            const below = window.innerHeight - rect.bottom;
+            above = below < Math.min(300, allOptions.length * 42 + 28) && rect.top > below;
+            open = !open;
+            search = '';
+        "
         :disabled="{{ $disabledExpr ?: 'false' }}"
         class="flex h-[44px] w-full items-center justify-between gap-2 rounded-xl border px-3.5 text-left text-[14px] transition duration-150 focus:outline-none focus:ring-2 focus:ring-[#71A9DB]/30 disabled:cursor-not-allowed disabled:opacity-45 {{ $bgClass }} {{ $hasError ? 'border-danger' : 'border-[#E5ECF6]' }}"
         :class="open ? 'border-[#1860C3] bg-white ring-2 ring-[#71A9DB]/30' : 'hover:border-[#71A9DB]'"
@@ -95,6 +103,7 @@
         x-transition:leave-start="opacity-100 translate-y-0"
         x-transition:leave-end="opacity-0 -translate-y-1"
         class="absolute left-0 right-0 z-50 mt-1.5 overflow-hidden rounded-2xl border border-[#E5ECF6] bg-white p-1.5 shadow-lg"
+        :class="{ 'bottom-full mb-1.5': above }"
         role="listbox"
     >
         @if ($isSearchable)
@@ -109,10 +118,11 @@
             </div>
         @endif
 
-        <div class="max-h-60 space-y-0.5 overflow-y-auto">
+        <div class="max-h-60 space-y-0.5 overflow-y-auto" style="max-height: min(15rem, 38dvh)">
             <template x-for="opt in filteredOptions" :key="String(opt.value) + '-' + opt.label">
                 <button
                     type="button"
+                    role="option" :aria-selected="String({{ $tplValExpr }}) === String(opt.value)"
                     @click="pick(opt)"
                     class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[13px] transition duration-100"
                     :class="String({{ $tplValExpr }} ?? '') === String(opt.value)

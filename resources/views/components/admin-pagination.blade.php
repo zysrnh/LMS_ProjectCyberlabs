@@ -1,6 +1,6 @@
 @props(['pages'])
 @if ($pages->hasPages())
-    <nav class="admin-pagination" aria-label="Navigasi halaman">
+    <nav class="admin-pagination" data-page-name="{{ $pages->getPageName() }}" aria-label="Navigasi halaman">
         <span>{{ $pages->firstItem() }}–{{ $pages->lastItem() }} dari {{ $pages->total() }} data</span>
         <div class="flex items-center gap-1">
             @if ($pages->onFirstPage())

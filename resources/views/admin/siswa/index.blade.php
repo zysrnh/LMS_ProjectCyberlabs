@@ -30,30 +30,77 @@
             $modalKelasOpts = $kelasList->map(fn ($k) => ['value' => (string) $k->id, 'label' => ($k->paket?->nama ? $k->paket->nama . ' — ' : '') . $k->nama])->all();
         @endphp
 
+        @foreach ($missingEmails as $entry)
+            <form class="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-blue-100 bg-white p-4 text-sm" method="POST" action="{{ route('admin.siswa.email', $entry) }}">
+                @csrf
+                <div class="flex-1"><strong>{{ $entry->name }}</strong><p>Sudah disetujui. Lengkapi email untuk aktivasi.</p></div>
+                <input type="email" name="notification_email" required maxlength="255" aria-label="Email siswa atau wali" placeholder="Email siswa atau wali" class="w-full rounded-xl border-blue-100 text-sm sm:w-auto">
+                <button class="rounded-xl bg-[#1860C3] px-4 py-3 font-semibold text-white transition hover:bg-blue-800">Kirim kode aktivasi</button>
+            </form>
+        @endforeach
         @if (session('registrationError'))
             <p role="alert" class="mb-4 rounded-xl bg-red-50 p-3 text-sm text-danger">{{ session('registrationError') }}</p>
         @endif
+        @if ($errors->approval->any())
+            <p role="alert" class="mb-4 rounded-xl bg-red-50 p-3 text-sm text-danger">{{ $errors->approval->first() }}</p>
+        @endif
         @if ($pending && $pending->total())
-            <section class="mb-5 rounded-2xl border border-[#E5ECF6] bg-white p-5 text-sm text-navy-900">
-                <h2 class="mb-2 text-base font-semibold">Menunggu persetujuan ({{ $pending->total() }})</h2>
+            <section id="registrations" data-paged-list aria-live="polite" class="mb-5 rounded-2xl border border-[#E5ECF6] bg-white p-5 text-sm text-navy-900">
+                <h2 class="flex items-center gap-2.5 pb-4 text-base font-semibold">
+                    <x-admin-icon name="clock" class="text-amber-600"/>
+                    Menunggu persetujuan
+                    <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-sm text-amber-900">{{ $pending->total() }}</span>
+                </h2>
                 @foreach ($pending as $entry)
-                    <details class="border-t border-gray-200 py-3">
-                        <summary class="cursor-pointer font-medium">{{ $entry->name }} — {{ $entry->kelas->paket?->nama }}, {{ $entry->kelas->nama }}</summary>
-                        @php
-                            $profile = $entry->profile;
-                        @endphp
-                        <dl class="my-4 grid gap-3 break-words sm:grid-cols-2">
-                            <div><dt class="text-gray-500">Email terverifikasi</dt><dd>{{ $entry->email }}</dd></div>
-                            <div><dt class="text-gray-500">WhatsApp</dt><dd>{{ $profile['phone'] }}</dd></div>
-                            <div><dt class="text-gray-500">Tanggal lahir</dt><dd>{{ $profile['birth_date'] }}</dd></div>
-                            <div><dt class="text-gray-500">Jenis kelamin</dt><dd>{{ $profile['gender'] }}</dd></div>
-                            <div class="sm:col-span-2"><dt class="text-gray-500">Alamat</dt><dd>{{ $profile['address'] }}</dd></div>
-                        </dl>
-                        <form method="POST" action="{{ route('admin.siswa.approve', $entry) }}">
-                            @csrf
-                            <button class="rounded-xl bg-[#1860C3] px-4 py-3 font-semibold text-white hover:bg-[#104da1]">Setujui pendaftaran</button>
-                        </form>
-                    </details>
+                    @php
+                        $profile = $entry->profile;
+                        $recipient = $entry->notificationEmail();
+                    @endphp
+                    <form class="approval-row" method="POST" action="{{ route('admin.siswa.approve', $entry) }}"
+                          x-data="{ expanded: false, saving: false }" @submit="saving = true">
+                        @csrf
+                        <div class="approval-main">
+                            <div class="flex min-w-0 items-center gap-3">
+                                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-50 text-lg font-semibold text-blue-700" aria-hidden="true">{{ mb_strtoupper(mb_substr($entry->name, 0, 1)) }}</span>
+                                <div class="min-w-0 break-words">
+                                    <h3 class="text-base font-semibold">{{ $entry->name }}</h3>
+                                    <p class="text-[13px] text-slate-600">{{ $entry->kelas->paket?->nama }} · {{ $entry->kelas->nama }}</p>
+                                </div>
+                            </div>
+                            <div class="min-w-0">
+                                @if ($recipient)
+                                    <p class="text-xs text-slate-500">{{ $entry->email_verified_at ? 'Email terverifikasi' : 'Email notifikasi' }}</p>
+                                    <p class="break-all">{{ $recipient }}</p>
+                                @else
+                                    <label class="block text-xs font-medium text-slate-600">Email untuk aktivasi
+                                        <input type="email" name="notification_email" required maxlength="255" placeholder="Email siswa atau wali"
+                                               class="mt-1 block h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-sm font-normal focus:border-blue-500">
+                                    </label>
+                                @endif
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" class="approval-detail" @click="expanded = !expanded" :aria-expanded="expanded"
+                                        aria-controls="registration-{{ $entry->id }}" aria-label="Detail {{ $entry->name }}">
+                                    <span x-text="expanded ? 'Tutup' : 'Detail'">Detail</span>
+                                    <x-admin-icon name="down" class="h-4 w-4 motion-safe:transition-transform" ::class="{ 'rotate-180': expanded }"/>
+                                </button>
+                                <button type="submit" class="staff-save" :disabled="saving" aria-label="Setujui pendaftaran {{ $entry->name }}">
+                                    <x-admin-icon name="checked" class="h-[18px] w-[18px]"/>
+                                    <span x-text="saving ? 'Menyimpan…' : 'Setujui'">Setujui</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="registration-{{ $entry->id }}" class="approval-info" :class="{ 'is-open': expanded }" :aria-hidden="!expanded">
+                            <div class="min-h-0 overflow-hidden">
+                                <dl class="mt-4 grid gap-4 break-words rounded-xl bg-slate-50 p-4 sm:grid-cols-3">
+                                    <div><dt>WhatsApp</dt><dd>{{ $profile['phone'] }}</dd></div>
+                                    <div><dt>Tanggal lahir</dt><dd>{{ \Carbon\CarbonImmutable::parse($profile['birth_date'])->locale('id')->translatedFormat('j F Y') }}</dd></div>
+                                    <div><dt>Jenis kelamin</dt><dd>{{ $profile['gender'] }}</dd></div>
+                                    <div class="sm:col-span-3"><dt>Alamat</dt><dd>{{ $profile['address'] }}</dd></div>
+                                </dl>
+                            </div>
+                        </div>
+                    </form>
                 @endforeach
                 <x-admin-pagination :pages="$pending"/>
             </section>
@@ -199,45 +246,48 @@
         @endif
 
         {{-- Tabel Daftar Siswa (selalu tampil di bawah card Paket/Kelas atau saat filter kelas/pencarian) --}}
-        <div class="{{ $stage !== 'siswa' ? 'mt-4' : '' }} overflow-x-auto rounded-2xl border border-[#E5ECF6] bg-white">
-            <table class="w-full border-collapse text-left">
-                <thead>
-                    <tr class="border-b border-[#E5ECF6] bg-[#F7F9FC] text-[12px] font-semibold uppercase tracking-wide text-gray-500">
-                        <th class="px-5 py-2.5">Nama</th>
-                        <th class="px-4 py-2.5">Paket</th>
-                        <th class="px-4 py-2.5">Kelas</th>
-                        <th class="px-5 py-2.5 text-right">Ujian dikerjakan</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-[#E5ECF6] text-[13.5px]">
-                    @forelse ($siswaList as $siswa)
-                        <tr class="h-[46px] transition duration-150 hover:bg-[#F7F9FC]">
-                            <td class="px-5 py-2 font-medium text-gray-900">{{ $siswa->name }}</td>
-                            <td class="px-4 py-2 text-gray-700">{{ $siswa->kelas?->paket?->nama ?? '—' }}</td>
-                            <td class="px-4 py-2 text-gray-700">{{ $siswa->kelas?->nama ?? '—' }}</td>
-                            <td class="px-5 py-2 text-right tabular-nums">
-                                <span class="inline-flex rounded-full bg-[#EEF5FC] px-2.5 py-0.5 text-[12px] font-semibold text-[#1860C3]">
-                                    {{ $siswa->attempts_count }}
-                                </span>
-                            </td>
+        <div id="student-list" data-paged-list aria-live="polite">
+            <div class="{{ $stage !== 'siswa' ? 'mt-4' : '' }} overflow-x-auto rounded-2xl border border-[#E5ECF6] bg-white">
+                <table class="w-full min-w-[520px] table-fixed border-collapse text-left">
+                    <thead>
+                        <tr class="border-b border-[#E5ECF6] bg-[#F7F9FC] text-[12px] font-semibold uppercase tracking-wide text-gray-500">
+                            <th class="w-[35%] px-5 py-2.5">Nama</th>
+                            <th class="px-4 py-2.5">Paket</th>
+                            <th class="px-4 py-2.5">Kelas</th>
+                            <th class="w-[25%] px-5 py-2.5 text-right">Ujian dikerjakan</th>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="4" class="px-4 py-10 text-center text-[14px] text-gray-500">
-                                Belum ada data siswa.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody class="divide-y divide-[#E5ECF6] text-[13.5px]">
+                        @forelse ($siswaList as $siswa)
+                            <tr class="h-[46px] transition duration-150 hover:bg-[#F7F9FC]">
+                                <td class="break-words px-5 py-2 font-medium text-gray-900">{{ $siswa->name }}</td>
+                                <td class="px-4 py-2 text-gray-700">{{ $siswa->kelas?->paket?->nama ?? '—' }}</td>
+                                <td class="px-4 py-2 text-gray-700">{{ $siswa->kelas?->nama ?? '—' }}</td>
+                                <td class="px-5 py-2 text-right tabular-nums">
+                                    <span class="inline-flex rounded-full bg-[#EEF5FC] px-2.5 py-0.5 text-[12px] font-semibold text-[#1860C3]">
+                                        {{ $siswa->attempts_count }}
+                                    </span>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="px-4 py-10 text-center text-[14px] text-gray-500">
+                                    Belum ada data siswa.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if ($siswaList->hasPages())
+                <div class="mt-3">
+                    <x-admin-pagination :pages="$siswaList"/>
+                </div>
+            @endif
         </div>
 
-        @if ($siswaList->hasPages())
-            <div class="mt-3">
-                <x-admin-pagination :pages="$siswaList"/>
-            </div>
-        @endif
-
+        @if (auth()->user()->isAdmin())
         {{-- Modal tambah siswa --}}
         <div
             x-show="showAddModal"
@@ -299,5 +349,6 @@
                 </form>
             </div>
         </div>
+        @endif
     </div>
 </x-admin-layout>

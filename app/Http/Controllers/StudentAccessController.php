@@ -1,0 +1,179 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\StudentRegistration;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+class StudentAccessController extends Controller
+{
+    public function loginForm(): View
+    {
+        return view('auth.student', ['step' => 'login']);
+    }
+
+    public function activationForm(): View
+    {
+        return view('auth.student', ['step' => 'activate']);
+    }
+
+    public function pinForm(): View|RedirectResponse
+    {
+        return $this->grant()
+            ? view('auth.student', ['step' => 'pin'])
+            : to_route('student.activate')->with('status', 'Verifikasi dulu dengan kode dari email.');
+    }
+
+    private function candidates(string $name): Builder
+    {
+        return StudentRegistration::whereHas('student', fn ($q) => $q->where('role', 'siswa'))
+            ->whereRaw('LOWER(name) = ?', [mb_strtolower($name)]);
+    }
+
+    private function phone(string $number): string
+    {
+        return preg_replace('/^(?:\+62|62)/', '0', $number);
+    }
+
+    private function matchIdentity(Request $request, string $action): StudentRegistration
+    {
+        $login = $action === 'login';
+        $rules = ['name' => ['required', 'string', 'max:255']];
+        if (! $login) {
+            $rules['phone'] = ['required', 'string', 'regex:/^\+?[0-9]{9,15}$/'];
+        }
+        if ($action !== 'resend') {
+            $rules[$login ? 'pin' : 'activation_code'] = ['required', 'string', 'regex:/^[0-9]{6}$/'];
+        }
+        $request->validate($rules, [
+            'name.*' => 'Isi nama lengkap sesuai pendaftaran.',
+            'phone.*' => 'Masukkan nomor WhatsApp saat daftar tanpa spasi.',
+            'pin.*' => 'Masukkan PIN 6 digit.',
+            'activation_code.*' => 'Masukkan kode 6 digit dari email.',
+        ]);
+
+        $name = $request->string('name')->squish()->toString();
+        $key = 'student:'.$action.':'.hash('sha256', mb_strtolower($name));
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            throw ValidationException::withMessages(['name' => 'Terlalu banyak percobaan. Coba lagi dalam '.RateLimiter::availableIn($key).' detik.']);
+        }
+        RateLimiter::hit($key, $action === 'resend' ? 3600 : 300);
+
+        $matches = $this->candidates($name)
+            ->when($login, fn ($q) => $q->whereNotNull('pin_hash'), fn ($q) => $q->whereNull('pin_hash'))
+            ->get()->filter(function ($entry) use ($request, $login, $action) {
+                if ($login) {
+                    return Hash::check($request->input('pin'), $entry->pin_hash);
+                }
+
+                return $this->phone($entry->profile['phone'] ?? '') === $this->phone($request->input('phone'))
+                    && ($action === 'resend' || ($entry->activation_expires_at?->isFuture()
+                        && $entry->activation_hash && Hash::check($request->input('activation_code'), $entry->activation_hash)));
+            });
+
+        if ($matches->count() !== 1) {
+            throw ValidationException::withMessages(['name' => $login
+                ? 'Nama atau PIN tidak cocok. Jika baru disetujui, aktifkan akun dulu.'
+                : 'Periksa nama, nomor WhatsApp, dan persetujuan admin. Gunakan kode terbaru yang masih berlaku.']);
+        }
+        if ($action !== 'resend') {
+            RateLimiter::clear($key);
+        }
+
+        return $matches->first();
+    }
+
+    public function resend(Request $request): RedirectResponse
+    {
+        $entry = $this->matchIdentity($request, 'resend');
+        $key = 'student:send:'.$entry->id;
+        if (RateLimiter::tooManyAttempts($key, 1)) {
+            return back()->withInput($request->only('name', 'phone'))->withErrors(['phone' => 'Tunggu satu menit sebelum meminta kode lagi.']);
+        }
+        RateLimiter::hit($key, 60);
+
+        return to_route('student.activate')->withInput($request->only('name', 'phone'))->with('status', $entry->sendStatus()
+            ? 'Kode baru dikirim. Cek kotak masuk atau folder spam.'
+            : 'Kode belum terkirim. Hubungi admin CSBI.');
+    }
+
+    public function identify(Request $request): RedirectResponse
+    {
+        $entry = $this->matchIdentity($request, 'activate');
+        $grant = bin2hex(random_bytes(32));
+        $updated = StudentRegistration::whereKey($entry->id)->whereNull('pin_hash')
+            ->where('activation_hash', $entry->activation_hash)->where('activation_expires_at', '>', now())
+            ->update(['activation_hash' => hash('sha256', $grant), 'activation_expires_at' => null,
+                'email_verified_at' => now()]);
+        abort_unless($updated, 409);
+        $request->session()->regenerate(true);
+        $request->session()->put('student_activation', [
+            'id' => $entry->id, 'token' => $grant, 'expires' => now()->addMinutes(10)->timestamp,
+        ]);
+
+        return to_route('student.pin');
+    }
+
+    private function grant(): ?StudentRegistration
+    {
+        $grant = session('student_activation');
+        if (! $grant || now()->timestamp >= $grant['expires']) {
+            return null;
+        }
+
+        return StudentRegistration::whereKey($grant['id'])->whereNull('pin_hash')
+            ->whereHas('student', fn ($q) => $q->where('role', 'siswa'))
+            ->where('activation_hash', hash('sha256', $grant['token']))->first();
+    }
+
+    public function setPin(Request $request): RedirectResponse
+    {
+        $entry = $this->grant();
+        if (! $entry) {
+            return to_route('student.activate')->with('status', 'Sesi berakhir. Minta kode baru untuk melanjutkan.');
+        }
+        $pin = $request->validate(['pin' => ['required', 'string', 'regex:/^[0-9]{6}$/', 'confirmed']], [
+            'pin.confirmed' => 'Kedua PIN harus sama.',
+            'pin.*' => 'PIN harus terdiri dari 6 angka.',
+        ])['pin'];
+
+        $key = 'student:set-pin:'.$entry->id;
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            throw ValidationException::withMessages(['pin' => 'Terlalu banyak percobaan. Coba lagi dalam beberapa menit.']);
+        }
+        RateLimiter::hit($key, 300);
+        DB::transaction(function () use ($entry, $pin) {
+            $others = $this->candidates($entry->name)->lockForUpdate()->get();
+            if ($others->contains(fn ($other) => $other->pin_hash && Hash::check($pin, $other->pin_hash))) {
+                throw ValidationException::withMessages(['pin' => 'Pilih PIN yang berbeda.']);
+            }
+            $updated = StudentRegistration::whereKey($entry->id)->whereNull('pin_hash')
+                ->where('activation_hash', $entry->activation_hash)
+                ->update(['pin_hash' => Hash::make($pin), 'activation_hash' => null]);
+            abort_unless($updated, 409);
+        });
+
+        return $this->enter($entry);
+    }
+
+    public function login(Request $request): RedirectResponse
+    {
+        return $this->enter($this->matchIdentity($request, 'login'));
+    }
+
+    private function enter(StudentRegistration $entry): RedirectResponse
+    {
+        session()->regenerate(true);
+        session()->forget('student_activation');
+        session(['student_pin_id' => $entry->student_id, 'siswa_id' => $entry->student_id]);
+
+        return to_route('ujian.mapel');
+    }
+}

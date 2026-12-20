@@ -4,7 +4,7 @@
     <div class="mb-3.5 flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 class="text-[22px] font-semibold text-navy-900 sm:text-[24px]">Ujian &amp; Soal</h1>
 
-        @if ($stage === 'ujian' && $ujianList && $ujianList->isNotEmpty())
+        @if (!auth()->user()->isPengawas() && $stage === 'ujian' && $ujianList && $ujianList->isNotEmpty())
             <button
                 type="submit"
                 form="form-urutan"
@@ -201,7 +201,7 @@
                                 <label class="flex items-center gap-1 text-[11.5px] text-gray-500">
                                     <span>Urutan</span>
                                     <input
-                                        type="number"
+                                        type="number" @disabled(auth()->user()->isPengawas())
                                         min="1"
                                         max="99"
                                         name="urutan[{{ $ujian->id }}]"
@@ -213,7 +213,7 @@
                                 <label class="flex items-center gap-1 text-[11.5px] text-gray-500">
                                     <span>Waktu</span>
                                     <input
-                                        type="number"
+                                        type="number" @disabled(auth()->user()->isPengawas())
                                         min="1"
                                         max="300"
                                         name="durasi[{{ $ujian->id }}]"

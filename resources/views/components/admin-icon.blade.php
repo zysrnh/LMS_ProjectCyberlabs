@@ -1,6 +1,7 @@
 @props(['name'])
 @php
     $paths = [
+        'staff' => 'M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-6',
         'checked' => 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6',
         'dashboard' => 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
         'siswa' => 'M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7',

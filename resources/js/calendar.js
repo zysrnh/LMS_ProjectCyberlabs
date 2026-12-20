@@ -7,16 +7,42 @@ const key = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()]
     .map(n => String(n).padStart(2, '0')).join('-');
 const format = (date, options) => date.toLocaleDateString('id-ID', options);
 
-export default (value, today, maximum) => ({
+export default (value, today, maximum, birthday = false) => ({
     value, today, maximum,
     open: false,
-    cursor: parseDate(value),
+    cursor: parseDate(value || maximum),
+    years: false,
+    get displayValue() {
+        if (!this.value) return 'Pilih tanggal lahir';
+        return format(parseDate(this.value), { day: 'numeric', month: birthday ? 'long' : 'short', year: 'numeric' });
+    },
+    get lastYear() {
+        const max = parseDate(maximum).getFullYear();
+        return max - Math.floor((max - this.cursor.getFullYear()) / 20) * 20;
+    },
+    changeView() {
+        if (this.years) return;
+        if (this.months) this.years = true;
+        else this.months = true;
+        this.focusCell();
+    },
     months: false,
     get title() {
+        if (this.years) return '' + (this.lastYear - 19) + ' – ' + this.lastYear;
         return this.months ? this.cursor.getFullYear() : format(this.cursor, { month: 'long', year: 'numeric' });
     },
     get cells() {
         const year = this.cursor.getFullYear();
+        if (this.years) {
+            return Array.from({ length: 20 }, (_, index) => {
+                const label = this.lastYear - 19 + index;
+                return {
+                    id: label + '-01-01', label, full: String(label), column: 'auto',
+                    selected: this.value.startsWith(label + '-'), current: false,
+                    focused: year === label, disabled: label < 1000,
+                };
+            });
+        }
         const month = this.cursor.getMonth();
         const first = makeDate(year, this.months ? 0 : month, 1);
         const offset = this.months ? 0 : (first.getDay() + 6) % 7;
@@ -38,6 +64,7 @@ export default (value, today, maximum) => ({
         });
     },
     adjacent(direction) {
+        if (this.years) return makeDate(this.cursor.getFullYear() + direction * 20, 0, 1);
         return makeDate(this.cursor.getFullYear(), this.months ? (direction * 12) : this.cursor.getMonth() + direction, 1);
     },
     canMove(direction) {
@@ -51,12 +78,13 @@ export default (value, today, maximum) => ({
         this.$nextTick(() => this.$refs.panel.querySelector('[tabindex="0"]')?.focus({ preventScroll: true }));
     },
     navigate(event) {
-        const width = this.months ? 3 : 7;
+        const width = this.years ? 4 : this.months ? 3 : 7;
         const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -width, ArrowDown: width }[event.key];
         if (!step) return;
         event.preventDefault();
         const date = new Date(this.cursor);
-        if (this.months) date.setMonth(date.getMonth() + step, 1);
+        if (this.years) date.setFullYear(date.getFullYear() + step, 0, 1);
+        else if (this.months) date.setMonth(date.getMonth() + step, 1);
         else date.setDate(date.getDate() + step);
         if (date.getFullYear() >= 1000 && key(date) <= this.maximum) {
             this.cursor = date;
@@ -66,7 +94,8 @@ export default (value, today, maximum) => ({
     toggle() {
         this.open = !this.open;
         this.months = false;
-        this.cursor = parseDate(this.value);
+        this.years = birthday && !this.value;
+        this.cursor = parseDate(this.value || this.maximum);
         if (this.open) this.focusCell();
     },
     close() {
@@ -75,6 +104,13 @@ export default (value, today, maximum) => ({
     },
     select(id) {
         if (id > this.maximum) return;
+        if (this.years) {
+            this.cursor = parseDate(id);
+            this.years = false;
+            this.months = true;
+            this.focusCell();
+            return;
+        }
         if (this.months) {
             this.cursor = parseDate(id);
             this.months = false;

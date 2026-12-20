@@ -15,6 +15,7 @@
                 <span>Export XLSX</span>
             </a>
 
+            @unless(auth()->user()->isPengawas())
             <form method="POST" action="{{ route('admin.hasil.publishAll') }}">
                 @csrf
                 <input type="hidden" name="paket_id" value="{{ $filters['paket_id'] }}">
@@ -30,6 +31,7 @@
                     <span>ACC &amp; Terbitkan Nilai</span>
                 </button>
             </form>
+            @endunless
         </div>
     </div>
 
@@ -306,36 +308,7 @@
             @endforelse
         </div>
     @else
-        {{-- Level 4: Hasil Siswa (6 per halaman, AJAX pagination fixed) --}}
-        <div
-            id="hasil-table-wrap"
-            x-data="{
-                loadingPage: false,
-                async goPage(url) {
-                    if (!url || this.loadingPage) return;
-                    this.loadingPage = true;
-                    const wrap = document.getElementById('hasil-table-wrap');
-                    try {
-                        const res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-                        const html = await res.text();
-                        const doc = new DOMParser().parseFromString(html, 'text/html');
-                        const nextWrap = doc.getElementById('hasil-table-wrap');
-                        if (wrap && nextWrap) {
-                            wrap.innerHTML = nextWrap.innerHTML;
-                            window.history.pushState({}, '', url);
-                        } else {
-                            window.location.href = url;
-                        }
-                    } catch (e) {
-                        window.location.href = url;
-                    } finally {
-                        this.loadingPage = false;
-                    }
-                }
-            }"
-            :class="loadingPage ? 'opacity-60' : 'opacity-100'"
-            class="flex flex-1 flex-col justify-between transition-opacity duration-200 lg:min-h-0"
-        >
+        <div id="hasil-table-wrap" data-paged-list aria-live="polite" class="flex flex-1 flex-col justify-between lg:min-h-0">
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 @forelse ($attempts as $attempt)
                     @php
@@ -424,33 +397,8 @@
             </div>
 
             @if ($attempts && $attempts->hasPages())
-                <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
-                    <p class="text-[12.5px] text-gray-500">
-                        Menampilkan {{ $attempts->firstItem() }}–{{ $attempts->lastItem() }} dari {{ $attempts->total() }} hasil
-                    </p>
-                    <div class="flex items-center gap-1.5">
-                        @if ($attempts->onFirstPage())
-                            <span class="flex h-8 w-8 items-center justify-center rounded-xl border border-[#E5ECF6] bg-white text-gray-300">‹</span>
-                        @else
-                            <a href="{{ $attempts->previousPageUrl() }}" @click.prevent="goPage($el.href)" class="flex h-8 w-8 items-center justify-center rounded-xl border border-[#E5ECF6] bg-white text-gray-600 transition hover:border-[#71A9DB] hover:text-[#1860C3]">‹</a>
-                        @endif
-
-                        @for ($p = 1; $p <= $attempts->lastPage(); $p++)
-                            <a
-                                href="{{ $attempts->url($p) }}"
-                                @click.prevent="goPage($el.href)"
-                                class="flex h-8 w-8 items-center justify-center rounded-xl text-[12.5px] font-semibold transition {{ $p === $attempts->currentPage() ? 'bg-[#1860C3] text-white' : 'border border-[#E5ECF6] bg-white text-gray-700 hover:border-[#71A9DB] hover:text-[#1860C3]' }}"
-                            >
-                                {{ $p }}
-                            </a>
-                        @endfor
-
-                        @if ($attempts->hasMorePages())
-                            <a href="{{ $attempts->nextPageUrl() }}" @click.prevent="goPage($el.href)" class="flex h-8 w-8 items-center justify-center rounded-xl border border-[#E5ECF6] bg-white text-gray-600 transition hover:border-[#71A9DB] hover:text-[#1860C3]">›</a>
-                        @else
-                            <span class="flex h-8 w-8 items-center justify-center rounded-xl border border-[#E5ECF6] bg-white text-gray-300">›</span>
-                        @endif
-                    </div>
+                <div class="mt-3">
+                    <x-admin-pagination :pages="$attempts"/>
                 </div>
             @endif
         </div>

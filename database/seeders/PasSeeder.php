@@ -30,21 +30,12 @@ class PasSeeder extends Seeder
 
         DB::transaction(function () use ($items) {
             // 1. Admin, Guru & Demo Siswa
-            $admin = User::updateOrCreate(
-                ['email' => 'admin@lms.test'],
+            $admin = User::where('role', 'superadmin')->first() ?? User::firstOrCreate(
+                ['email' => 'superadmin@lms.test'],
                 [
-                    'name' => 'Admin',
+                    'name' => 'Superadmin',
                     'password' => Hash::make('password'),
-                    'role' => 'admin',
-                ]
-            );
-
-            User::updateOrCreate(
-                ['email' => 'guru@lms.test'],
-                [
-                    'name' => 'Guru Penilai',
-                    'password' => Hash::make('password'),
-                    'role' => 'guru',
+                    'role' => 'superadmin',
                 ]
             );
 

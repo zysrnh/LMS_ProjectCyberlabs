@@ -17,7 +17,10 @@ class LandingPageTest extends TestCase
         $page = $this->get('/')
             ->assertOk()
             ->assertViewIs('landing')
-            ->assertSee('https://lms.example.test/dashboard/')
+            ->assertSeeInOrder(['Portal siswa', 'Ikuti ujian', 'Guru, admin, dan pengawas', 'Daftar siswa baru'])
+            ->assertDontSee('Guru dan admin ujian')
+            ->assertSee(route('student.login'))
+            ->assertSee('https://lms.example.test/#course')
             ->assertSee(route('register'))
             ->assertSee(route('login'))
             ->assertSee(route('ujian.identitas'));

@@ -75,6 +75,14 @@ class SiswaUjianController extends Controller
             ]);
         }
 
+        $entry = StudentRegistration::where('student_id', $siswa->id)->first();
+        if ($entry && session('student_pin_id') !== $siswa->id) {
+            return to_route($entry->pin_hash ? 'student.login' : 'student.activate')
+                ->withInput(['name' => $entry->name]);
+        }
+        if (! $entry) {
+            session()->forget(['student_pin_id', 'student_activation']);
+        }
         session(['siswa_id' => $siswa->id]);
 
         return redirect()->route('ujian.mapel');
@@ -82,7 +90,12 @@ class SiswaUjianController extends Controller
 
     public function gantiIdentitas(): RedirectResponse
     {
-        session()->forget('siswa_id');
+        $portal = session()->has('student_pin_id');
+        session()->forget(['siswa_id', 'student_pin_id', 'student_activation']);
+        session()->regenerate(true);
+        if ($portal) {
+            return to_route('student.login');
+        }
 
         return redirect()->route('ujian.identitas');
     }
@@ -446,7 +459,8 @@ class SiswaUjianController extends Controller
     private function currentSiswa(): ?User
     {
         $siswaId = session('siswa_id');
-        if (! $siswaId) {
+        if (! $siswaId || (session('student_pin_id') !== $siswaId &&
+            StudentRegistration::where('student_id', $siswaId)->exists())) {
             return null;
         }
 

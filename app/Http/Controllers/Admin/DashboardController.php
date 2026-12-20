@@ -3,23 +3,21 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Attempt;
-use App\Models\Kelas;
 use App\Models\Paket;
 use App\Models\Soal;
 use App\Models\StudentRegistration;
-use App\Models\Ujian;
-use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    public function __construct(private AdminData $data) {}
+
     public function index(Request $request): View
     {
         $search = trim($request->string('cari')->toString());
-        $activity = Attempt::with(['user', 'ujian.kelas', 'ujian.mataPelajaran'])
+        $activity = $this->data->attempts()->with(['user', 'ujian.kelas', 'ujian.mataPelajaran'])
             ->whereNotNull('submitted_at')
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($match) use ($search): void {
@@ -36,24 +34,24 @@ class DashboardController extends Controller
         }
 
         $zone = 'Asia/Jakarta';
-        $latest = Attempt::max('submitted_at');
+        $latest = $this->data->attempts()->max('submitted_at');
         $date = $request->validate(['tanggal' => 'nullable|date_format:Y-m-d'])['tanggal'] ?? null;
         $day = $date
             ? CarbonImmutable::parse($date, $zone)
             : CarbonImmutable::parse($latest)->setTimezone($zone)->startOfDay();
 
         $hours = array_fill(0, 24, 0);
-        $submissions = Attempt::where('submitted_at', '>=', $day->utc())
+        $submissions = $this->data->attempts()->where('submitted_at', '>=', $day->utc())
             ->where('submitted_at', '<', $day->addDay()->utc())
             ->select('submitted_at')->cursor();
         foreach ($submissions as $submission) {
             $hours[$submission->submitted_at->setTimezone($zone)->hour]++;
         }
 
-        $distribution = User::where('role', 'siswa')->leftJoin('kelas', 'kelas.id', '=', 'users.kelas_id')
+        $distribution = $this->data->students()->leftJoin('kelas', 'kelas.id', '=', 'users.kelas_id')
             ->selectRaw('kelas.paket_id, COUNT(*) as total')->groupBy('kelas.paket_id')
             ->pluck('total', 'paket_id');
-        $packages = Paket::orderBy('id')->get(['id', 'nama']);
+        $packages = $this->data->packages()->orderBy('id')->get(['id', 'nama']);
         $groups = $packages->map(fn (Paket $package): array => [
             'id' => $package->id, 'name' => $package->nama, 'count' => $distribution->get($package->id, 0),
         ]);
@@ -61,18 +59,18 @@ class DashboardController extends Controller
             $groups->push(['id' => null, 'name' => 'Tanpa paket', 'count' => $distribution->get('')]);
         }
 
-        $statuses = Attempt::selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
+        $statuses = $this->data->attempts()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
         $stats = [
             'paket' => $packages->count(),
-            'kelas' => Kelas::count(),
-            'ujian' => Ujian::count(),
-            'soal' => Soal::count(),
+            'kelas' => $this->data->classes()->count(),
+            'ujian' => $this->data->exams()->count(),
+            'soal' => Soal::whereIn('ujian_id', $this->data->exams()->select('id'))->count(),
             'siswa' => $distribution->sum(),
-            'guru' => User::where('role', 'guru')->count(),
+            'guru' => $this->data->teachers()->count(),
             'menunggu' => $statuses->get('menunggu_penilaian', 0),
             'selesai' => $statuses->get('selesai', 0),
             'pendaftaran' => $request->user()->isAdmin()
-                ? StudentRegistration::whereNull('student_id')->whereNotNull('email_verified_at')->count()
+                ? StudentRegistration::whereNull('student_id')->count()
                 : null,
         ];
 

@@ -8,32 +8,22 @@
     <div class="text-navy-900">
         @if (session('submitted'))
             <h1 class="text-2xl font-semibold">Menunggu persetujuan admin</h1>
-            <p class="my-5 text-gray-600">Email sudah terverifikasi. Admin CSBI akan memeriksa data pendaftaranmu sebelum mengaktifkan akun siswa.</p>
+            <p class="my-5 text-gray-600">Pendaftaranmu sudah diterima. Admin CSBI akan memeriksa data sebelum mengaktifkan akun siswa.</p>
+            @if (session('notification_sent') === true)
+                <p class="mb-5 rounded-xl bg-blue-50 p-4 text-sm text-blue-800">Konfirmasi sudah dikirim ke email siswa atau wali. Kami akan mengirim kode aktivasi saat pendaftaran disetujui.</p>
+            @elseif (session('notification_sent') === false)
+                <p class="mb-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Email konfirmasi belum terkirim. Data sudah tersimpan dan tidak perlu dikirim ulang.</p>
+            @endif
             <a href="{{ route('landing') }}" class="{{ $primary }}">Kembali ke beranda</a>
-        @elseif ($verify)
-            <h1 class="text-2xl font-semibold">Verifikasi email</h1>
-            <p class="my-3 text-gray-600">Masukkan kode 6 angka yang dikirim ke <strong class="break-all">{{ $data['email'] }}</strong>. Kode berlaku 10 menit.</p>
-            <form action="{{ route('register.verify') }}" method="POST" class="space-y-4">
-                @csrf
-                <label class="block text-sm font-medium">Kode verifikasi
-                    <input class="{{ $field }} text-center tracking-widest" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus>
-                </label>
-                <x-input-error :messages="$errors->all()" role="alert" />
-                <button class="{{ $primary }}">Verifikasi dan ajukan pendaftaran</button>
-            </form>
-            <form action="{{ route('register.resend') }}" method="POST" class="mt-3 flex flex-wrap items-center justify-between text-sm font-semibold text-[#1860C3]">
-                @csrf
-                <a href="{{ route('register', ['edit' => 1]) }}" class="py-3">Ubah data</a>
-                <button class="py-3">Kirim ulang kode</button>
-            </form>
-            <p class="text-sm text-gray-600">Periksa folder spam. Tunggu satu menit sebelum meminta kode baru.</p>
+            <a href="{{ route('student.activate') }}" class="mt-4 block text-center text-sm font-semibold text-[#1860C3]">Sudah punya kode? Aktifkan akun</a>
         @else
             <h1 class="text-2xl font-semibold">Pendaftaran siswa</h1>
-            <p class="mb-6 mt-1 text-sm text-gray-600">Isi data diri, verifikasi email, lalu tunggu persetujuan admin CSBI.</p>
+            <p class="mb-6 mt-1 text-sm text-gray-600">Setelah admin menyetujui pendaftaran, kode aktivasi akan dikirim ke email siswa atau wali.</p>
             @php
                 $options = $packages->mapWithKeys(fn ($item) => [$item->id => $item->kelas->map->only(['id', 'nama'])]);
             @endphp
             <form action="{{ route('register') }}" method="POST" class="grid gap-4 text-sm font-medium sm:grid-cols-2"
+                x-init="$watch('paket', () => kelas = '')"
                 x-data="{ paket: @js((string) old('paket_id', $data['paket_id'] ?? '')), kelas: @js((string) old('kelas_id', $data['kelas_id'] ?? '')), options: @js($options) }">
                 @csrf
                 @if ($errors->any())
@@ -42,43 +32,39 @@
                 <label class="sm:col-span-2">Nama lengkap
                     <input class="{{ $field }}" name="name" autocomplete="name" maxlength="255" value="{{ old('name', $data['name'] ?? '') }}" required>
                 </label>
-                <label>Email aktif
-                    <input class="{{ $field }}" type="email" name="email" autocomplete="email" maxlength="255" value="{{ old('email', $data['email'] ?? '') }}" required>
+                <label>Email aktif siswa atau wali
+                    <input class="{{ $field }}" type="email" name="email" autocomplete="email" maxlength="255" value="{{ old('email') }}" required>
                 </label>
                 <label>Nomor WhatsApp siswa atau wali
                     <input class="{{ $field }}" type="tel" name="phone" autocomplete="tel" placeholder="08xxxxxxxxxx" value="{{ old('phone', $data['phone'] ?? '') }}" required>
                 </label>
-                <label>Tanggal lahir
-                    <input class="{{ $field }}" type="date" name="birth_date" autocomplete="bday" max="{{ now()->subDay()->toDateString() }}" value="{{ old('birth_date', $data['birth_date'] ?? '') }}" required>
-                </label>
-                <label>Jenis kelamin
-                    <select class="{{ $field }}" name="gender" required>
-                        <option value="">Pilih jenis kelamin</option>
-                        @foreach (['Laki-laki', 'Perempuan'] as $gender)
-                            <option @selected(old('gender', $data['gender'] ?? '') === $gender)>{{ $gender }}</option>
-                        @endforeach
-                    </select>
-                </label>
+                <div class="registration-choice">
+                    <label for="birth_date-trigger">Tanggal lahir</label>
+                    <x-admin-calendar name="birth_date" label="Tanggal lahir" :birthday="true"
+                        :max="now('Asia/Jakarta')->subDay()->toDateString()" :value="old('birth_date', $data['birth_date'] ?? '')"/>
+                </div>
+                <div class="registration-choice">
+                    <label for="gender-trigger">Jenis kelamin</label>
+                    <x-custom-select name="gender" placeholder="Pilih jenis kelamin" bg-class="bg-[#F7F9FC]"
+                        :options="[['value' => 'Laki-laki', 'label' => 'Laki-laki'], ['value' => 'Perempuan', 'label' => 'Perempuan']]"
+                        :value="old('gender', $data['gender'] ?? '')" :has-error="$errors->has('gender')"/>
+                </div>
                 <label class="sm:col-span-2">Alamat tempat tinggal
                     <textarea class="{{ $field }}" name="address" rows="2" maxlength="500" autocomplete="street-address" required>{{ old('address', $data['address'] ?? '') }}</textarea>
                 </label>
-                <label>Paket
-                    <select class="{{ $field }}" name="paket_id" x-model="paket" @change="kelas = ''" required>
-                        <option value="">Pilih paket</option>
-                        @foreach ($packages as $package)
-                            <option value="{{ $package->id }}">{{ $package->nama }}</option>
-                        @endforeach
-                    </select>
-                </label>
-                <label>Kelas
-                    <select class="{{ $field }}" name="kelas_id" x-model="kelas" :disabled="!paket" required>
-                        <option value="">Pilih kelas</option>
-                        <template x-for="item in options[paket] || []" :key="item.id">
-                            <option :value="item.id" x-text="item.nama"></option>
-                        </template>
-                    </select>
-                </label>
-                <button class="{{ $primary }} mt-2 sm:col-span-2">Kirim kode verifikasi ke email</button>
+                <div class="registration-choice">
+                    <label for="paket_id-trigger">Paket</label>
+                    <x-custom-select name="paket_id" placeholder="Pilih paket" bg-class="bg-[#F7F9FC]"
+                        model-expr="paket" :options="$packages->map(fn ($package) => ['value' => $package->id, 'label' => $package->nama])->all()"
+                        :has-error="$errors->has('paket_id')"/>
+                </div>
+                <div class="registration-choice">
+                    <label for="kelas_id-trigger">Kelas</label>
+                    <x-custom-select name="kelas_id" placeholder="Pilih kelas" bg-class="bg-[#F7F9FC]"
+                        model-expr="kelas" disabled-expr="!paket" :has-error="$errors->has('kelas_id')"
+                        options-expr="(options[paket] || []).map(item => ({ value: item.id, label: item.nama }))"/>
+                </div>
+                <button class="{{ $primary }} mt-2 sm:col-span-2">Ajukan pendaftaran</button>
             </form>
         @endif
     </div>

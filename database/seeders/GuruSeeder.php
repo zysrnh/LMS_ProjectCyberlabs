@@ -17,7 +17,7 @@ class GuruSeeder extends Seeder
         ];
 
         foreach ($gurus as $guru) {
-            User::updateOrCreate(
+            User::firstOrCreate(
                 ['email' => $guru['email']],
                 [
                     'name' => $guru['name'],

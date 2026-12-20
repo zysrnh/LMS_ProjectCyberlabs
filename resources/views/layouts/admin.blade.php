@@ -18,17 +18,29 @@
             'Utama' => ['dashboard' => 'Dashboard', 'siswa' => 'Daftar Siswa'],
             'Akademik' => ['paket' => 'Paket & Kelas', 'ujian' => 'Ujian & Soal', 'hasil' => 'Hasil Ujian'],
         ];
-        if (!$user->isAdmin()) {
+        if ($user->isGuru()) {
             unset($sections['Akademik']['paket']);
         }
-        $packages = \App\Models\Paket::orderBy('id')->get(['id', 'nama']);
+        if ($user->isAdmin()) {
+            $sections['Utama']['staff'] = 'Hak Akses';
+        }
+        $packages = $user->isGuru() ? $user->paketAjar->sortBy('nama') : \App\Models\Paket::orderBy('id')->get(['id', 'nama']);
     @endphp
     <div class="admin-shell" x-data="{
         compact: localStorage.getItem('lms_sidebar_collapsed') === '1',
         mobile: false,
-        toggle() {
+        expanded: @js(request()->routeIs('admin.ujian.*') ? 'ujian' : (request()->routeIs('admin.hasil.*') ? 'hasil' : '')),
+        toggleSidebar() {
             this.compact = !this.compact;
             localStorage.setItem('lms_sidebar_collapsed', this.compact ? '1' : '0');
+        },
+        togglePackages(key) {
+            if (this.compact && window.matchMedia('(min-width: 1024px)').matches) {
+                this.toggleSidebar();
+                this.expanded = key;
+            } else {
+                this.expanded = this.expanded === key ? '' : key;
+            }
         }
     }" :class="{ 'compact': compact, 'menu-open': mobile }" @keydown.escape.window="mobile = false">
         <button type="button" class="admin-shade" aria-label="Tutup menu" @click="mobile = false"></button>
@@ -37,12 +49,12 @@
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
                     <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" width="62" height="65">
                 </a>
-                <button class="ml-auto hidden rounded-lg p-1 text-slate-500 hover:bg-blue-50 lg:block" @click="toggle()" :aria-label="compact ? 'Perluas sidebar' : 'Ringkas sidebar'">
+                <button type="button" class="side-toggle hidden rounded-lg p-2 text-slate-500 hover:bg-blue-50 lg:block" @click="toggleSidebar()" :aria-expanded="!compact" :aria-label="compact ? 'Perluas sidebar' : 'Ringkas sidebar'">
                     <x-admin-icon name="panel"/>
                 </button>
                 <button class="ml-auto p-2 lg:hidden" @click="mobile = false" aria-label="Tutup menu">✕</button>
             </div>
-            <nav class="mb-8" aria-label="Menu utama">
+            <nav aria-label="Menu utama">
                 @foreach ($sections as $section => $links)
                     <p class="side-heading">{{ $section }}</p>
                     @foreach ($links as $key => $label)
@@ -51,30 +63,37 @@
                             $active = request()->routeIs('admin.'.$key.'*');
                             $expandable = in_array($key, ['ujian', 'hasil']) && $packages->isNotEmpty();
                         @endphp
-                        <div x-data="{ open: @js($active) }">
+                        <div>
                             <div @class(['side-link', 'selected' => $active])>
-                                <a href="{{ route($route) }}" title="{{ $label }}" aria-label="{{ $label }}" @if($active) aria-current="page" @endif>
-                                    <x-admin-icon :name="$key"/><span class="side-text">{{ $label }}</span>
-                                </a>
                                 @if ($expandable)
-                                    <button class="side-text p-3" @click="open = !open" :aria-expanded="open" aria-label="Pilihan paket {{ $label }}">
-                                        <x-admin-icon name="down" class="h-4 w-4" ::class="{ 'rotate-180': open }"/>
+                                    <button type="button" title="{{ $label }}" aria-label="{{ $label }}" aria-controls="packages-{{ $key }}"
+                                            @click="togglePackages('{{ $key }}')" :aria-expanded="expanded === '{{ $key }}' && (!compact || mobile)">
+                                        <x-admin-icon :name="$key"/><span class="side-text">{{ $label }}</span>
+                                        <x-admin-icon name="down" class="side-text side-chevron ml-auto mr-3 h-4 w-4"/>
                                     </button>
+                                @else
+                                    <a href="{{ route($route) }}" title="{{ $label }}" aria-label="{{ $label }}" @if($active) aria-current="page" @endif>
+                                        <x-admin-icon :name="$key"/><span class="side-text">{{ $label }}</span>
+                                    </a>
                                 @endif
                             </div>
                             @if ($expandable)
-                                <div class="side-text ml-6 border-l border-blue-100 pl-4 text-sm" x-cloak x-show="open">
-                                    @foreach ($packages as $package)
-                                        <a class="block py-2 hover:text-blue-700 {{ $active && request()->integer('paket_id') === $package->id ? 'font-semibold text-blue-700' : 'text-slate-600' }}" href="{{ route($route, ['paket_id' => $package->id]) }}">{{ $package->nama }}</a>
-                                    @endforeach
+                                <div id="packages-{{ $key }}" class="side-packages" data-open="{{ $active ? 'yes' : 'no' }}"
+                                     :data-open="expanded === '{{ $key }}' ? 'yes' : 'no'">
+                                    <div class="min-h-0 overflow-hidden whitespace-nowrap ml-6 border-l border-blue-100 pl-4 text-sm">
+                                        <a class="block py-2 hover:text-blue-700 {{ $active && !request()->integer('paket_id') ? 'font-semibold text-blue-700' : 'text-slate-600' }}" href="{{ route($route) }}">Semua paket</a>
+                                        @foreach ($packages as $package)
+                                            <a class="block py-2 hover:text-blue-700 {{ $active && request()->integer('paket_id') === $package->id ? 'font-semibold text-blue-700' : 'text-slate-600' }}" href="{{ route($route, ['paket_id' => $package->id]) }}">{{ $package->nama }}</a>
+                                        @endforeach
+                                    </div>
                                 </div>
                             @endif
                         </div>
                     @endforeach
                 @endforeach
             </nav>
-            <div class="mt-auto">
-                <svg viewBox="0 0 210 130" class="side-text mb-5 w-full" fill="none" aria-hidden="true">
+            <div class="side-text side-art">
+                <svg viewBox="0 0 210 130" fill="none" aria-hidden="true">
                     <circle cx="110" cy="81" r="73" fill="#EFF6FF"/><circle class="school-sun" cx="158" cy="33" r="17" fill="#FFD18A"/>
                     <path class="school-clouds" fill="#DDEEFF" d="M5 51q2-10 12-9c3-16 24-16 28 0q11-2 14 9zm148 8q2-8 11-7c4-14 22-12 24 0q10-2 12 7z"/>
                     <path fill="#A6CBFA" d="M43 71h124v45H43z"/><path fill="#4888DA" d="M37 74l9-13h118l9 13z"/>
@@ -86,6 +105,8 @@
                     <path stroke="#389C98" stroke-width="3" d="M27 116V80m153 36V86"/>
                     <path fill="#B7D8FF" d="M2 117q102-5 206 0-100 12-206 0"/>
                 </svg>
+            </div>
+            <div class="mt-auto">
                 <div class="side-link"><a href="{{ route('profile.edit') }}" title="Profil saya" aria-label="Profil saya"><x-admin-icon name="guru"/><span class="side-text">Profil saya</span></a></div>
                 <form class="side-link" method="POST" action="{{ route('logout') }}">
                     @csrf
@@ -119,7 +140,14 @@
                     <span class="hidden max-w-[180px] truncate text-sm font-semibold sm:block">{{ $user->name }}<small class="block font-normal text-slate-500">{{ ucfirst($user->role) }}</small></span>
                 </a>
             </header>
-            <div class="mx-auto flex max-w-[1600px] flex-col p-4 sm:p-6 xl:p-8">{{ $slot }}</div>
+            <div class="mx-auto flex max-w-[1600px] flex-col p-4 sm:p-6 xl:p-8">
+                @if ($user->isGuru() && $packages->isEmpty())
+                    <p class="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Belum ada paket mengajar. Hubungi admin untuk mendapat penugasan.</p>
+                @elseif ($user->isPengawas())
+                    <p class="mb-4 text-sm font-medium text-blue-800">Mode pengawas · Akses hanya untuk melihat data</p>
+                @endif
+                {{ $slot }}
+            </div>
             <nav class="mobile-toolbar" aria-label="Navigasi cepat">
                 @foreach (['dashboard' => 'Beranda', 'siswa' => 'Siswa', 'ujian' => 'Ujian', 'hasil' => 'Hasil'] as $key => $label)
                     <a href="{{ route('admin.'.$key.($key === 'dashboard' ? '' : '.index')) }}"
@@ -128,7 +156,7 @@
                     </a>
                 @endforeach
                 <button type="button" @click="mobile = true" aria-controls="admin-menu" :aria-expanded="mobile"
-                        @class(['active' => request()->routeIs('admin.paket.*')])>
+                        @class(['active' => request()->routeIs('admin.paket.*', 'admin.staff.*')])>
                     <span><x-admin-icon name="menu"/></span>Menu
                 </button>
             </nav>

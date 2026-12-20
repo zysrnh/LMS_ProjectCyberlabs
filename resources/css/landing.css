@@ -10,6 +10,15 @@
 .landing-wrap { width: min(1152px, 88%); margin-inline: auto; }
 .landing-section { padding-block: clamp(48px, 4.5vw, 72px); }
 .landing-nav { display: flex; gap: clamp(26px, 3vw, 48px); }
+.landing-access { right: 0; width: min(288px, 88vw); max-height: calc(100dvh - 96px); overflow-y: auto; }
+.landing-access a { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 12px; border-radius: 10px; }
+.landing-access svg { color: var(--blue); }
+.landing-access a:is(:hover, :focus-visible) { background: #eef5ff; color: var(--blue); outline-offset: -3px; }
+@media (max-width: 767px) { .landing-access { right: -52px; } }
+@media (prefers-reduced-motion: no-preference) {
+    .landing-access a { transition: background-color .16s, color .16s, transform .16s; }
+    .landing-access a:active { transform: scale(.98); }
+}
 .landing-nav a { position: relative; padding-block: 12px; color: #43506b; font-weight: 500; }
 .landing-nav a:hover, .landing-nav [aria-current] { color: var(--blue); }
 .landing-nav [aria-current] { font-weight: 600; }

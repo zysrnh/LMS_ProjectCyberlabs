@@ -28,6 +28,7 @@
             </p>
         </div>
 
+        @unless(auth()->user()->isPengawas())
         <div class="flex flex-wrap items-center gap-2">
             @if ($attempt->status !== 'berlangsung')
                 <form method="POST" action="{{ route('admin.hasil.togglePublish', $attempt) }}">
@@ -57,6 +58,7 @@
                 </button>
             </form>
         </div>
+        @endunless
     </div>
 
     <form method="POST" action="{{ route('admin.hasil.nilai', $attempt) }}" class="space-y-6">
@@ -64,6 +66,7 @@
         @method('PATCH')
 
         @php
+            $canGrade = auth()->user()->isGuru() || auth()->user()->isSuperadmin();
             $adaManual = $attempt->ujian->soal->whereIn('tipe', ['essay', 'video'])->isNotEmpty();
         @endphp
 
@@ -97,7 +100,7 @@
                         <label for="skor_{{ $soal->id }}" class="mb-1.5 block text-[13px] font-medium text-gray-900">
                             Skor (0–{{ number_format($soal->bobot, 0) }})
                         </label>
-                        <input
+                        <input @disabled(!$canGrade)
                             id="skor_{{ $soal->id }}"
                             type="number"
                             name="skor[{{ $soal->id }}]"
@@ -128,7 +131,7 @@
                         <label for="skor_{{ $soal->id }}" class="mb-1.5 block text-[13px] font-medium text-gray-900">
                             Skor (0–{{ number_format($soal->bobot, 0) }})
                         </label>
-                        <input
+                        <input @disabled(!$canGrade)
                             id="skor_{{ $soal->id }}"
                             type="number"
                             name="skor[{{ $soal->id }}]"
@@ -175,7 +178,7 @@
                         <label for="skor_{{ $soal->id }}" class="mb-1.5 block text-[13px] font-medium text-gray-900">
                             Skor (0–{{ number_format($soal->bobot, 0) }})
                         </label>
-                        <input
+                        <input @disabled(!$canGrade)
                             id="skor_{{ $soal->id }}"
                             type="number"
                             name="skor[{{ $soal->id }}]"
@@ -214,7 +217,7 @@
                         <label for="skor_{{ $soal->id }}" class="mb-1.5 block text-[13px] font-medium text-gray-900">
                             Skor (0–{{ number_format($soal->bobot, 0) }})
                         </label>
-                        <input
+                        <input @disabled(!$canGrade)
                             id="skor_{{ $soal->id }}"
                             type="number"
                             name="skor[{{ $soal->id }}]"
@@ -245,7 +248,7 @@
                         <label for="skor_{{ $soal->id }}" class="mb-1.5 block text-[13px] font-medium text-gray-900">
                             Skor (0–{{ number_format($soal->bobot, 0) }})
                         </label>
-                        <input
+                        <input @disabled(!$canGrade)
                             id="skor_{{ $soal->id }}"
                             type="number"
                             name="skor[{{ $soal->id }}]"
@@ -280,7 +283,7 @@
                         <label for="skor_{{ $soal->id }}" class="mb-1.5 block text-[13px] font-medium text-gray-900">
                             Skor (0–{{ number_format($soal->bobot, 0) }})
                         </label>
-                        <input
+                        <input @disabled(!$canGrade)
                             id="skor_{{ $soal->id }}"
                             type="number"
                             name="skor[{{ $soal->id }}]"
@@ -303,7 +306,7 @@
                         <label for="skor_{{ $soal->id }}" class="mb-1.5 block text-[13px] font-medium text-gray-900">
                             Skor (0–{{ number_format($soal->bobot, 0) }})
                         </label>
-                        <input
+                        <input @disabled(!$canGrade)
                             id="skor_{{ $soal->id }}"
                             type="number"
                             name="skor[{{ $soal->id }}]"
@@ -325,7 +328,7 @@
             </div>
         @endforelse
 
-        @if ($adaManual)
+        @if ($adaManual && $canGrade)
             <div class="flex justify-end pt-2">
                 <button
                     type="submit"

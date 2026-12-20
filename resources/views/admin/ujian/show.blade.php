@@ -170,6 +170,7 @@
                                     'action' => route('admin.ujian.soal.update', [$ujian, $soal]),
                                 ];
                             @endphp
+                            @unless(auth()->user()->isPengawas())
                             <button
                                 type="button"
                                 data-soal="{{ json_encode($soalPayload) }}"
@@ -178,6 +179,7 @@
                             >
                                 Edit soal
                             </button>
+                            @endunless
                         </div>
                     </div>
 
@@ -213,6 +215,7 @@
             @endforelse
         </div>
 
+        @unless(auth()->user()->isPengawas())
         {{-- Modal Edit Soal --}}
         <div
             x-show="editingSoal"
@@ -301,5 +304,6 @@
                 </form>
             </div>
         </div>
+        @endunless
     </div>
 </x-admin-layout>

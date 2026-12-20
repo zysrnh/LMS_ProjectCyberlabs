@@ -3,10 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Kelas;
 use App\Models\MataPelajaran;
 use App\Models\OpsiSoal;
-use App\Models\Paket;
 use App\Models\Soal;
 use App\Models\Ujian;
 use Illuminate\Http\RedirectResponse;
@@ -16,6 +14,8 @@ use Illuminate\View\View;
 
 class UjianController extends Controller
 {
+    public function __construct(private AdminData $data) {}
+
     public function index(Request $request): View
     {
         $paketId = $request->integer('paket_id') ?: null;
@@ -23,23 +23,23 @@ class UjianController extends Controller
         $mapelId = $request->integer('mata_pelajaran_id') ?: null;
         $search = trim((string) $request->query('q', ''));
 
-        $paketList = Paket::withCount('kelas')->orderBy('nama')->get();
+        $paketList = $this->data->packages()->withCount('kelas')->orderBy('nama')->get();
         $selectedPaket = $paketId ? $paketList->firstWhere('id', $paketId) : null;
         if ($paketId && ! $selectedPaket) {
             $paketId = null;
         }
 
         $kelasInPaket = $paketId
-            ? Kelas::where('paket_id', $paketId)->orderBy('id')->get()
+            ? $this->data->classes()->where('paket_id', $paketId)->orderBy('id')->get()
             : collect();
 
         $selectedKelas = $kelasId ? $kelasInPaket->firstWhere('id', $kelasId) : null;
         if (! $selectedPaket && $kelasId) {
-            $selectedKelas = Kelas::with('paket')->find($kelasId);
+            $selectedKelas = $this->data->classes()->with('paket')->find($kelasId);
             if ($selectedKelas) {
                 $selectedPaket = $selectedKelas->paket;
                 $paketId = $selectedPaket?->id;
-                $kelasInPaket = $paketId ? Kelas::where('paket_id', $paketId)->orderBy('id')->get() : collect();
+                $kelasInPaket = $paketId ? $this->data->classes()->where('paket_id', $paketId)->orderBy('id')->get() : collect();
             } else {
                 $kelasId = null;
             }
@@ -59,18 +59,18 @@ class UjianController extends Controller
         $ujianList = null;
 
         if ($stage === 'paket') {
-            $paketUjianCounts = Ujian::query()
+            $paketUjianCounts = $this->data->exams()
                 ->selectRaw('paket_id, COUNT(*) as total')
                 ->groupBy('paket_id')
                 ->pluck('total', 'paket_id');
         } elseif ($stage === 'kelas') {
-            $kelasUjianCounts = Ujian::query()
+            $kelasUjianCounts = $this->data->exams()
                 ->whereIn('kelas_id', $kelasInPaket->pluck('id'))
                 ->selectRaw('kelas_id, COUNT(*) as total')
                 ->groupBy('kelas_id')
                 ->pluck('total', 'kelas_id');
         } else {
-            $ujianList = Ujian::query()
+            $ujianList = $this->data->exams()
                 ->with(['paket', 'kelas', 'mataPelajaran'])
                 ->withCount([
                     'soal as pg_count' => fn ($q) => $q->where('tipe', 'pg'),
@@ -121,7 +121,7 @@ class UjianController extends Controller
             'soal.opsi',
         ]);
 
-        $orderedIds = Ujian::query()
+        $orderedIds = $this->data->exams()
             ->orderBy('paket_id')
             ->orderBy('kelas_id')
             ->orderBy('urutan')
@@ -131,10 +131,10 @@ class UjianController extends Controller
 
         $pos = $orderedIds->search($ujian->id);
         $prevUjian = ($pos !== false && $pos > 0)
-            ? Ujian::with(['kelas', 'mataPelajaran'])->find($orderedIds[$pos - 1])
+            ? $this->data->exams()->with(['kelas', 'mataPelajaran'])->find($orderedIds[$pos - 1])
             : null;
         $nextUjian = ($pos !== false && $pos < $orderedIds->count() - 1)
-            ? Ujian::with(['kelas', 'mataPelajaran'])->find($orderedIds[$pos + 1])
+            ? $this->data->exams()->with(['kelas', 'mataPelajaran'])->find($orderedIds[$pos + 1])
             : null;
 
         return view('admin.ujian.show', [
@@ -153,12 +153,15 @@ class UjianController extends Controller
             'durasi.*' => ['required', 'integer', 'min:1', 'max:300'],
         ]);
 
+        $ids = array_keys($validated['urutan']);
+        abort_unless($this->data->exams()->whereKey($ids)->count() === count($ids), 403);
+
         foreach ($validated['urutan'] as $ujianId => $urutan) {
             $data = ['urutan' => (int) $urutan];
             if (isset($validated['durasi'][$ujianId])) {
                 $data['durasi_menit'] = (int) $validated['durasi'][$ujianId];
             }
-            Ujian::where('id', (int) $ujianId)->update($data);
+            $this->data->exams()->where('id', (int) $ujianId)->update($data);
         }
 
         return back()->with('status', 'Pengaturan urutan & durasi ujian disimpan');

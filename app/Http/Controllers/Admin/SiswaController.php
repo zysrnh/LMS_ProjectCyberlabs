@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Kelas;
-use App\Models\Paket;
 use App\Models\StudentRegistration;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -16,29 +14,31 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class SiswaController extends Controller
 {
+    public function __construct(private AdminData $data) {}
+
     public function index(Request $request): View
     {
         $paketId = $request->integer('paket_id') ?: null;
         $kelasId = $request->integer('kelas_id') ?: null;
         $search = trim((string) $request->query('q', ''));
 
-        $paketList = Paket::withCount('kelas')->orderBy('nama')->get();
+        $paketList = $this->data->packages()->withCount('kelas')->orderBy('nama')->get();
         $selectedPaket = $paketId ? $paketList->firstWhere('id', $paketId) : null;
         if ($paketId && ! $selectedPaket) {
             $paketId = null;
         }
 
         $kelasInPaket = $paketId
-            ? Kelas::where('paket_id', $paketId)->orderBy('id')->get()
+            ? $this->data->classes()->where('paket_id', $paketId)->orderBy('id')->get()
             : collect();
 
         $selectedKelas = $kelasId ? $kelasInPaket->firstWhere('id', $kelasId) : null;
         if (! $selectedPaket && $kelasId) {
-            $selectedKelas = Kelas::with('paket')->find($kelasId);
+            $selectedKelas = $this->data->classes()->with('paket')->find($kelasId);
             if ($selectedKelas) {
                 $selectedPaket = $selectedKelas->paket;
                 $paketId = $selectedPaket?->id;
-                $kelasInPaket = $paketId ? Kelas::where('paket_id', $paketId)->orderBy('id')->get() : collect();
+                $kelasInPaket = $paketId ? $this->data->classes()->where('paket_id', $paketId)->orderBy('id')->get() : collect();
             } else {
                 $kelasId = null;
             }
@@ -57,35 +57,36 @@ class SiswaController extends Controller
         $kelasSiswaCounts = collect();
 
         if ($stage === 'paket') {
-            $paketSiswaCounts = User::query()
+            $paketSiswaCounts = $this->data->students()
                 ->join('kelas', 'users.kelas_id', '=', 'kelas.id')
-                ->where('users.role', 'siswa')
                 ->selectRaw('kelas.paket_id, COUNT(*) as total')
                 ->groupBy('kelas.paket_id')
                 ->pluck('total', 'paket_id');
         } elseif ($stage === 'kelas') {
-            $kelasSiswaCounts = User::query()
-                ->where('role', 'siswa')
+            $kelasSiswaCounts = $this->data->students()
                 ->whereIn('kelas_id', $kelasInPaket->pluck('id'))
                 ->selectRaw('kelas_id, COUNT(*) as total')
                 ->groupBy('kelas_id')
                 ->pluck('total', 'kelas_id');
         }
 
-        $siswaList = User::query()
-            ->where('role', 'siswa')
+        $siswaList = $this->data->students()
             ->with(['kelas.paket'])
-            ->withCount('attempts')
+            ->withCount(['attempts' => fn ($query) => $query->whereIn('ujian_id', $this->data->exams()->select('id'))])
             ->when($paketId && ! $kelasId, fn ($q) => $q->whereHas('kelas', fn ($k) => $k->where('paket_id', $paketId)))
             ->when($kelasId, fn ($q) => $q->where('kelas_id', $kelasId))
             ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
-            ->orderBy('name')
+            ->orderBy('name')->orderBy('id')
             ->paginate($stage === 'siswa' ? 8 : 5)
             ->withQueryString();
 
         return view('admin.siswa.index', [
+            'missingEmails' => $request->user()->isAdmin() && $stage === 'paket'
+                ? StudentRegistration::whereNotNull('student_id')->whereNull('pin_hash')->whereNull('email')
+                    ->get()->reject(fn ($entry) => $entry->notificationEmail())
+                : collect(),
             'pending' => $request->user()->isAdmin() && $stage === 'paket'
-                ? StudentRegistration::with('kelas.paket')->whereNull('student_id')->oldest()->paginate(5, ['*'], 'pendaftaran')
+                ? StudentRegistration::with('kelas.paket')->whereNull('student_id')->oldest()->paginate(5, ['*'], 'pendaftaran')->withQueryString()
                 : null,
             'stage' => $stage,
             'siswaList' => $siswaList,
@@ -95,7 +96,7 @@ class SiswaController extends Controller
             'kelasSiswaCounts' => $kelasSiswaCounts,
             'selectedPaket' => $selectedPaket,
             'selectedKelas' => $selectedKelas,
-            'kelasList' => Kelas::with('paket')->orderBy('id')->get(),
+            'kelasList' => $this->data->classes()->with('paket')->orderBy('id')->get(),
             'filters' => [
                 'paket_id' => $paketId,
                 'kelas_id' => $kelasId,
@@ -104,25 +105,45 @@ class SiswaController extends Controller
         ]);
     }
 
+    public function addEmail(Request $request, StudentRegistration $registration): RedirectResponse
+    {
+        $data = $request->validateWithBag('approval', ['notification_email' => ['required', 'email', 'max:255']]);
+        $registration = DB::transaction(function () use ($registration, $data) {
+            $registration = StudentRegistration::lockForUpdate()->findOrFail($registration->id);
+            abort_if(! $registration->student_id || $registration->pin_hash || $registration->notificationEmail(), 409);
+            $registration->update(['profile' => [...$registration->profile, ...$data]]);
+
+            return $registration;
+        });
+
+        return $registration->sendStatus()
+            ? back()->with('status', 'Kode aktivasi dikirim.')
+            : back()->with('registrationError', 'Email tersimpan. Minta kode baru dari halaman aktivasi.');
+    }
+
     public function approve(Request $request, StudentRegistration $registration): RedirectResponse
     {
-        return DB::transaction(function () use ($registration, $request) {
+        $request->validateWithBag('approval', ['notification_email' => [$registration->notificationEmail() ? 'nullable' : 'required', 'email', 'max:255']], [
+            'notification_email.required' => 'Lengkapi email siswa atau wali untuk aktivasi.',
+            'notification_email.email' => 'Periksa kembali email penerima notifikasi.',
+        ]);
+        $result = DB::transaction(function () use ($registration, $request) {
             $entry = StudentRegistration::lockForUpdate()->findOrFail($registration->id);
-            abort_if($entry->student_id || ! $entry->email_verified_at, 409);
+            abort_if($entry->student_id, 409);
 
             if (! $entry->kelas->paket?->is_active) {
                 return back()->with('registrationError', 'Paket siswa sudah tidak aktif.');
             }
 
-            if (User::where('email', $entry->email)->exists() ||
+            if (($entry->email && User::where('email', $entry->email)->exists()) ||
                 User::where('role', 'siswa')->where('kelas_id', $entry->kelas_id)
                     ->whereRaw('LOWER(name) = ?', [mb_strtolower($entry->name)])->exists()) {
-                return back()->with('registrationError', 'Email atau nama di kelas ini sudah terdaftar. Periksa data siswa.');
+                return back()->with('registrationError', 'Identitas siswa sudah terdaftar. Periksa data siswa.');
             }
 
             $student = new User([
                 'name' => $entry->name,
-                'email' => $entry->email,
+                'email' => $entry->email_verified_at ? $entry->email : null,
                 'password' => str()->random(40),
                 'kelas_id' => $entry->kelas_id,
                 'role' => 'siswa',
@@ -131,10 +152,25 @@ class SiswaController extends Controller
             $student->save();
             $entry->student_id = $student->id;
             $entry->approved_by = $request->user()->id;
+            if (! $entry->notificationEmail() && $request->filled('notification_email')) {
+                $entry->profile = [...$entry->profile, 'notification_email' => $request->input('notification_email')];
+            }
             $entry->save();
 
-            return to_route('admin.siswa.index')->with('status', 'Pendaftaran siswa disetujui.');
+            return $entry;
         });
+
+        if ($result instanceof RedirectResponse) {
+            return $result;
+        }
+
+        $message = match ($result->sendStatus()) {
+            true => 'Pendaftaran disetujui dan kode aktivasi dikirim.',
+            false => 'Pendaftaran disetujui, tetapi kode aktivasi gagal dikirim.',
+            null => 'Pendaftaran siswa disetujui.',
+        };
+
+        return to_route('admin.siswa.index')->with('status', $message);
     }
 
     public function downloadTemplate(): BinaryFileResponse

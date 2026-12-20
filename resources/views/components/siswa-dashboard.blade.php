@@ -51,7 +51,7 @@
                 <form method="POST" action="{{ route('ujian.identitas.ganti') }}">
                     @csrf
                     <button type="submit" class="rounded-lg bg-[#F7F9FC] px-3 py-1.5 text-[13px] font-medium text-gray-600 hover:bg-red-50 hover:text-red-600">
-                        Ganti identitas
+                        {{ session('student_pin_id') ? 'Keluar' : 'Ganti identitas' }}
                     </button>
                 </form>
             </div>
@@ -158,14 +158,14 @@
                         @csrf
                         <button
                             type="submit"
-                            title="Ganti identitas"
+                            title="{{ session('student_pin_id') ? 'Keluar' : 'Ganti identitas' }}"
                             :class="sidebarCollapsed ? 'justify-center px-0' : 'px-3.5'"
                             class="flex w-full items-center gap-2.5 rounded-xl py-2.5 text-left text-[14px] font-medium text-gray-500 transition duration-150 hover:bg-red-50 hover:text-red-600 focus:outline-none"
                         >
                             <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
                             </svg>
-                            <span x-show="!sidebarCollapsed" x-transition.opacity.duration.150ms class="whitespace-nowrap">Ganti identitas</span>
+                            <span x-show="!sidebarCollapsed" x-transition.opacity.duration.150ms class="whitespace-nowrap">{{ session('student_pin_id') ? 'Keluar' : 'Ganti identitas' }}</span>
                         </button>
                     </form>
                 </div>
@@ -291,7 +291,7 @@
                         type="submit"
                         class="rounded-full bg-[#1860C3] px-4 py-1 text-[11.5px] font-medium text-white transition hover:bg-[#3D80CB]"
                     >
-                        Ganti identitas
+                        {{ session('student_pin_id') ? 'Keluar' : 'Ganti identitas' }}
                     </button>
                 </form>
             </div>

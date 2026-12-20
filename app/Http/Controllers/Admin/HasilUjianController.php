@@ -5,9 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Attempt;
 use App\Models\Jawaban;
-use App\Models\Kelas;
 use App\Models\MataPelajaran;
-use App\Models\Paket;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +20,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class HasilUjianController extends Controller
 {
+    public function __construct(private AdminData $data) {}
+
     public function index(Request $request): View
     {
         $paketId = $request->integer('paket_id') ?: null;
@@ -29,14 +29,14 @@ class HasilUjianController extends Controller
         $mapelId = $request->integer('mata_pelajaran_id') ?: null;
         $search = trim((string) $request->query('q', ''));
 
-        $paketList = Paket::withCount('kelas')->orderBy('nama')->get();
+        $paketList = $this->data->packages()->withCount('kelas')->orderBy('nama')->get();
         $selectedPaket = $paketId ? $paketList->firstWhere('id', $paketId) : null;
         if ($paketId && ! $selectedPaket) {
             $paketId = null;
         }
 
         $kelasList = $paketId
-            ? Kelas::where('paket_id', $paketId)->orderBy('id')->get()
+            ? $this->data->classes()->where('paket_id', $paketId)->orderBy('id')->get()
             : collect();
 
         $selectedKelas = $kelasId ? $kelasList->firstWhere('id', $kelasId) : null;
@@ -72,7 +72,7 @@ class HasilUjianController extends Controller
         $attempts = null;
 
         if ($stage === 'paket') {
-            $paketStats = Attempt::query()
+            $paketStats = $this->data->attempts()
                 ->join('ujian', 'attempt.ujian_id', '=', 'ujian.id')
                 ->selectRaw("
                     ujian.paket_id,
@@ -85,7 +85,7 @@ class HasilUjianController extends Controller
                 ->get()
                 ->keyBy('paket_id');
         } elseif ($stage === 'kelas') {
-            $kelasStats = Attempt::query()
+            $kelasStats = $this->data->attempts()
                 ->join('ujian', 'attempt.ujian_id', '=', 'ujian.id')
                 ->where('ujian.paket_id', $paketId)
                 ->selectRaw("
@@ -99,7 +99,7 @@ class HasilUjianController extends Controller
                 ->get()
                 ->keyBy('kelas_id');
         } elseif ($stage === 'mapel') {
-            $ujianCards = \App\Models\Ujian::query()
+            $ujianCards = $this->data->exams()
                 ->with('mataPelajaran')
                 ->where('kelas_id', $kelasId)
                 ->where('is_active', true)
@@ -108,7 +108,7 @@ class HasilUjianController extends Controller
                 ->orderBy('mata_pelajaran_id')
                 ->get();
 
-            $ujianStats = Attempt::query()
+            $ujianStats = $this->data->attempts()
                 ->whereIn('ujian_id', $ujianCards->pluck('id'))
                 ->selectRaw("
                     ujian_id,
@@ -121,7 +121,7 @@ class HasilUjianController extends Controller
                 ->get()
                 ->keyBy('ujian_id');
         } else {
-            $attempts = Attempt::query()
+            $attempts = $this->data->attempts()
                 ->with(['user', 'ujian.paket', 'ujian.kelas', 'ujian.mataPelajaran'])
                 ->when($paketId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('paket_id', $paketId)))
                 ->when($kelasId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('kelas_id', $kelasId)))
@@ -178,6 +178,8 @@ class HasilUjianController extends Controller
 
     public function nilaiEssay(Request $request, Attempt $attempt): RedirectResponse
     {
+        abort_unless($request->user()->isGuru() || $request->user()->isSuperadmin(), 403);
+
         $attempt->load(['ujian.soal.opsi', 'jawaban']);
 
         $manualSoal = $attempt->ujian->soal->whereIn('tipe', ['essay', 'video']);
@@ -261,7 +263,7 @@ class HasilUjianController extends Controller
         $kelasId = $request->integer('kelas_id') ?: null;
         $mapelId = $request->integer('mata_pelajaran_id') ?: null;
 
-        $count = Attempt::query()
+        $count = $this->data->attempts()
             ->where('status', 'selesai')
             ->where('is_published', false)
             ->when($paketId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('paket_id', $paketId)))
@@ -302,7 +304,7 @@ class HasilUjianController extends Controller
         $mapelId = $request->integer('mata_pelajaran_id') ?: null;
         $search = trim((string) $request->query('q', ''));
 
-        $attempts = Attempt::query()
+        $attempts = $this->data->attempts()
             ->with(['user', 'ujian.paket', 'ujian.kelas', 'ujian.mataPelajaran'])
             ->when($paketId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('paket_id', $paketId)))
             ->when($kelasId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('kelas_id', $kelasId)))
@@ -350,7 +352,7 @@ class HasilUjianController extends Controller
                 $attempts
             );
 
-            $pakets = Paket::orderBy('nama')->get();
+            $pakets = $this->data->packages()->orderBy('nama')->get();
             foreach ($pakets as $paket) {
                 $rows = $attempts->filter(fn ($a) => $a->ujian?->paket_id === $paket->id)->values();
                 $sheet = new Worksheet($spreadsheet, $makeSheetTitle($paket->nama));
@@ -364,9 +366,9 @@ class HasilUjianController extends Controller
             }
         } elseif ($paketId && ! $kelasId && $search === '') {
             // Filter 1 Paket: pisah per Kelas
-            $paket = Paket::find($paketId);
+            $paket = $this->data->packages()->find($paketId);
             $paketNama = $paket?->nama ?? 'Paket';
-            $kelasList = Kelas::where('paket_id', $paketId)->orderBy('id')->get();
+            $kelasList = $this->data->classes()->where('paket_id', $paketId)->orderBy('id')->get();
 
             foreach ($kelasList as $kelas) {
                 $rows = $attempts->filter(fn ($a) => $a->ujian?->kelas_id === $kelas->id)->values();
@@ -381,7 +383,7 @@ class HasilUjianController extends Controller
             }
         } elseif ($kelasId && ! $mapelId && $search === '') {
             // Filter 1 Kelas: pisah per Mata Pelajaran
-            $kelas = Kelas::with('paket')->find($kelasId);
+            $kelas = $this->data->classes()->with('paket')->find($kelasId);
             $kelasNama = $kelas?->nama ?? 'Kelas';
             $paketNama = $kelas?->paket?->nama ?? '';
 
