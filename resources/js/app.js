@@ -4,6 +4,7 @@ import materialQuiz from './material-quiz';
 import Alpine from 'alpinejs';
 import calendar from './calendar';
 import attendanceSelect from './attendance-select';
+import meetingCalendar from './meeting-calendar';
 import './dashboard';
 import './material-attachments';
 import './material-time';
@@ -30,6 +31,7 @@ window.Alpine = Alpine;
 
 Alpine.data('calendar', calendar);
 Alpine.data('attendanceSelect', attendanceSelect);
+Alpine.data('meetingCalendar', meetingCalendar);
 Alpine.data('materialQuiz', materialQuiz);
 Alpine.start();
 
