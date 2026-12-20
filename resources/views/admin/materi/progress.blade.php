@@ -12,55 +12,110 @@
         <a class="font-semibold text-blue-700 hover:underline" href="{{ route('admin.materi.show',$lesson) }}">{{ $lesson->title }}</a>
     </p>
     @endisset
-    <div class="my-4 grid grid-cols-3 gap-2 text-xs font-medium sm:gap-4">
-        <div class="rounded-xl bg-blue-50 p-2 text-blue-800 sm:p-4"><span class="mb-1 block text-lg font-bold sm:text-2xl">{{ $opened }}/{{ $students->total() }}</span>Sudah buka</div>
-        <div class="rounded-xl bg-slate-100 p-2 text-slate-700 sm:p-4"><span class="mb-1 block text-lg font-bold sm:text-2xl">{{ $students->total()-$opened }}</span>Belum buka</div>
-        <div class="rounded-xl bg-teal-50 p-2 text-teal-800 sm:p-4" aria-label="{{ $finished }} menandai selesai"><span class="mb-1 block text-lg font-bold sm:text-2xl">{{ $finished }}</span>Selesai</div>
+    <div class="my-5 grid grid-cols-3 gap-2 text-center text-sm font-medium sm:gap-4">
+        <div class="rounded-xl bg-slate-100 py-3 text-slate-700">
+            <strong class="block text-2xl">{{ $students->total() - $opened }}</strong>Belum buka
+        </div>
+        <div class="rounded-xl bg-blue-50 py-3 text-blue-800">
+            <strong class="block text-2xl">{{ $opened - $finished }}</strong>Sedang belajar
+        </div>
+        <div class="rounded-xl bg-teal-50 py-3 text-teal-800" aria-label="{{ $finished }} menandai selesai">
+            <strong class="block text-2xl">{{ $finished }}</strong>Selesai
+        </div>
+    </div>
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-base font-semibold">Daftar siswa ({{ $students->total() }})</h3>
+        @if($finished)
+            <p class="text-sm text-slate-700">Rata-rata selesai dalam <strong class="text-blue-700">{{ \App\Models\MaterialProgress::duration((int) round($average)) }}</strong></p>
+        @endif
     </div>
     <div id="material-progress-list" data-paged-list aria-live="polite">
+        <div class="study-row study-heading rounded-xl bg-slate-50 text-sm font-semibold text-slate-700" aria-hidden="true">
+            <span>Nama siswa</span><span>Halaman PDF</span><span>Waktu aktif</span><span>Durasi sampai selesai</span>
+        </div>
         @forelse($students as $student)
-            @php $record = $records->get($student->id); @endphp
-            <div class="activity-row flex-wrap border-t border-slate-100">
-                <div class="hidden h-10 w-10 shrink-0 place-items-center rounded-full bg-blue-50 font-semibold text-blue-700 sm:grid">{{ mb_strtoupper(mb_substr($student->name,0,1)) }}</div>
-                <div class="min-w-0 flex-1 break-words">
-                    <strong>{{ $student->name }}</strong>
-                    @if($record)
-                        <p class="text-xs text-slate-500">{{ $record->opens }}× dibuka · Terakhir {{ $record->last_opened_at->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y, H.i') }} WIB</p>
-                    @endif
+            @php
+                $record = $records->get($student->id);
+                $files = $record?->visits->toBase()->groupBy('file_id')->only(array_keys($lesson->files ?? [])) ?? collect();
+            @endphp
+            @if(!$record)
+                <div class="study-row study-empty border-b border-slate-100">
+                    @include('admin.materi.reader')
                 </div>
-                <span class="rounded-full px-2.5 py-1 text-xs font-medium {{ $record?->completed_at ? 'bg-teal-50 text-teal-700' : ($record ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500') }}">{{ $record?->completed_at ? 'Selesai' : ($record ? 'Sudah dibuka' : 'Belum dibuka') }}</span>
-                @foreach($record?->visits->groupBy('file_id') ?? [] as $key => $visits)
-                    @continue(!isset($lesson->files[$key]))
-                    @php
-                        $pages = $visits->first()->pages;
-                        $percent = floor(100*$visits->count()/$pages);
-                        $lastPage = $key === $record->file_id ? $record->page : $visits->sortByDesc('updated_at')->first()->page;
-                    @endphp
-                    <details class="reading-details w-full min-w-0 break-words text-xs text-slate-600">
-                        <summary class="cursor-pointer list-none py-2">
-                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                <span>{{ $visits->count() }}/{{ $pages }} halaman dibuka</span>
-                                <span class="text-slate-500">· Terakhir di hal. {{ $lastPage }}</span>
-                                <strong class="ml-auto text-blue-700">{{ $percent }}%</strong>
-                                <x-admin-icon name="down" class="h-4 w-4 transition-transform"/>
-                            </div>
-                            <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
-                                <div class="h-full rounded-full bg-blue-600" style="width:{{ $percent }}%"></div>
-                            </div>
-                        </summary>
-                        <p class="mt-2 font-semibold">{{ $lesson->files[$key]['name'] }}</p>
-                        <p class="my-2">Halaman yang dibuka · {{ $visits->pluck('page')->sort()->join(', ') }}</p>
-                        <div class="flex gap-3">
-                            @foreach([25,50,75,100] as $step)
-                                <span class="{{ $percent >= $step ? 'font-semibold text-teal-700' : 'text-slate-400' }}">{{ $percent >= $step ? '✓ ' : '' }}{{ $step }}%</span>
+            @else
+                <details class="reading-details border-b border-slate-100">
+                    <summary class="study-row cursor-pointer list-none rounded-xl transition-colors hover:bg-blue-50/60 focus-visible:outline-blue-600">
+                        @include('admin.materi.reader')
+                        <span class="study-pages space-y-3 text-sm">
+                            @forelse($files as $key => $visits)
+                                @php
+                                    $pages = $visits->first()->pages;
+                                    $percent = floor(100 * $visits->count() / $pages);
+                                    $lastPage = $key === $record->file_id ? $record->page : $visits->sortByDesc('updated_at')->first()->page;
+                                @endphp
+                                <span class="block">
+                                    @if($files->count() > 1)<span class="block font-medium">{{ $lesson->files[$key]['name'] }}</span>@endif
+                                    <span class="flex flex-wrap justify-between gap-x-2">
+                                        <span>{{ $visits->count() }}/{{ $pages }} halaman dibuka</span>
+                                        <strong class="text-blue-700">{{ $percent }}%</strong>
+                                    </span>
+                                    <span class="my-1.5 block h-2 overflow-hidden rounded-full bg-slate-100">
+                                        <span class="block h-full rounded-full bg-blue-600" style="width:{{ $percent }}%"></span>
+                                    </span>
+                                    <span class="text-slate-600">Terakhir di halaman {{ $lastPage }}</span>
+                                </span>
+                            @empty
+                                <span class="text-slate-600">{{ collect($lesson->files)->contains('type', 'application/pdf') ? 'PDF belum dibuka' : 'Tanpa PDF' }}</span>
+                            @endforelse
+                        </span>
+                        <span>
+                            <span class="study-label">Waktu aktif</span>
+                            @if($record->active_seconds === null)
+                                <span class="text-sm text-slate-600">Belum tercatat</span>
+                            @else
+                                <strong>{{ $record->duration($record->active_seconds) }}</strong>
+                            @endif
+                        </span>
+                        <span>
+                            <span class="study-label">Durasi sampai selesai</span>
+                            @if($record->completed_at)
+                                <strong class="text-teal-700">{{ $record->duration($record->elapsedSeconds()) }}</strong>
+                            @else
+                                <span class="text-sm text-slate-600">Belum selesai</span>
+                            @endif
+                        </span>
+                        <span class="study-toggle text-blue-700"><span class="sr-only">Riwayat belajar</span><x-admin-icon name="down" class="transition-transform"/></span>
+                    </summary>
+                    <div class="mb-4 space-y-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-700">
+                        <dl class="grid gap-3 sm:grid-cols-3">
+                            @foreach(['Pertama dibuka' => $record->created_at, 'Terakhir dibuka ('.$record->opens.'×)' => $record->last_opened_at, 'Selesai' => $record->completed_at] as $label => $time)
+                                @if($time)
+                                    <div><dt>{{ $label }}</dt><dd class="font-semibold text-slate-900">{{ $time->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y, H.i') }} WIB</dd></div>
+                                @endif
                             @endforeach
-                        </div>
-                    </details>
-                @endforeach
-            </div>
+                        </dl>
+                        @foreach($files as $key => $visits)
+                            <div>
+                                <p class="font-semibold">{{ $lesson->files[$key]['name'] }}</p>
+                                <p>Halaman yang dibuka · {{ $visits->pluck('page')->sort()->join(', ') }}</p>
+                                <div class="mt-2 flex flex-wrap gap-3">
+                                    @foreach([25,50,75,100] as $step)
+                                        @php($reached = 100 * $visits->count() >= $step * $visits->first()->pages)
+                                        <span class="{{ $reached ? 'font-semibold text-teal-700' : 'text-slate-600' }}">{{ $reached ? '✓ ' : '' }}{{ $step }}%</span>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </details>
+            @endif
         @empty
-            <p class="py-3 text-slate-500">Belum ada siswa di kelas ini.</p>
+            <p class="py-3 text-slate-600">Belum ada siswa di kelas ini.</p>
         @endforelse
         <x-admin-pagination :pages="$students->fragment('progres-materi')"/>
     </div>
+    <details class="reading-details mt-3 text-sm">
+        <summary class="inline-flex cursor-pointer list-none items-center gap-2 font-medium text-blue-700">Bagaimana waktu dihitung? <x-admin-icon name="down" class="h-4 w-4 transition-transform"/></summary>
+        <p class="mt-2 text-slate-700">Estimasi waktu aktif berhenti saat siswa meninggalkan tab atau tidak berinteraksi selama 90 detik. Durasi sampai selesai dihitung sejak materi pertama kali dibuka, termasuk jeda.</p>
+    </details>
 </section>

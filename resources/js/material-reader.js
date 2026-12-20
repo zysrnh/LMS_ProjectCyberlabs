@@ -3,15 +3,38 @@ import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
 GlobalWorkerOptions.workerSrc = worker;
 
+export async function pdfThumbnail(url) {
+    const task = getDocument(url);
+    try {
+        const pdf = await task.promise;
+        const sheet = await pdf.getPage(1);
+        const original = sheet.getViewport({ scale: 1 });
+        const viewport = sheet.getViewport({ scale: Math.min(180 / original.width, 240 / original.height) });
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        canvas.className = 'h-full w-full object-contain';
+        await sheet.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        return { canvas, pages: pdf.numPages };
+    } finally {
+        await task.destroy();
+    }
+}
+
 export async function readPdf(root) {
     const find = selector => root.querySelector(selector);
     const canvas = find('canvas');
     const area = find('.pdf-window');
     const back = find('[data-prev]');
     const next = find('[data-next]');
-    const field = find('input');
+    const field = find('input[inputmode]');
+    const finish = find('[data-finish]');
     const notice = find('[data-notice]');
     const pdf = await getDocument(root.dataset.pdf).promise;
+    if (root.hasAttribute('data-preview-only')) {
+        root.addEventListener('close', () => pdf.destroy(), { once: true });
+        if (!root.open) return pdf.destroy();
+    }
     let page = 0;
     let zoom = 100;
     let busy = false;
@@ -35,6 +58,7 @@ export async function readPdf(root) {
             return;
         }
         busy = field.disabled = back.disabled = next.disabled = true;
+        if (finish) finish.hidden = true;
         notice.textContent = 'Memuat halaman…';
         try {
             const sheet = await pdf.getPage(number);
@@ -68,6 +92,7 @@ export async function readPdf(root) {
             if (!response.ok) throw new Error();
             const result = await response.json();
             if (!result.saved) throw new Error();
+            if (finish) finish.hidden = page !== pdf.numPages;
             const percentage = Math.floor(result.visited * 100 / pdf.numPages);
             root.querySelectorAll('[data-step]').forEach(step => {
                 const achieved = percentage >= Number(step.dataset.step);

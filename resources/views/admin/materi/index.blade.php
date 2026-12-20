@@ -12,6 +12,12 @@
                 </a>
             @endif
         </div>
+        <x-material-stats :stats="[
+            ['Total materi', $items->total(), 'paket', 'bg-blue-50 text-blue-700'],
+            ['Draf', $drafts, 'materi', 'bg-amber-50 text-amber-700'],
+            ['Siswa yang membuka', $progress->readers, 'siswa', 'bg-violet-50 text-violet-700'],
+            ['Total penyelesaian', $progress->finished, 'checked', 'bg-teal-50 text-teal-700'],
+        ]"/>
         <form class="lesson-card mb-5 space-y-4">
             @include('admin.materi.fields')
             <div class="flex flex-wrap items-center gap-3">

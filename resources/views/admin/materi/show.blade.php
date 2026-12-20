@@ -44,6 +44,9 @@
                             <div class="min-w-0">
                                 <x-pdf-reader :url="$url" :file="$file" :item="$item" :file-id="$id" :admin="true"/>
                                 <a class="mt-1 inline-flex min-h-10 items-center text-sm font-medium text-blue-700 hover:underline" href="{{ $url }}" download>↓ Unduh PDF</a>
+                                @isset($file['original'])
+                                    <a class="ml-3 inline-flex min-h-10 items-center text-sm font-medium text-blue-700 hover:underline" href="{{ $url }}?original=1" download>↓ Unduh Word asli</a>
+                                @endisset
                             </div>
                             @continue
                         @endif

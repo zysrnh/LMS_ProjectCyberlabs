@@ -3,6 +3,8 @@
 import Alpine from 'alpinejs';
 import calendar from './calendar';
 import './dashboard';
+import './material-attachments';
+import './material-time';
 
 window.Alpine = Alpine;
 

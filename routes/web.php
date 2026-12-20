@@ -41,6 +41,7 @@ Route::prefix('siswa/materi')->controller(StudentMaterialController::class)->gro
     Route::get('/{id}', 'show')->name('student.materials.show');
     Route::get('/{id}/file/{file}', 'file')->name('student.materials.file');
     Route::post('/{id}/halaman', 'page')->name('student.materials.page');
+    Route::post('/{id}/waktu', 'track')->name('student.materials.track');
     Route::post('/{id}/selesai', 'complete')->name('student.materials.complete');
 });
 Route::get('/siswa/dashboard', [SiswaUjianController::class, 'dashboard'])->name('student.dashboard');
@@ -99,6 +100,7 @@ Route::middleware(['auth', 'role:superadmin,admin,guru,pengawas'])
         Route::patch('/ujian/{ujian}/soal/{soal}', [UjianController::class, 'updateSoal'])->name('ujian.soal.update');
 
         Route::get('/siswa', [SiswaController::class, 'index'])->name('siswa.index');
+        Route::get('/siswa/{id}/foto', [SiswaController::class, 'photo'])->whereNumber('id')->name('siswa.photo');
     });
 
 Route::get('/admin/paket', [PaketController::class, 'index'])

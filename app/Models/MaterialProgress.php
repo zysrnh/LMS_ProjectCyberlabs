@@ -13,7 +13,29 @@ class MaterialProgress extends Model
 
     protected function casts(): array
     {
-        return ['last_opened_at' => 'datetime', 'completed_at' => 'datetime'];
+        return ['last_counted_at' => 'datetime', 'last_opened_at' => 'datetime', 'completed_at' => 'datetime'];
+    }
+
+    public static function duration(?int $seconds): string
+    {
+        if ($seconds === null) {
+            return '—';
+        }
+
+        $parts = [];
+        foreach ([86400 => 'hari', 3600 => 'jam', 60 => 'menit', 1 => 'detik'] as $unit => $label) {
+            if ($seconds >= $unit) {
+                $parts[] = intdiv($seconds, $unit).' '.$label;
+                $seconds %= $unit;
+            }
+        }
+
+        return $parts ? implode(' ', array_slice($parts, 0, 2)) : '0 detik';
+    }
+
+    public function elapsedSeconds(): ?int
+    {
+        return $this->completed_at ? max(0, $this->completed_at->timestamp - $this->created_at->timestamp) : null;
     }
 
     public function visits(): HasMany

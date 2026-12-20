@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\LearningMaterial;
 use App\Models\MataPelajaran;
+use App\Models\MaterialProgress;
+use App\Services\WordMaterial;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +19,7 @@ use Throwable;
 
 class MaterialController
 {
-    public function __construct(private AdminData $data) {}
+    public function __construct(private AdminData $data, private WordMaterial $word) {}
 
     private function packages(): Builder
     {
@@ -40,17 +42,25 @@ class MaterialController
     public function index(Request $request): View
     {
         $request->validate(['paket_id' => 'nullable|integer', 'kelas_id' => 'nullable|integer', 'mata_pelajaran_id' => 'nullable|integer', 'q' => 'nullable|string|max:150', 'status' => 'nullable|in:draft,published']);
-        $items = $this->materials()->with(['kelas.paket', 'subject'])
+        $query = $this->materials()
             ->when($request->integer('paket_id'), fn (Builder $q, int $id) => $q->whereHas('kelas', fn (Builder $class) => $class->where('paket_id', $id)))
             ->when($request->integer('kelas_id'), fn (Builder $q, int $id) => $q->where('kelas_id', $id))
             ->when($request->integer('mata_pelajaran_id'), fn (Builder $q, int $id) => $q->where('mata_pelajaran_id', $id))
             ->when($request->status === 'draft', fn (Builder $q) => $q->whereNull('published_at'))
             ->when($request->status === 'published', fn (Builder $q) => $q->whereNotNull('published_at'))
-            ->when($request->filled('q'), fn (Builder $q) => $q->whereAny(['title', 'chapter', 'subchapter'], 'like', '%'.$request->q.'%'))
+            ->when($request->filled('q'), fn (Builder $q) => $q->whereAny(['title', 'chapter', 'subchapter'], 'like', '%'.$request->q.'%'));
+        $progress = MaterialProgress::query()
+            ->join('learning_materials as lesson', 'lesson.id', '=', 'material_progress.learning_material_id')
+            ->join('users', 'users.id', '=', 'material_progress.user_id')
+            ->where('users.role', 'siswa')->whereColumn('users.kelas_id', 'lesson.kelas_id')
+            ->whereIn('lesson.id', (clone $query)->select('learning_materials.id'))
+            ->selectRaw('COUNT(DISTINCT user_id) AS readers, COUNT(completed_at) AS finished')->first();
+        $drafts = (clone $query)->whereNull('published_at')->count();
+        $items = $query->with(['kelas.paket', 'subject'])
             ->orderBy('kelas_id')->orderBy('mata_pelajaran_id')->orderBy('chapter')->orderBy('subchapter')->orderBy('id')
             ->paginate(12)->withQueryString();
 
-        return view('admin.materi.index', $this->options() + compact('items'));
+        return view('admin.materi.index', $this->options() + compact('items', 'drafts', 'progress'));
     }
 
     public function create(): View
@@ -60,7 +70,21 @@ class MaterialController
 
     public function edit(int $materi): View
     {
-        return view('admin.materi.form', $this->options() + ['item' => $this->materials()->findOrFail($materi)]);
+        $item = $this->materials()->findOrFail($materi);
+        $disk = Storage::disk('local');
+        $attachments = [];
+        foreach ($item->files as $id => $file) {
+            $attachments[] = [
+                'id' => $id,
+                'name' => $file['name'],
+                'size' => $disk->exists($file['path']) ? $disk->size($file['path']) : null,
+                'type' => $file['type'],
+                'hasOriginal' => isset($file['original']),
+                'url' => route('admin.materi.file', [$item, $id]),
+            ];
+        }
+
+        return view('admin.materi.form', $this->options() + compact('item', 'attachments'));
     }
 
     public function show(int $materi): View
@@ -155,7 +179,12 @@ class MaterialController
                     throw ValidationException::withMessages(['uploads' => 'File tidak berhasil disimpan. Coba lagi.']);
                 }
                 $added[] = $path;
-                $files[(string) Str::uuid()] = ['path' => $path, 'name' => $upload->getClientOriginalName(), 'type' => $upload->getMimeType()];
+                $file = ['path' => $path, 'name' => $upload->getClientOriginalName(), 'type' => $upload->getMimeType()];
+                if ($this->word->isWord($file)) {
+                    $file = $this->word->convert($file);
+                    $added[] = $file['path'];
+                }
+                $files[(string) Str::uuid()] = $file;
             }
             DB::transaction(function () use ($item, $request, $data, $video, $files, $cover): void {
                 if ($item->exists) {
@@ -183,9 +212,17 @@ class MaterialController
             Storage::disk('local')->delete($added);
             throw $error;
         }
-        Storage::disk('local')->delete(array_column($removed, 'path'));
+        $this->deleteFiles($removed);
 
         return to_route('admin.materi.show', $item)->with('status', $item->published_at ? 'Materi sudah diterbitkan.' : 'Draf materi tersimpan.');
+    }
+
+    private function deleteFiles(array $files): void
+    {
+        Storage::disk('local')->delete([
+            ...array_column($files, 'path'),
+            ...array_column(array_column($files, 'original'), 'path'),
+        ]);
     }
 
     public function destroy(int $materi): RedirectResponse
@@ -196,7 +233,7 @@ class MaterialController
 
             return $item->cover ? [...$item->files, $item->cover] : $item->files;
         });
-        Storage::disk('local')->delete(array_column($files,'path'));
+        $this->deleteFiles($files);
 
         return to_route('admin.materi.index')->with('status', 'Materi sudah dihapus.');
     }

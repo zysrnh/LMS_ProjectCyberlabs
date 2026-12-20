@@ -45,13 +45,16 @@ class AdminData
     public function materialReport(LearningMaterial $lesson): array
     {
         $class = $this->students()->where('kelas_id', $lesson->kelas_id);
-        $students = (clone $class)->orderBy('name')->orderBy('id')->paginate(8, ['id', 'name'], 'pembaca')->withQueryString();
+        $students = (clone $class)->with('registration:student_id,profile')
+            ->orderBy('name')->orderBy('id')->paginate(8, ['id', 'name'], 'pembaca')->withQueryString();
         $entries = $lesson->progress()->whereIn('user_id', $class->select('id'));
         $opened = (clone $entries)->count();
-        $finished = (clone $entries)->whereNotNull('completed_at')->count();
+        $completed = (clone $entries)->whereNotNull('completed_at')->get(['created_at', 'completed_at']);
+        $finished = $completed->count();
+        $average = $completed->avg(fn ($record) => $record->elapsedSeconds());
         $records = $entries->whereIn('user_id', $students->pluck('id'))->with('visits')->get()->keyBy('user_id');
 
-        return compact('students', 'records', 'opened', 'finished', 'lesson');
+        return compact('students', 'records', 'opened', 'finished', 'lesson', 'average');
     }
 
     public function teachers(): Builder

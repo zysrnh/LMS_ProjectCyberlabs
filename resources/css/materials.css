@@ -31,6 +31,38 @@ html:has(.pdf-room[open]) { overflow:hidden; }
 
 .reading-details[open] summary svg { transform:rotate(180deg); }
 .reading-details summary::-webkit-details-marker { display:none; }
+#material-progress-list { container-type: inline-size; }
+.study-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 14px;
+    padding: 18px 0;
+    overflow-wrap: anywhere;
+    font-size: 16px;
+}
+.study-heading { display: none; }
+.study-row > :first-child { grid-area: 1 / 1 / 2 / -1; padding-right: 32px; }
+.study-toggle { grid-area: 1 / 2; justify-self: end; align-self: center; }
+.study-pages { grid-column: 1 / -1; }
+.study-empty { gap: 2px; }
+.study-label { display: block; color: #475569; font-size: 14px; }
+@container (min-width: 760px) {
+    .study-row {
+        grid-template-columns: 1.15fr 1.55fr 1fr 1.1fr 22px;
+        align-items: center;
+        padding: 18px 14px;
+        gap: 24px;
+    }
+    .study-heading { display: grid; padding-block: 12px; font-size: 14px; }
+    .study-row > :first-child { grid-area: auto; padding-right: 0; }
+    .study-toggle, .study-pages { grid-area: auto; }
+    .study-label { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    #material-progress-list details[open] > div { animation: show-history .18s ease-out; }
+    @keyframes show-history { from { opacity: 0; transform: translateY(-4px); } }
+}
 @media(max-width:640px) {
     .lesson-space { overflow-wrap:anywhere; }
     .lesson-space .lesson-input, .pdf-room input { font-size:16px; }
@@ -92,4 +124,21 @@ html:has(.pdf-room[open]) { overflow:hidden; }
     .book-preview {width:100%;padding:18px}
     .book-preview .bound-book {width:min(54%,175px)}
     .book-card:active {border-color:#1860c3}
+}
+
+.attachment-row {
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    align-items:center;
+    gap:16px;
+    padding:14px;
+    border:1px solid #d6e6fc;
+    border-radius:14px;
+    background:linear-gradient(110deg,#f1f7ff,white 60%);
+}
+.lesson-space label[data-picker][hidden] { display:none; }
+[data-warning] { overflow-wrap:anywhere; }
+@media(max-width:760px) {
+    .attachment-row { grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px; }
+    .attachment-actions { grid-column:1/-1;justify-content:space-between; }
 }

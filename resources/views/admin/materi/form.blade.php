@@ -61,17 +61,7 @@
                         @click="URL.revokeObjectURL(preview); preview = ''; removed = true; $refs.cover.value = ''">Hapus sampul</button>
                 </div>
             </div>
-            <div x-data="{ names: [] }">
-                <label for="uploads" class="cursor-pointer rounded-xl border border-dashed border-blue-300 bg-blue-50/50 px-4 py-5 text-center text-blue-700 transition hover:bg-blue-50 focus-within:ring-2">
-                    + Pilih lampiran
-                    <input class="sr-only" type="file" multiple name="uploads[]" id="uploads" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.ppt,.pptx,.xls,.xlsx" @change="names = Array.from($el.files, file => file.name)">
-                    <span class="mt-1 block text-xs font-normal text-slate-500">PDF, JPG, PNG, WebP, Word, Excel, PowerPoint · Maks. 8 file, 10 MB per file</span>
-                </label>
-                <p class="break-words text-blue-700" x-text="names.join(' · ')" aria-live="polite"></p>
-                @foreach($item->files ?? [] as $id => $file)
-                    <label class="break-words pt-2"><input type="checkbox" class="mr-2 rounded text-red-600" name="remove[]" value="{{ $id }}"> Hapus {{ $file['name'] }}</label>
-                @endforeach
-            </div>
+            @include('admin.materi.attachments')
         </section>
         <div class="flex flex-wrap justify-end gap-3">
             <button class="lesson-btn" name="status" value="draft">{{ $item->published_at ? 'Kembalikan ke draf' : 'Simpan draf' }}</button>

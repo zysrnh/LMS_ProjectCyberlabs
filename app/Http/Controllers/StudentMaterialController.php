@@ -98,11 +98,40 @@ class StudentMaterialController implements HasMiddleware
         });
     }
 
-    public function complete(int $id): RedirectResponse
+    public function track(Request $request, int $id): Response
     {
+        $this->recordTime($request, $id, false);
+
+        return response()->noContent();
+    }
+
+    private function recordTime(Request $request, int $id, bool $finish): void
+    {
+        $request->validate(['seconds' => [$finish ? 'sometimes' : 'required', 'integer', 'min:0', 'max:30']]);
         $item = $this->material($id);
-        $progress = $item->progress()->where('user_id', $this->student()->id)->firstOrFail();
-        $progress->update(['completed_at' => $progress->completed_at ?? now(), 'last_opened_at' => now()]);
+        DB::transaction(function () use ($request, $item, $finish): void {
+            $progress = $item->progress()->where('user_id', $this->student()->id)->lockForUpdate()->firstOrFail();
+            if ($progress->completed_at) {
+                return;
+            }
+
+            $now = now();
+            if ($request->integer('seconds') > 0) {
+                $elapsed = $now->timestamp - ($progress->last_counted_at ?? $progress->created_at)->timestamp;
+                $progress->active_seconds += min(max(0, $elapsed), $request->integer('seconds'));
+                $progress->last_counted_at = $now;
+            }
+            if ($finish) {
+                $progress->completed_at = $now;
+                $progress->last_opened_at = $now;
+            }
+            $progress->save();
+        });
+    }
+
+    public function complete(Request $request, int $id): RedirectResponse
+    {
+        $this->recordTime($request, $id, true);
 
         return to_route('student.materials')->with('success', 'Materi sudah ditandai selesai.');
     }

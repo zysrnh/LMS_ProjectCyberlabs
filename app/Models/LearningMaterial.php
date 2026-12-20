@@ -25,6 +25,9 @@ class LearningMaterial extends Model
     public function attachment(string $file): StreamedResponse
     {
         $attachment = $file === 'cover' ? $this->cover : ($this->files[$file] ?? null);
+        if (request()->boolean('original')) {
+            $attachment = $attachment['original'] ?? null;
+        }
         abort_unless($attachment && Storage::disk('local')->exists($attachment['path']), 404);
         $inline = str_starts_with($attachment['type'], 'image/');
 

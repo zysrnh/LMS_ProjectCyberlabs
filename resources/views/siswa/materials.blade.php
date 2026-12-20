@@ -19,8 +19,14 @@
     }">
         <header>
             <h1 class="text-2xl font-bold">Materi belajar</h1>
-            <p class="mt-1 text-slate-500">{{ $siswa->kelas->paket->nama }} · {{ $siswa->kelas->nama }} · {{ $lessons->filter(fn ($lesson) => $lesson->progress->first()?->completed_at)->count() }} dari {{ $lessons->count() }} materi selesai</p>
+            <p class="mt-1 text-slate-500">{{ $siswa->kelas->paket->nama }} · {{ $siswa->kelas->nama }}</p>
         </header>
+        <x-material-stats :stats="[
+            ['Total materi', $catalog->count(), 'paket', 'bg-blue-50 text-blue-700'],
+            ['Belum dibuka', $catalog->where('state','new')->count(), 'materi', 'bg-slate-100 text-slate-600'],
+            ['Sedang dibaca', $catalog->where('state','reading')->count(), 'clock', 'bg-amber-50 text-amber-700'],
+            ['Selesai', $catalog->where('state','done')->count(), 'checked', 'bg-teal-50 text-teal-700'],
+        ]"/>
         @if($lessons->isNotEmpty())
             <div class="grid grid-cols-2 items-center gap-2 md:grid-cols-[minmax(0,1fr)_190px_175px_auto] md:gap-3">
                 <div class="relative col-span-2 md:col-span-1">

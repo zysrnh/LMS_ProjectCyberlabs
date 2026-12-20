@@ -10,12 +10,27 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SiswaController extends Controller
 {
     public function __construct(private AdminData $data) {}
+
+    public function photo(int $id): StreamedResponse
+    {
+        $student = $this->data->students()->findOrFail($id);
+        $path = $student->registration?->profile['photo_path'] ?? null;
+        $disk = Storage::disk('local');
+        abort_unless($path && str_starts_with($path, 'student-photos/') && $disk->exists($path), 404);
+
+        return $disk->response($path, null, [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
 
     public function index(Request $request): View
     {

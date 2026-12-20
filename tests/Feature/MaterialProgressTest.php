@@ -20,6 +20,7 @@ class MaterialProgressTest extends TestCase
 
     public function test_only_opened_pages_count_and_progress_is_scoped(): void
     {
+        $this->freezeTime();
         Storage::fake('local');
         Storage::disk('local')->put('sample.pdf', 'example');
         $group = Paket::create(['nama' => 'Paket A']);
@@ -40,21 +41,40 @@ class MaterialProgressTest extends TestCase
         $this->get('/siswa/dashboard')->assertOk()->assertSee('Diagram batang');
         $this->get('/siswa/materi')->assertOk()->assertSee('Belum dibuka');
         $this->post($url.'/selesai')->assertNotFound();
-        $this->get($url)->assertOk()->assertSee('Baca PDF');
+        $this->get($url)->assertOk()->assertSee('Baca PDF')->assertSee('Selesaikan materi');
         $this->get($url.'/file/'.$file)->assertOk();
+        $this->travel(15)->seconds();
+        $this->postJson($url.'/waktu', ['seconds' => 15])->assertNoContent();
+        $this->postJson($url.'/waktu', ['seconds' => 15])->assertNoContent();
+        $this->postJson($url.'/waktu', ['seconds' => 300])->assertUnprocessable();
+        $this->travel(2)->minutes();
         foreach ([[1, 1], [2, 2], [2, 2], [8, 3]] as [$page,$visited]) {
             $this->postJson($url.'/halaman', ['file_id' => $file, 'page' => $page, 'pages' => 10])->assertOk()->assertJson(['visited' => $visited]);
         }
         $this->postJson($url.'/halaman', ['file_id' => $file, 'page' => 11, 'pages' => 10])->assertUnprocessable();
         $this->get($url)->assertSee('data-start="8"', false);
         $this->get('/siswa/dashboard')->assertSee('Terakhir di halaman 8')->assertSee('30% halaman dibuka')->assertSee('0 dari 1 selesai');
+        $this->post($url.'/selesai', ['seconds' => 10])->assertRedirect('/siswa/materi');
+        $this->travel(1)->minutes();
+        $this->postJson($url.'/waktu', ['seconds' => 10])->assertNoContent();
         $this->post($url.'/selesai')->assertRedirect('/siswa/materi');
+        $this->assertSame(25, $lesson->progress()->first()->active_seconds);
+        $this->get($url)->assertDontSee('Selesaikan materi')->assertSee('Materi selesai');
         $this->get('/siswa/dashboard')->assertSee('1 dari 1 selesai');
         $teacher = User::factory()->create(['role' => 'guru']);
+        Storage::disk('local')->put('student-photos/nadia.jpg', 'photo');
+        $entry->update(['profile' => ['photo_path' => 'student-photos/nadia.jpg']]);
+        $photo = route('admin.siswa.photo', $student);
         $this->actingAs($teacher)->get('/admin')->assertOk()->assertDontSee('Diagram batang');
+        $this->get($photo)->assertNotFound();
+        $this->get('/admin/materi')->assertViewHas('progress', fn ($stats) => (int) $stats->readers === 0);
         $teacher->paketAjar()->attach($group->id);
+        $this->get($photo)->assertOk()->assertStreamedContent('photo');
+        $this->get('/admin')->assertSee($photo);
+        $this->get('/admin/materi/'.$lesson->id)->assertSee($photo);
+        $this->get('/admin/materi')->assertViewHas('progress', fn ($stats) => (int) $stats->readers === 1 && (int) $stats->finished === 1);
         $this->get('/admin')->assertOk()->assertSee('3/10 halaman dibuka')->assertSee('30%')->assertSee('Belum dibuka')->assertSee('1 menandai selesai');
-        $this->get('/admin/materi/'.$lesson->id)->assertOk()->assertSee('1, 2, 8');
+        $this->get('/admin/materi/'.$lesson->id)->assertOk()->assertSee('1, 2, 8')->assertSee('2 menit 15 detik')->assertSee('25 detik');
         $lesson->update(['kelas_id' => $other->id]);
         $this->get($url)->assertNotFound();
         $this->get($url.'/file/'.$file)->assertNotFound();

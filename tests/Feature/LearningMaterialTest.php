@@ -7,6 +7,7 @@ use App\Models\LearningMaterial;
 use App\Models\MataPelajaran;
 use App\Models\Paket;
 use App\Models\User;
+use App\Services\WordMaterial;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -42,7 +43,7 @@ class LearningMaterialTest extends TestCase
         $this->get('/admin/materi')->assertOk()->assertSee('Diagram batang');
         $this->get($url)->assertOk()->assertSee('youtube-nocookie.com/embed/abcdefghijk');
         $this->get($url.'/file/'.$id)->assertOk();
-        $this->get($url.'/edit')->assertOk();
+        $this->get($url.'/edit')->assertOk()->assertSee('materi.pdf')->assertSee('Pratinjau')->assertSee('data-stored', false);
         $this->put($url, ['status' => 'published'] + $data)->assertRedirect($url);
         $this->assertNotNull($item->refresh()->published_at);
         $this->get('/admin/materi?status=draft')->assertDontSee('Diagram batang');
@@ -92,6 +93,30 @@ class LearningMaterialTest extends TestCase
         Storage::disk('local')->assertMissing($new);
         $this->get($url.'/file/cover')->assertNotFound();
         $this->assertNull($item->refresh()->cover);
+    }
+
+    public function test_word_upload_creates_a_readable_pdf_and_keeps_the_original(): void
+    {
+        Storage::fake('local');
+        $data = $this->lesson('Paket C');
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $converter = $this->partialMock(WordMaterial::class);
+        $converter->shouldReceive('convert')->once()->andReturnUsing(function (array $file): array {
+            Storage::disk('local')->put('materi/read.pdf', '%PDF-1.7');
+
+            return ['name' => 'materi.pdf', 'type' => 'application/pdf', 'path' => 'materi/read.pdf', 'original' => $file];
+        });
+        $word = UploadedFile::fake()->create('materi.docx', 15, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+        $this->post('/admin/materi', $data + ['uploads' => [$word]])->assertSessionHasNoErrors();
+        $item = LearningMaterial::sole();
+        $id = array_key_first($item->files);
+        $file = $item->files[$id];
+        $url = '/admin/materi/'.$item->id;
+        $this->get($url)->assertOk()->assertSee('Baca PDF')->assertSee('Unduh Word asli')->assertDontSee('Selesaikan materi');
+        $this->get($url.'/file/'.$id)->assertHeader('content-type', 'application/pdf');
+        $this->get($url.'/file/'.$id.'?original=1')->assertDownload('materi.docx');
+        $this->delete($url)->assertRedirect();
+        Storage::disk('local')->assertMissing([$file['path'], $file['original']['path']]);
     }
 
     public function test_rejects_invalid_or_empty_material(): void
