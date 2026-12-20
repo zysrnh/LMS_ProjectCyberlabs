@@ -94,6 +94,14 @@
                                 @endif
                             @endforeach
                         </dl>
+                        @if($lesson->quiz && ($result = $record->quiz_result) && $result['version'] === $lesson->quizVersion())
+                            <h4 class="font-semibold">Kuis materi @if($result['total']) · {{ $result['correct'] }}/{{ $result['total'] }} benar @endif</h4>
+                            @foreach($result['essays'] as $number => $answer)
+                                <p class="font-medium">Esai {{ $number + 1 }} · {{ $lesson->quiz[$number]['parts'][0]['text'] }}</p>
+                                @if($image = $lesson->quiz[$number]['parts'][0]['image'])<img class="max-h-40" src="{{ $image }}" alt="Soal esai">@endif
+                                <p class="whitespace-pre-wrap">{{ $answer }}</p>
+                            @endforeach
+                        @endif
                         @foreach($files as $key => $visits)
                             <div>
                                 <p class="font-semibold">{{ $lesson->files[$key]['name'] }}</p>

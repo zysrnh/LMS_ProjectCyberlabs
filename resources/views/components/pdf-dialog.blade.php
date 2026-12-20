@@ -28,6 +28,9 @@
         </div>
         @unless($admin)
             <div hidden data-finish class="mx-auto mt-2 max-w-xs text-center">
+                @if($item->quiz)
+                    <a href="#kuis" class="lesson-btn primary" onclick="this.closest('dialog').close()">Kerjakan kuis</a>
+                @endif
                 @if($completed)
                     <p class="text-sm font-semibold text-teal-700">✓ Materi selesai</p>
                 @else

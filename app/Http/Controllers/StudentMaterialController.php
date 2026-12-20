@@ -71,6 +71,47 @@ class StudentMaterialController implements HasMiddleware
         return view('siswa.material', compact('siswa', 'item', 'progress', 'positions') + ['examsOpen' => ExamAccess::isOpen()]);
     }
 
+    public function quiz(Request $request, int $id): RedirectResponse
+    {
+        $item = $this->material($id);
+        abort_unless($item->quiz, 404);
+        $progress = $item->progress()->where('user_id', $this->student()->id)->firstOrFail();
+        $version = $item->quizVersion();
+        if ($request->input('version') !== $version) {
+            return back()->withErrors(['answers' => 'Soal berubah. Silakan periksa kuis terbaru.']);
+        }
+
+        $correct = $total = 0;
+        $essays = [];
+        $pairs = [];
+        foreach ($item->quiz as $i => $question) {
+            $answer = $request->input("answers.$i");
+            $valid = is_string($answer) && trim($answer) !== '' && mb_strlen($answer) <= 3000;
+            if ($question['type'] === 'ESAI') {
+                $essays[$i] = $answer;
+            } else {
+                $total++;
+                if ($question['type'] === 'PG') {
+                    $valid = $valid && in_array($answer, ['A','B','C','D'], true)
+                        && array_filter($question['parts'][ord($answer)-64], 'strlen');
+                    $correct += (int) ($answer === $question['key']);
+                } else {
+                    $valid = $valid && ! in_array($answer, $pairs, true)
+                        && collect($item->quiz)->where('type', 'PASANG')->contains(fn ($q) => hash('sha256', $q['parts'][1]['image']) === $answer);
+                    $pairs[] = $answer;
+                    $correct += (int) ($answer === hash('sha256', $question['parts'][1]['image']));
+                }
+            }
+            if (! $valid) {
+                return back()->withInput()->withErrors(['answers' => 'Periksa jawaban nomor '.($i + 1).'. Setiap pasangan hanya boleh dipilih sekali.']);
+            }
+        }
+        $progress->quiz_result = compact('version', 'correct', 'total', 'essays');
+        $progress->save();
+
+        return redirect()->to(route('student.materials.show', $item).'#kuis')->with('status', 'Jawaban kuis tersimpan.');
+    }
+
     public function file(int $id, string $file): StreamedResponse
     {
         return $this->material($id)->attachment($file);

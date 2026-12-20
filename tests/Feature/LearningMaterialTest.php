@@ -27,6 +27,19 @@ class LearningMaterialTest extends TestCase
             'chapter' => 'Bab 1 – Statistika', 'subchapter' => 'Penyajian data', 'title' => 'Diagram batang', 'body' => 'Penjelasan', 'status' => 'draft'];
     }
 
+    public function test_import_and_save_material_quiz(): void
+    {
+        $data = $this->lesson('Paket A');
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $file = new UploadedFile(public_path('kuis-materi.docx'), 'kuis.docx', null, null, true);
+        $rows = $this->post('/admin/materi/impor-kuis', ['document' => $file], ['Accept' => 'application/json'])
+            ->assertOk()->assertJsonCount(2)->json();
+        $this->post('/admin/materi', $data + ['quiz' => json_encode($rows)])->assertSessionHasNoErrors();
+        $this->assertSame('C', LearningMaterial::sole()->quiz[0]['key']);
+        $rows[0]['key'] = '';
+        $this->post('/admin/materi', $data + ['quiz' => json_encode($rows)])->assertSessionHasErrors('quiz');
+    }
+
     public function test_admin_and_assigned_teacher_can_manage_material(): void
     {
         Storage::fake('local');

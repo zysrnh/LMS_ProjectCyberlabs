@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Models\LearningMaterial;
 use App\Models\MataPelajaran;
 use App\Models\MaterialProgress;
+use App\Services\MaterialQuiz;
 use App\Services\WordMaterial;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -99,6 +100,13 @@ class MaterialController
         return $this->materials()->findOrFail($materi)->attachment($file);
     }
 
+    public function importQuiz(Request $request, MaterialQuiz $quiz): array
+    {
+        $request->validate(['document' => 'required|file|extensions:docx|max:8192']);
+
+        return $quiz->import($request->file('document')->getRealPath());
+    }
+
     public function store(Request $request): RedirectResponse
     {
         return $this->save($request, new LearningMaterial);
@@ -144,6 +152,11 @@ class MaterialController
                 throw ValidationException::withMessages(['youtube' => 'Gunakan tautan video YouTube yang valid.']);
             }
             $video = $match[1];
+        }
+
+        if ($request->has('quiz')) {
+            $request->validate(['quiz' => 'required|string|json']);
+            $item->quiz = app(MaterialQuiz::class)->validate(json_decode($request->quiz, true));
         }
 
         $uploads = $request->file('uploads', []);

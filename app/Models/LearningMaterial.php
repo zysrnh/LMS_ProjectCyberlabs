@@ -14,7 +14,12 @@ class LearningMaterial extends Model
 
     protected function casts(): array
     {
-        return ['cover' => 'array', 'files' => 'array', 'published_at' => 'datetime'];
+        return ['quiz' => 'array', 'cover' => 'array', 'files' => 'array', 'published_at' => 'datetime'];
+    }
+
+    public function quizVersion(): string
+    {
+        return hash_hmac('sha256', json_encode($this->quiz), config('app.key'));
     }
 
     public function progress(): HasMany

@@ -1,5 +1,6 @@
 
 
+import materialQuiz from './material-quiz';
 import Alpine from 'alpinejs';
 import calendar from './calendar';
 import './dashboard';
@@ -9,6 +10,7 @@ import './material-time';
 window.Alpine = Alpine;
 
 Alpine.data('calendar', calendar);
+Alpine.data('materialQuiz', materialQuiz);
 Alpine.start();
 
 document.querySelectorAll('[data-pdf]').forEach(root => {

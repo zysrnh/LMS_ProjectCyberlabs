@@ -43,6 +43,11 @@ class MaterialProgressTest extends TestCase
         $this->post($url.'/selesai')->assertNotFound();
         $this->get($url)->assertOk()->assertSee('Baca PDF')->assertSee('Selesaikan materi');
         $this->get($url.'/file/'.$file)->assertOk();
+        $lesson->quiz = app(\App\Services\MaterialQuiz::class)->import(public_path('kuis-materi.docx'));
+        $lesson->save();
+        $this->get($url)->assertOk()->assertSee('Kirim jawaban kuis');
+        $this->post($url.'/kuis', ['version' => $lesson->quizVersion(), 'answers' => ['C', 'Tiga kali empat']])->assertSessionHasNoErrors();
+        $this->assertSame(1, $lesson->progress()->first()->quiz_result['correct']);
         $this->travel(15)->seconds();
         $this->postJson($url.'/waktu', ['seconds' => 15])->assertNoContent();
         $this->postJson($url.'/waktu', ['seconds' => 15])->assertNoContent();

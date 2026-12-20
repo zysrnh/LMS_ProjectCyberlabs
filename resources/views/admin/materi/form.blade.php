@@ -63,6 +63,7 @@
             </div>
             @include('admin.materi.attachments')
         </section>
+        @include('admin.materi.quiz')
         <div class="flex flex-wrap justify-end gap-3">
             <button class="lesson-btn" name="status" value="draft">{{ $item->published_at ? 'Kembalikan ke draf' : 'Simpan draf' }}</button>
             <button class="lesson-btn primary" name="status" value="published">{{ $item->published_at ? 'Simpan perubahan' : 'Terbitkan' }}</button>

@@ -41,6 +41,7 @@ Route::prefix('siswa/materi')->controller(StudentMaterialController::class)->gro
     Route::get('/{id}', 'show')->name('student.materials.show');
     Route::get('/{id}/file/{file}', 'file')->name('student.materials.file');
     Route::post('/{id}/halaman', 'page')->name('student.materials.page');
+    Route::post('/{id}/kuis', 'quiz')->name('student.materials.quiz');
     Route::post('/{id}/waktu', 'track')->name('student.materials.track');
     Route::post('/{id}/selesai', 'complete')->name('student.materials.complete');
 });
@@ -81,6 +82,7 @@ Route::middleware(['auth', 'role:superadmin,admin,guru,pengawas'])
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
         Route::middleware('role:superadmin,admin,guru')->group(function () {
+            Route::post('materi/impor-kuis', [MaterialController::class, 'importQuiz'])->name('materi.quiz.import');
             Route::resource('materi', MaterialController::class)->except(['index', 'show']);
         });
         Route::resource('materi', MaterialController::class)->only(['index', 'show']);

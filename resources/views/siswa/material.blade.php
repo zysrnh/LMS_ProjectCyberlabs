@@ -34,9 +34,13 @@
                 @if($progress->completed_at)
                     <p class="flex items-center gap-2 font-semibold text-teal-700"><x-admin-icon name="checked"/> Materi selesai</p>
                 @else
-                    <button class="lesson-btn primary"><x-admin-icon name="checked"/> Tandai selesai</button>
+                    @if($item->quiz)<a href="#kuis" class="lesson-btn primary">Kerjakan kuis</a>@endif
+                    <button class="lesson-btn"><x-admin-icon name="checked"/> Tandai selesai</button>
                 @endif
             </form>
         </article>
+        @if($item->quiz)
+            @include('siswa.material-quiz')
+        @endif
     </div>
 </x-siswa-dashboard>

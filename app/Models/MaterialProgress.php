@@ -13,7 +13,7 @@ class MaterialProgress extends Model
 
     protected function casts(): array
     {
-        return ['last_counted_at' => 'datetime', 'last_opened_at' => 'datetime', 'completed_at' => 'datetime'];
+        return ['quiz_result' => 'array', 'last_counted_at' => 'datetime', 'last_opened_at' => 'datetime', 'completed_at' => 'datetime'];
     }
 
     public static function duration(?int $seconds): string
