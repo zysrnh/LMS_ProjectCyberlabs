@@ -14,7 +14,7 @@ class LearningMaterial extends Model
 
     protected function casts(): array
     {
-        return ['files' => 'array', 'published_at' => 'datetime'];
+        return ['cover' => 'array', 'files' => 'array', 'published_at' => 'datetime'];
     }
 
     public function progress(): HasMany
@@ -24,7 +24,7 @@ class LearningMaterial extends Model
 
     public function attachment(string $file): StreamedResponse
     {
-        $attachment = $this->files[$file] ?? null;
+        $attachment = $file === 'cover' ? $this->cover : ($this->files[$file] ?? null);
         abort_unless($attachment && Storage::disk('local')->exists($attachment['path']), 404);
         $inline = str_starts_with($attachment['type'], 'image/');
 

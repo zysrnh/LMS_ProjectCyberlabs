@@ -65,7 +65,9 @@ class MaterialController
 
     public function show(int $materi): View
     {
-        return view('admin.materi.show', ['item' => $this->materials()->findOrFail($materi)]);
+        $item = $this->materials()->findOrFail($materi);
+
+        return view('admin.materi.show', ['item' => $item, 'report' => $item->published_at ? $this->data->materialReport($item) : null]);
     }
 
     public function file(int $materi, string $file): StreamedResponse
@@ -95,6 +97,8 @@ class MaterialController
             'body' => 'nullable|string|max:100000',
             'youtube' => 'nullable|string|max:500|url:https',
             'status' => 'required|in:draft,published',
+            'cover' => 'nullable|image|mimes:jpeg,jpg,png,webp|extensions:jpg,jpeg,png,webp|max:2048|dimensions:max_width=5000,max_height=5000',
+            'remove_cover' => 'nullable|boolean',
             'uploads' => 'nullable|array|max:8',
             'uploads.*' => 'required|file|extensions:pdf,jpg,jpeg,png,webp,doc,docx,ppt,pptx,xls,xlsx|mimes:pdf,jpg,jpeg,png,webp,doc,docx,ppt,pptx,xls,xlsx|max:10240',
             'remove' => 'nullable|array|max:8',
@@ -103,6 +107,7 @@ class MaterialController
             'required' => ':attribute wajib diisi.',
             'youtube.url' => 'Gunakan tautan YouTube yang diawali https://.',
             'uploads.*.extensions' => 'Ekstensi file tidak didukung.',
+            'cover.*' => 'Pilih sampul JPG, PNG, atau WebP hingga 2 MB dengan sisi maksimal 5.000 piksel.',
             'uploads.*.mimes' => 'Pilih PDF, gambar JPG, PNG, WebP, atau dokumen Word, Excel, dan PowerPoint.',
             'uploads.*.max' => 'Ukuran tiap file maksimal 10 MB.',
         ], ['title' => 'Judul', 'chapter' => 'Bab', 'kelas_id' => 'Kelas', 'paket_id' => 'Paket', 'mata_pelajaran_id' => 'Mata pelajaran']);
@@ -127,8 +132,23 @@ class MaterialController
             throw ValidationException::withMessages(['uploads' => 'Satu materi bisa memuat hingga 8 file.']);
         }
 
+        $cover = $item->cover;
+        if ($request->boolean('remove_cover') || $request->hasFile('cover')) {
+            if ($cover) {
+                $removed[] = $cover;
+            }
+            $cover = null;
+        }
         $added = [];
         try {
+            if ($image = $request->file('cover')) {
+                $path = $image->store('materi/covers', 'local');
+                if (! $path) {
+                    throw ValidationException::withMessages(['cover' => 'Sampul gagal disimpan. Coba lagi.']);
+                }
+                $added[] = $path;
+                $cover = ['path' => $path, 'name' => 'sampul.'.$image->extension(), 'type' => $image->getMimeType()];
+            }
             foreach ($uploads as $upload) {
                 $path = $upload->store('materi', 'local');
                 if (! $path) {
@@ -137,10 +157,10 @@ class MaterialController
                 $added[] = $path;
                 $files[(string) Str::uuid()] = ['path' => $path, 'name' => $upload->getClientOriginalName(), 'type' => $upload->getMimeType()];
             }
-            DB::transaction(function () use ($item, $request, $data, $video, $files): void {
+            DB::transaction(function () use ($item, $request, $data, $video, $files, $cover): void {
                 if ($item->exists) {
                     $current = $this->materials()->lockForUpdate()->findOrFail($item->id);
-                    if ($current->files !== $item->files) {
+                    if ($current->files !== $item->files || $current->cover !== $item->cover) {
                         throw ValidationException::withMessages(['uploads' => 'Lampiran berubah. Muat ulang halaman lalu coba lagi.']);
                     }
                 } else {
@@ -148,9 +168,16 @@ class MaterialController
                 }
                 $item->fill($request->only(['kelas_id', 'mata_pelajaran_id', 'chapter', 'subchapter', 'title', 'body']));
                 $item->youtube_id = $video;
+                $item->cover = $cover;
                 $item->files = $files;
                 $item->published_at = $data['status'] === 'published' ? ($item->published_at ?? now()) : null;
                 $item->save();
+                if (isset($current)) {
+                    $deleted = array_keys(array_diff_key($current->files, $files));
+                    if ($deleted) {
+                        $item->progress()->whereIn('file_id', $deleted)->update(['file_id' => null, 'page' => null, 'pages' => null]);
+                    }
+                }
             });
         } catch (Throwable $error) {
             Storage::disk('local')->delete($added);
@@ -167,7 +194,7 @@ class MaterialController
             $item = $this->materials()->lockForUpdate()->findOrFail($materi);
             $item->delete();
 
-            return $item->files;
+            return $item->cover ? [...$item->files, $item->cover] : $item->files;
         });
         Storage::disk('local')->delete(array_column($files,'path'));
 

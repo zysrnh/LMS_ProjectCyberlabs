@@ -23,11 +23,15 @@
         @endforeach
 
         <div class="grid gap-4 md:grid-cols-3">
-            <a href="{{ rtrim(config('services.lms.url'), '/') }}/#course" target="_blank" rel="noopener"
-               class="flex items-center gap-4 rounded-2xl border border-[#E0EBF7] bg-white p-5 transition hover:border-blue-300 motion-safe:hover:-translate-y-0.5">
+            @php
+                $done = $lessons->filter(fn ($row) => $row->progress->first()?->completed_at)->count();
+                $resume = $lessons->reject(fn ($row) => $row->progress->first()?->completed_at)
+                    ->sortByDesc(fn ($row) => $row->progress->first()?->last_opened_at)->first();
+            @endphp
+            <a href="{{ route('student.materials') }}" class="flex items-center gap-4 rounded-2xl border border-[#E0EBF7] bg-white p-5 transition hover:border-blue-300 motion-safe:hover:-translate-y-0.5">
                 <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-700"><x-admin-icon name="paket" class="h-6 w-6"/></span>
-                <span><strong class="block">Materi belajar</strong><span class="text-[13px] text-slate-600">Buka materi di LMS</span></span>
-                <svg class="ml-auto shrink-0 text-blue-500" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+                <span><strong class="block">Materi belajar</strong><span class="text-[13px] text-slate-600">{{ $lessons->count() ? $done.' dari '.$lessons->count().' selesai · '.floor(100*$done/$lessons->count()).'%' : 'Buka materi kelasmu' }}</span></span>
+                <x-admin-icon name="next" class="ml-auto text-blue-500"/>
             </a>
             <a @if ($examsOpen) href="{{ route('ujian.mapel') }}" @else role="link" aria-disabled="true" @endif
                class="flex items-center gap-4 rounded-2xl border border-[#E0EBF7] bg-white p-5 transition {{ $examsOpen ? 'hover:border-blue-300 motion-safe:hover:-translate-y-0.5' : 'cursor-not-allowed' }}">
@@ -45,8 +49,22 @@
                 <x-admin-icon name="next" class="ml-auto text-teal-600"/>
             </a>
         </div>
+        @if($resume)
+            @php($last = $resume->progress->first())
+            <a href="{{ route('student.materials.show',$resume) }}" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-white p-5 transition hover:border-blue-300">
+                @if($resume->cover)
+                    <img src="{{ route('student.materials.file',[$resume,'cover']) }}" class="h-20 w-14 rounded-lg object-cover shadow-sm" alt="">
+                @endif
+                <div class="min-w-0 flex-1 break-words">
+                    <p class="text-sm text-slate-500">{{ $resume->subject->nama }} · {{ $resume->chapter }} @if($resume->subchapter) · {{ $resume->subchapter }} @endif</p>
+                    <strong>{{ $resume->title }}</strong>
+                    @if($last?->page)<p class="text-sm text-slate-600">Terakhir di halaman {{ $last->page }} dari {{ $last->pages }} · {{ floor(100*$last->visits_count/$last->pages) }}% halaman dibuka</p>@endif
+                </div>
+                <span class="lesson-btn primary">{{ $last ? 'Lanjut belajar' : 'Buka materi' }} <x-admin-icon name="next"/></span>
+            </a>
+        @endif
         <section class="rounded-2xl border border-[#E0EBF7] bg-white p-5 sm:p-6">
-            <h2 class="mb-3 text-lg font-semibold">Aktivitas terbaru</h2>
+            <h2 class="mb-3 text-lg font-semibold">Riwayat ujian</h2>
             @forelse ($recent as $attempt)
                 <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 py-3 text-sm">
                     <div><p class="font-semibold">{{ $attempt->ujian->mataPelajaran->nama }}</p>

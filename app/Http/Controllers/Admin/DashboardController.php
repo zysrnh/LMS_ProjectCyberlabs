@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ExamAccess;
+use App\Models\LearningMaterial;
 use App\Models\Paket;
 use App\Models\Soal;
 use App\Models\StudentRegistration;
@@ -87,6 +88,12 @@ class DashboardController extends Controller
                 : null,
         ];
 
-        return view('admin.dashboard', compact('stats', 'groups', 'hours', 'day', 'activity', 'search'));
+        $materials = LearningMaterial::whereIn('kelas_id', $this->data->classes()->select('id'))
+            ->whereNotNull('published_at')->with(['kelas.paket', 'subject'])->latest('published_at')->latest('id')
+            ->get(['id', 'kelas_id', 'mata_pelajaran_id', 'title']);
+        $selected = $materials->firstWhere('id', $request->integer('materi')) ?? $materials->first();
+        $report = $selected ? $this->data->materialReport($selected->refresh()) : null;
+
+        return view('admin.dashboard', compact('materials', 'report', 'stats', 'groups', 'hours', 'day', 'activity', 'search'));
     }
 }

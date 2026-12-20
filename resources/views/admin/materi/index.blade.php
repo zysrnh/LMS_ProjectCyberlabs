@@ -35,7 +35,11 @@
                         @if(filled($sub))<h3 class="my-3 font-semibold text-slate-600">{{ $sub }}</h3>@endif
                         @foreach($entries as $row)
                             <a href="{{ route('admin.materi.show',$row) }}" class="activity-row group mt-2 flex items-center gap-3 rounded-xl border border-blue-100 p-3 transition hover:border-blue-300 hover:bg-blue-50">
-                                <x-admin-icon name="paket" class="hidden text-blue-600 sm:block"/>
+                                @if($row->cover)
+                                    <img class="h-16 w-12 shrink-0 rounded-md object-cover" loading="lazy" alt="" src="{{ route('admin.materi.file',[$row,'cover']) }}">
+                                @else
+                                    <x-admin-icon name="paket" class="hidden text-blue-600 sm:block"/>
+                                @endif
                                 <div class="min-w-0 flex-1">
                                     <strong class="text-base font-semibold">{{ $row->title }}</strong>
                                     <p class="text-xs text-slate-500">{{ implode(' · ',array_filter([$row->body !== null ? 'Teks' : null,$row->youtube_id ? 'YouTube' : null,$row->files ? count($row->files).' file' : null])) }}</p>

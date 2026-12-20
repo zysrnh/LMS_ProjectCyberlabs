@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -48,8 +49,12 @@ class StudentMaterialController implements HasMiddleware
         return view('siswa.materials', [
             'siswa' => $siswa,
             'examsOpen' => ExamAccess::isOpen(),
-            'lessons' => $siswa->kelas->publishedMaterials()->with(['subject', 'progress' => fn ($q) => $q->where('user_id', $siswa->id)])
-                ->get(['id', 'title', 'chapter', 'subchapter', 'mata_pelajaran_id']),
+            'lessons' => $siswa->kelas->publishedMaterials()->with([
+                'subject',
+                'progress' => fn ($query) => $query->where('user_id', $siswa->id)
+                    ->withCount(['visits' => fn ($visits) => $visits->whereColumn('material_pages.file_id', 'material_progress.file_id')]),
+            ])
+                ->get(['id', 'title', 'chapter', 'subchapter', 'mata_pelajaran_id', 'cover']),
         ]);
     }
 
@@ -77,9 +82,17 @@ class StudentMaterialController implements HasMiddleware
             'pages' => 'required|integer|min:1|max:100000',
         ]);
         abort_unless(($item->files[$data['file_id']]['type'] ?? '') === 'application/pdf', 422);
-        $item->progress()->where('user_id', $this->student()->id)->firstOrFail()->update($data + ['last_opened_at' => now()]);
 
-        return response()->json(['saved' => true]);
+        return DB::transaction(function () use ($item, $data): JsonResponse {
+            $progress = $item->progress()->where('user_id', $this->student()->id)->lockForUpdate()->firstOrFail();
+            $visits = $progress->visits()->where('file_id', $data['file_id']);
+            $total = $visits->value('pages');
+            abort_if($total && $total !== (int) $data['pages'], 422);
+            $progress->update($data + ['last_opened_at' => now()]);
+            $progress->visits()->updateOrCreate(['file_id' => $data['file_id'], 'page' => $data['page']], $data)->touch();
+
+            return response()->json(['saved' => true, 'visited' => $visits->count()]);
+        });
     }
 
     public function complete(int $id): RedirectResponse

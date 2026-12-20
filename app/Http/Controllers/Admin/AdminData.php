@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\Attempt;
 use App\Models\Kelas;
+use App\Models\LearningMaterial;
 use App\Models\Paket;
 use App\Models\Ujian;
 use App\Models\User;
@@ -39,6 +40,18 @@ class AdminData
     {
         return User::where('users.role', 'siswa')->when($this->request->user()->isGuru(),
             fn (Builder $query) => $query->whereIn('users.kelas_id', $this->classes()->select('id')));
+    }
+
+    public function materialReport(LearningMaterial $lesson): array
+    {
+        $class = $this->students()->where('kelas_id', $lesson->kelas_id);
+        $students = (clone $class)->orderBy('name')->orderBy('id')->paginate(8, ['id', 'name'], 'pembaca')->withQueryString();
+        $entries = $lesson->progress()->whereIn('user_id', $class->select('id'));
+        $opened = (clone $entries)->count();
+        $finished = (clone $entries)->whereNotNull('completed_at')->count();
+        $records = $entries->whereIn('user_id', $students->pluck('id'))->with('visits')->get()->keyBy('user_id');
+
+        return compact('students', 'records', 'opened', 'finished', 'lesson');
     }
 
     public function teachers(): Builder

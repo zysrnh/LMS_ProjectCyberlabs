@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MaterialProgress extends Model
 {
@@ -13,6 +14,11 @@ class MaterialProgress extends Model
     protected function casts(): array
     {
         return ['last_opened_at' => 'datetime', 'completed_at' => 'datetime'];
+    }
+
+    public function visits(): HasMany
+    {
+        return $this->hasMany(MaterialPage::class, 'progress_id');
     }
 
     public function status(): string

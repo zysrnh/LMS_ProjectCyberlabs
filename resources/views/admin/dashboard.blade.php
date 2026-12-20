@@ -50,6 +50,9 @@
                 </div>
             @endforeach
         </div>
+        @if($report)
+            @include('admin.materi.progress', $report)
+        @endif
         <div class="overview-grid">
             <section class="admin-card" id="grafik">
                 <div class="flex flex-wrap items-start justify-between gap-2">

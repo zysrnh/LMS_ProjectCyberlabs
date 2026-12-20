@@ -1,0 +1,65 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\ExamAccess;
+use App\Models\Kelas;
+use App\Models\LearningMaterial;
+use App\Models\MataPelajaran;
+use App\Models\Paket;
+use App\Models\StudentRegistration;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+class MaterialProgressTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_only_opened_pages_count_and_progress_is_scoped(): void
+    {
+        Storage::fake('local');
+        Storage::disk('local')->put('sample.pdf', 'example');
+        $group = Paket::create(['nama' => 'Paket A']);
+        $class = Kelas::create(['nama' => 'Kelas 2', 'paket_id' => $group->id]);
+        $other = Kelas::create(['nama' => 'Kelas 3', 'paket_id' => $group->id]);
+        $student = User::factory()->create(['role' => 'siswa', 'name' => 'Nadia Putri', 'kelas_id' => $class->id]);
+        User::factory()->create(['role' => 'siswa', 'name' => 'Indah', 'kelas_id' => $class->id]);
+        $entry = StudentRegistration::create(['name' => $student->name, 'kelas_id' => $class->id, 'profile' => []]);
+        $entry->forceFill(['student_id' => $student->id, 'pin_hash' => bcrypt('123456')])->save();
+        $file = (string) Str::uuid();
+        $lesson = LearningMaterial::create(['title' => 'Diagram batang', 'chapter' => 'Bab 1', 'subchapter' => 'Penyajian data', 'kelas_id' => $class->id,
+            'mata_pelajaran_id' => MataPelajaran::create(['nama' => 'Matematika'])->id,
+            'files' => [$file => ['type' => 'application/pdf', 'name' => 'Diagram.pdf', 'path' => 'sample.pdf']], 'published_at' => now()]);
+        $url = '/siswa/materi/'.$lesson->id;
+        $this->withSession(['siswa_id' => $student->id])->get($url)->assertRedirect(route('student.login'));
+        $this->post('/siswa/masuk', ['name' => $student->name, 'pin' => '123456'])->assertRedirect(route('student.dashboard'));
+        ExamAccess::setOpen(false);
+        $this->get('/siswa/dashboard')->assertOk()->assertSee('Diagram batang');
+        $this->get('/siswa/materi')->assertOk()->assertSee('Belum dibuka');
+        $this->post($url.'/selesai')->assertNotFound();
+        $this->get($url)->assertOk()->assertSee('Baca PDF');
+        $this->get($url.'/file/'.$file)->assertOk();
+        foreach ([[1, 1], [2, 2], [2, 2], [8, 3]] as [$page,$visited]) {
+            $this->postJson($url.'/halaman', ['file_id' => $file, 'page' => $page, 'pages' => 10])->assertOk()->assertJson(['visited' => $visited]);
+        }
+        $this->postJson($url.'/halaman', ['file_id' => $file, 'page' => 11, 'pages' => 10])->assertUnprocessable();
+        $this->get($url)->assertSee('data-start="8"', false);
+        $this->get('/siswa/dashboard')->assertSee('Terakhir di halaman 8')->assertSee('30% halaman dibuka')->assertSee('0 dari 1 selesai');
+        $this->post($url.'/selesai')->assertRedirect('/siswa/materi');
+        $this->get('/siswa/dashboard')->assertSee('1 dari 1 selesai');
+        $teacher = User::factory()->create(['role' => 'guru']);
+        $this->actingAs($teacher)->get('/admin')->assertOk()->assertDontSee('Diagram batang');
+        $teacher->paketAjar()->attach($group->id);
+        $this->get('/admin')->assertOk()->assertSee('3/10 halaman dibuka')->assertSee('30%')->assertSee('Belum dibuka')->assertSee('1 menandai selesai');
+        $this->get('/admin/materi/'.$lesson->id)->assertOk()->assertSee('1, 2, 8');
+        $lesson->update(['kelas_id' => $other->id]);
+        $this->get($url)->assertNotFound();
+        $this->get($url.'/file/'.$file)->assertNotFound();
+        $lesson->update(['kelas_id' => $class->id, 'published_at' => null]);
+        $this->get($url)->assertNotFound();
+        $this->get('/siswa/materi')->assertDontSee('Diagram batang');
+    }
+}

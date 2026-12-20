@@ -73,6 +73,27 @@ class LearningMaterialTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'siswa']))->get('/admin/materi')->assertForbidden();
     }
 
+    public function test_cover_can_be_replaced_and_removed_without_changing_attachments(): void
+    {
+        Storage::fake('local');
+        $data = $this->lesson('Paket B');
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $this->post('/admin/materi', $data + ['cover' => UploadedFile::fake()->create('bad.txt', 2)])->assertSessionHasErrors('cover');
+        $this->post('/admin/materi', $data + ['cover' => UploadedFile::fake()->image('cover.png')])->assertSessionHasNoErrors();
+        $item = LearningMaterial::sole();
+        $url = '/admin/materi/'.$item->id;
+        $old = $item->cover['path'];
+        $this->get($url.'/file/cover')->assertOk();
+        $this->put($url, $data + ['cover' => UploadedFile::fake()->image('new.jpg')])->assertSessionHasNoErrors();
+        Storage::disk('local')->assertMissing($old);
+        $new = $item->refresh()->cover['path'];
+        Storage::disk('local')->assertExists($new);
+        $this->put($url, $data + ['remove_cover' => 1])->assertSessionHasNoErrors();
+        Storage::disk('local')->assertMissing($new);
+        $this->get($url.'/file/cover')->assertNotFound();
+        $this->assertNull($item->refresh()->cover);
+    }
+
     public function test_rejects_invalid_or_empty_material(): void
     {
         $a = $this->lesson('Paket A');

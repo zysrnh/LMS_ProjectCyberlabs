@@ -16,7 +16,10 @@
                 <a class="lesson-btn primary" href="{{ route('admin.materi.edit',$item) }}">Edit materi</a>
             @endunless
         </div>
-        <article class="lesson-card">
+        <article class="lesson-card flow-root">
+            @if($item->cover)
+                <img class="float-right mb-3 ml-4 w-20 rounded-xl shadow-sm sm:w-32" alt="Sampul materi" src="{{ route('admin.materi.file',[$item,'cover']) }}">
+            @endif
             <div class="flex flex-wrap items-center gap-3 font-medium text-blue-700">
                 <span>{{ $item->kelas->paket->nama }} · {{ $item->kelas->nama }} · {{ $item->subject->nama }}</span>
                 <span class="rounded-full px-3 py-1 text-xs {{ $item->published_at ? 'bg-teal-50 text-teal-700' : 'bg-amber-50 text-amber-800' }}">{{ $item->published_at ? 'Terbit' : 'Draf' }}</span>
@@ -44,5 +47,8 @@
                 </div>
             @endif
         </article>
+        @if($report)
+            @include('admin.materi.progress', $report)
+        @endif
     </div>
 </x-admin-layout>
