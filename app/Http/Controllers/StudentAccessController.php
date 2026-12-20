@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\StudentPinReset;
 use App\Models\StudentRegistration;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -156,6 +159,93 @@ class StudentAccessController extends Controller
         if (! $entry) {
             return to_route('student.activate')->with('status', 'Sesi berakhir. Minta kode baru untuk melanjutkan.');
         }
+        $this->savePin($request, $entry);
+
+        return $this->enter($entry->refresh());
+    }
+
+    public function sendResetLink(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
+        ], [
+            'name.*' => 'Masukkan nama lengkap saat daftar.',
+            'email.*' => 'Masukkan alamat email yang valid.',
+        ]);
+        $email = mb_strtolower(trim($data['email']));
+        $response = to_route('student.forgot')->with('status', 'Jika data cocok dengan akun yang sudah aktif, tautan untuk membuat PIN baru akan masuk ke emailmu. Cek juga folder spam.');
+        $key = 'student:reset:'.hash('sha256', $email);
+        if (RateLimiter::tooManyAttempts($key, 1) || RateLimiter::tooManyAttempts($key.':hour', 5)) {
+            return $response;
+        }
+
+        $entries = $this->candidates($request->string('name')->squish()->toString())
+            ->whereNotNull('pin_hash')->whereNotNull('email_verified_at')->get()
+            ->filter(fn ($entry) => mb_strtolower((string) $entry->notificationEmail()) === $email);
+        if ($entries->count() !== 1) {
+            return $response;
+        }
+
+        RateLimiter::hit($key, 60);
+        RateLimiter::hit($key.':hour', 3600);
+        $entry = $entries->first();
+        $url = URL::temporarySignedRoute('student.reset', now()->addMinutes(15), [
+            'id' => $entry->id,
+            'version' => $entry->pinVersion(),
+        ]);
+        try {
+            Mail::to($entry->notificationEmail())->send(new StudentPinReset($url));
+        } catch (\Exception $exception) {
+            report($exception);
+        }
+
+        return $response;
+    }
+
+    private function resetEntry(Request $request, int $id): ?StudentRegistration
+    {
+        if (! $request->hasValidSignature()) {
+            return null;
+        }
+
+        $entry = StudentRegistration::whereNotNull('pin_hash')->whereNotNull('email_verified_at')
+            ->whereHas('student', fn ($q) => $q->where('role', 'siswa'))->find($id);
+
+        return $entry && hash_equals($entry->pinVersion(), (string) $request->query('version')) ? $entry : null;
+    }
+
+    public function resetForm(Request $request, int $id): View|RedirectResponse
+    {
+        if (! $this->resetEntry($request, $id)) {
+            return $this->invalidLink();
+        }
+
+        return view('auth.student', ['step' => 'pin', 'resetUrl' => $request->url().'?'.$request->server('QUERY_STRING')]);
+    }
+
+    private function invalidLink(): RedirectResponse
+    {
+        return to_route('student.forgot')->withErrors(['email' => 'Tautan sudah digunakan atau kedaluwarsa. Minta tautan baru di sini.']);
+    }
+
+    public function resetPin(Request $request, int $id): RedirectResponse
+    {
+        $entry = $this->resetEntry($request, $id);
+        if (! $entry) {
+            return $this->invalidLink();
+        }
+
+        $this->savePin($request, $entry);
+        RateLimiter::clear('student:login:'.hash('sha256', mb_strtolower($entry->name)));
+        $request->session()->forget(['siswa_id', 'student_pin_id', 'student_pin_version', 'student_activation']);
+        $request->session()->regenerate(true);
+
+        return to_route('student.login')->with('status', 'PIN berhasil diubah. Silakan masuk dengan PIN baru.');
+    }
+
+    private function savePin(Request $request, StudentRegistration $entry): void
+    {
         $pin = $request->validate(['pin' => ['required', 'string', 'regex:/^[0-9]{6}$/', 'confirmed']], [
             'pin.confirmed' => 'Kedua PIN harus sama.',
             'pin.*' => 'PIN harus terdiri dari 6 angka.',
@@ -171,13 +261,11 @@ class StudentAccessController extends Controller
             if ($others->contains(fn ($other) => $other->pin_hash && Hash::check($pin, $other->pin_hash))) {
                 throw ValidationException::withMessages(['pin' => 'Pilih PIN yang berbeda.']);
             }
-            $updated = StudentRegistration::whereKey($entry->id)->whereNull('pin_hash')
+            $updated = StudentRegistration::whereKey($entry->id)->where('pin_hash', $entry->pin_hash)
                 ->where('activation_hash', $entry->activation_hash)
                 ->update(['pin_hash' => Hash::make($pin), 'activation_hash' => null]);
             abort_unless($updated, 409);
         });
-
-        return $this->enter($entry);
     }
 
     public function login(Request $request): RedirectResponse
@@ -189,7 +277,7 @@ class StudentAccessController extends Controller
     {
         session()->regenerate(true);
         session()->forget('student_activation');
-        session(['student_pin_id' => $entry->student_id, 'siswa_id' => $entry->student_id]);
+        session(['student_pin_version' => $entry->pinVersion(), 'student_pin_id' => $entry->student_id, 'siswa_id' => $entry->student_id]);
 
         return to_route('student.dashboard');
     }

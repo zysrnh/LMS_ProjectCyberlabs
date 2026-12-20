@@ -35,6 +35,11 @@ class StudentRegistration extends Model
         return $this->email ?? ($this->profile['notification_email'] ?? null);
     }
 
+    public function pinVersion(): string
+    {
+        return hash_hmac('sha256', 'student-session:'.$this->id.':'.$this->pin_hash, config('app.key'));
+    }
+
     public static function activationHash(string $code): string
     {
         return hash_hmac('sha256', 'student-activation:'.$code, config('app.key'));

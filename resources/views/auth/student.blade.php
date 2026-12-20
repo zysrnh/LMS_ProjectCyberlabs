@@ -2,14 +2,14 @@
     @php
         [$title, $hint, $button] = match ($step) {
             'activate' => ['Aktifkan akunmu', 'Masukkan kode dari email CSBI, lalu buat PIN untuk masuk.', 'Lanjut buat PIN'],
-            'pin' => ['Buat PIN siswa', 'Pilih 6 angka yang sulit ditebak. Simpan PIN untuk masuk berikutnya.', 'Simpan PIN dan masuk'],
+            'pin' => isset($resetUrl) ? ['Buat PIN baru', 'Pilih 6 angka yang berbeda dari PIN sebelumnya.', 'Simpan PIN baru'] : ['Buat PIN siswa', 'Pilih 6 angka yang sulit ditebak. Simpan PIN untuk masuk berikutnya.', 'Simpan PIN dan masuk'],
             default => ['Selamat datang!', 'Masuk dengan nama lengkap dan PIN 6 digitmu.', 'Masuk'],
         };
         $field = 'mt-1.5 block w-full rounded-xl border-[#D9E5F4] bg-[#F7F9FC] px-3 py-3 text-base font-normal text-gray-900 transition focus:border-[#1860C3] focus:ring-[#1860C3]';
     @endphp
     <x-slot:title>{{ $title }}</x-slot:title>
     <div class="text-sm text-navy-900" x-data="{ help: @js(old('help') === '1' && $step === 'activate') }">
-        @if ($step !== 'login')
+        @if ($step !== 'login' && !isset($resetUrl))
             <div class="mb-4 flex items-center justify-center gap-2 text-xs font-semibold" aria-label="Tahap aktivasi">
                 @foreach (['activate' => 'Verifikasi', 'pin' => 'Buat PIN'] as $key => $label)
                     @if ($loop->last)<span aria-hidden="true" class="h-px w-8 bg-blue-200"></span>@endif
@@ -28,7 +28,7 @@
         @if ($errors->any())
             <p role="alert" class="mb-4 rounded-xl bg-red-50 p-3 text-red-700">{{ $errors->first() }}</p>
         @endif
-        <form method="POST" action="{{ route('student.'.$step) }}" @if ($step === 'activate') :action="help ? '{{ route('student.resend') }}' : '{{ route('student.activate') }}'" @endif class="space-y-4 font-medium" x-data="{ visible: false }">
+        <form method="POST" action="{{ $resetUrl ?? route('student.'.$step) }}" @if ($step === 'activate') :action="help ? '{{ route('student.resend') }}' : '{{ route('student.activate') }}'" @endif class="space-y-4 font-medium" x-data="{ visible: false }">
             @csrf
             @if ($step !== 'pin')
                 <label class="block" @if ($step === 'activate') x-cloak x-show="help" @endif>Nama lengkap
@@ -49,7 +49,12 @@
                         <input class="{{ $field }} text-center tracking-[0.45em]" type="password" :type="visible ? 'text' : 'password'" name="{{ $key }}" inputmode="numeric" autocomplete="{{ $step === 'pin' ? 'new-password' : 'current-password' }}" maxlength="6" pattern="[0-9]{6}" required>
                     </label>
                 @endforeach
-                <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" x-model="visible" class="rounded border-blue-200 text-[#1860C3]">Tampilkan PIN</label>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" x-model="visible" class="rounded border-blue-200 text-[#1860C3]">Tampilkan PIN</label>
+                    @if ($step === 'login')
+                        <a class="font-semibold text-[#1860C3] transition hover:underline" href="{{ route('student.forgot') }}">Lupa PIN?</a>
+                    @endif
+                </div>
             @endif
             <button type="submit" class="w-full rounded-xl bg-[#1860C3] px-4 py-3.5 font-semibold text-white transition hover:bg-[#104da1] motion-safe:active:scale-[.98]">
                 <span x-show="!help">{{ $button }}</span>

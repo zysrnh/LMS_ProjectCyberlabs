@@ -17,11 +17,15 @@ Route::view('/', 'landing')->name('landing');
 Route::prefix('siswa')->name('student.')->controller(StudentAccessController::class)->group(function () {
     Route::get('/masuk', 'loginForm')->name('login');
     Route::get('/aktivasi', 'activationForm')->name('activate');
+    Route::view('/lupa-pin', 'auth.forgot-student-pin')->name('forgot');
+    Route::get('/atur-ulang-pin/{id}', 'resetForm')->whereNumber('id')->name('reset');
     Route::get('/pin', 'pinForm')->name('pin');
     Route::middleware('throttle:12,1')->group(function () {
         Route::post('/masuk', 'login');
         Route::post('/aktivasi', 'identify');
         Route::post('/kirim-ulang', 'requestActivation')->name('resend');
+        Route::post('/lupa-pin', 'sendResetLink');
+        Route::post('/atur-ulang-pin/{id}', 'resetPin')->whereNumber('id');
         Route::post('/pin', 'setPin');
     });
 });

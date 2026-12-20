@@ -77,12 +77,12 @@ class SiswaUjianController extends Controller
         }
 
         $entry = StudentRegistration::where('student_id', $siswa->id)->first();
-        if ($entry && session('student_pin_id') !== $siswa->id) {
+        if ($entry && ! $this->hasPinSession($entry)) {
             return to_route($entry->pin_hash ? 'student.login' : 'student.activate')
                 ->withInput(['name' => $entry->name]);
         }
         if (! $entry) {
-            session()->forget(['student_pin_id', 'student_activation']);
+            session()->forget(['student_pin_id', 'student_pin_version', 'student_activation']);
         }
         session()->regenerate(true);
         session(['siswa_id' => $siswa->id]);
@@ -93,7 +93,7 @@ class SiswaUjianController extends Controller
     public function gantiIdentitas(): RedirectResponse
     {
         $portal = session()->has('student_pin_id');
-        session()->forget(['siswa_id', 'student_pin_id', 'student_activation']);
+        session()->forget(['siswa_id', 'student_pin_id', 'student_pin_version', 'student_activation']);
         session()->regenerate(true);
         if ($portal) {
             return to_route('student.login');
@@ -487,11 +487,22 @@ class SiswaUjianController extends Controller
         ]);
     }
 
+    private function hasPinSession(StudentRegistration $entry): bool
+    {
+        return $entry->pin_hash && session('student_pin_id') === $entry->student_id
+            && hash_equals($entry->pinVersion(), (string) session('student_pin_version'));
+    }
+
     private function currentSiswa(): ?User
     {
         $siswaId = session('siswa_id');
-        if (! $siswaId || (session('student_pin_id') !== $siswaId &&
-            StudentRegistration::where('student_id', $siswaId)->exists())) {
+        if (! $siswaId) {
+            return null;
+        }
+
+        $entry = StudentRegistration::where('student_id', $siswaId)->first();
+        if ($entry && ! $this->hasPinSession($entry)) {
+            session()->forget(['siswa_id', 'student_pin_id', 'student_pin_version']);
             return null;
         }
 
