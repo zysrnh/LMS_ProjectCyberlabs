@@ -9,7 +9,7 @@
                         @foreach ($availableClasses->groupBy('paket_id') as $classes)
                             <optgroup label="{{ $classes->first()->paket->nama }}">
                                 @foreach ($classes as $class)
-                                    <option value="{{ $class->id }}" @selected($siswa->kelas_id === $class->id)>{{ $class->nama }}</option>
+                                    <option value="{{ $class->id }}" @selected($siswa->kelas_id === $class->id)>{{ $class->paket->nama }} · {{ $class->nama }}</option>
                                 @endforeach
                             </optgroup>
                         @endforeach
@@ -20,7 +20,7 @@
         @endif
         <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pb-1">
             <div class="min-w-0">
-                <h1 class="break-words text-2xl font-bold tracking-tight sm:text-[27px]">Halo, {{ $profileSummary['nickname'] ?? str($siswa->name)->before(' ') }}!</h1>
+                <h1 class="break-words text-2xl font-bold tracking-tight sm:text-[27px]">Halo, {{ ($profileSummary['nickname'] ?? null) ?: $siswa->name }}!</h1>
                 <p class="mt-1 text-sm text-slate-500">{{ $siswa->kelas->paket->nama }} · {{ $siswa->kelas->nama }}</p>
             </div>
             @if (!empty($profileSummary['missing']))
@@ -43,8 +43,6 @@
         <div class="grid gap-4 md:grid-cols-3">
             @php
                 $done = $lessons->filter(fn ($row) => $row->progress->first()?->completed_at)->count();
-                $resume = $lessons->reject(fn ($row) => $row->progress->first()?->completed_at)
-                    ->sortByDesc(fn ($row) => $row->progress->first()?->last_opened_at)->first();
             @endphp
             <a href="{{ route('student.materials') }}" class="flex items-center gap-4 rounded-2xl border border-[#E0EBF7] bg-white p-5 transition hover:border-blue-300 motion-safe:hover:-translate-y-0.5">
                 <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-700"><x-admin-icon name="paket" class="h-6 w-6"/></span>
@@ -67,17 +65,38 @@
                 <x-admin-icon name="next" class="ml-auto text-teal-600"/>
             </a>
         </div>
-        @if($resume)
-            @php($last = $resume->progress->first())
-            <a href="{{ route('student.materials.show',$resume) }}" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-white p-5 transition hover:border-blue-300">
-                <x-material-cover :row="$resume" :compact="true"/>
-                <div class="min-w-0 flex-1 break-words">
-                    <p class="text-sm text-slate-500">{{ $resume->subject->nama }} · {{ $resume->chapter }} @if($resume->subchapter) · {{ $resume->subchapter }} @endif</p>
-                    <strong>{{ $resume->title }}</strong>
-                    @if($last?->page)<p class="text-sm text-slate-600">Terakhir di halaman {{ $last->page }} dari {{ $last->pages }} · {{ floor(100*$last->visits_count/$last->pages) }}% halaman dibuka</p>@endif
+        @if($lessons->isNotEmpty())
+            <section class="rounded-2xl border border-blue-100 bg-white p-5 sm:p-6">
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-semibold">Materi kelas</h2>
+                        <p class="text-sm text-slate-500">{{ $siswa->kelas->paket->nama }} · {{ $siswa->kelas->nama }}</p>
+                    </div>
+                    <a href="{{ route('student.materials') }}" class="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-blue-700 transition hover:text-blue-900">
+                        Semua materi <x-admin-icon name="next" class="h-4 w-4"/>
+                    </a>
                 </div>
-                <span class="lesson-btn primary">{{ $last ? 'Lanjut belajar' : 'Buka materi' }} <x-admin-icon name="next"/></span>
-            </a>
+                <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                    @php
+                        $previewLessons = $lessons->sortByDesc(fn ($lesson) => $lesson->progress->first()?->last_opened_at?->timestamp ?? 0)->take(3);
+                    @endphp
+                    @foreach ($previewLessons as $lesson)
+                        @php($progress = $lesson->progress->first())
+                        <a href="{{ route('student.materials.show', $lesson) }}" class="group flex min-w-0 items-center gap-3 rounded-xl border border-blue-100 bg-slate-50 p-3 transition duration-200 hover:border-blue-300 hover:bg-blue-50 motion-safe:active:scale-[.99]">
+                            <x-material-cover :row="$lesson" :compact="true"/>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs text-slate-500">{{ $lesson->subject->nama }} · {{ $lesson->chapter }}</p>
+                                <strong class="mt-1 block break-words text-sm">{{ $lesson->title }}</strong>
+                                <p class="mt-1 text-xs text-blue-700">{{ $progress?->completed_at ? 'Selesai' : ($progress ? 'Lanjut belajar' : 'Mulai belajar') }}</p>
+                                @if($progress?->page && $progress->pages)
+                                    <p class="text-xs text-slate-600">Terakhir di halaman {{ $progress->page }} dari {{ $progress->pages }} · {{ floor(100*$progress->visits_count/$progress->pages) }}% halaman dibuka</p>
+                                @endif
+                            </div>
+                            <x-admin-icon name="next" class="h-4 w-4 shrink-0 text-blue-500 transition motion-safe:group-hover:translate-x-0.5"/>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
         @endif
         <section class="rounded-2xl border border-[#E0EBF7] bg-white p-5 sm:p-6">
             <h2 class="mb-3 text-lg font-semibold">Riwayat ujian</h2>

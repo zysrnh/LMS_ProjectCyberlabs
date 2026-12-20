@@ -56,8 +56,8 @@
                     @endif
                 </div>
             @endif
-            <button type="submit" class="ui-primary flex w-full items-center justify-center gap-2 rounded-xl bg-[#1860C3] px-4 py-3.5 font-semibold text-white transition hover:bg-[#104da1] motion-safe:active:scale-[.98]">
-                <x-ui-icon :name="$step === 'login' ? 'action-login' : 'action-save'"/>
+            <button type="submit" class="{{ $step === 'login' ? 'ui-login-button flex items-center justify-center gap-2' : '' }} w-full rounded-xl bg-[#1860C3] px-4 py-3.5 font-semibold text-white transition hover:bg-[#104da1] motion-safe:active:scale-[.98]">
+                @if ($step === 'login') <x-ui-icon name="action-login"/> @endif
                 <span x-show="!help">{{ $button }}</span>
                 <span x-show="help" x-cloak>Kirim permintaan ke admin</span>
             </button>

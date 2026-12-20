@@ -75,7 +75,7 @@
                 </nav>
                 <div class="flex items-center gap-2">
                     <div class="relative" @click.outside="account = false" @focusout="if (!$el.contains($event.relatedTarget)) account = false">
-                        <button type="button" class="landing-btn primary !min-h-11 !px-5" x-ref="account"
+                        <button type="button" class="landing-btn primary ui-login-button !min-h-11 !px-5" x-ref="account"
                             @click="account = !account" :aria-expanded="account" aria-controls="login-options">
                             <x-ui-icon name="action-login"/> Masuk
                             <span :class="{ 'rotate-180': account }" class="inline-flex motion-safe:transition-transform"><x-ui-icon name="chevron-down"/></span>
@@ -105,11 +105,11 @@
                         <p>Akses materi, kerjakan latihan, dan ikuti ujian Paket A, B, dan C kapan saja, di mana saja.</p>
                         <div class="flex flex-wrap justify-center gap-3 lg:justify-start">
                             <a class="landing-btn primary" href="{{ route('student.login') }}">
-                                Mulai belajar <x-ui-icon name="action-next"/>
+                                Mulai belajar <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
                             </a>
                             @if ($examsOpen)
                             <a class="landing-btn outline-btn" href="{{ route('ujian.identitas') }}">
-                                <x-admin-icon name="ujian"/>
+                                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1.5"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2m-8 9 3 3 5-6"/></svg>
                                 Ikuti ujian
                             </a>
                             @else

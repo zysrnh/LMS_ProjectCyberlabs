@@ -107,11 +107,13 @@ class MaterialController
         return $quiz->import($request->file('document')->getRealPath());
     }
 
-    public function releaseQuiz(int $materi): RedirectResponse
+    public function releaseQuiz(Request $request, int $materi): RedirectResponse
     {
         $item = $this->materials()->findOrFail($materi);
-        abort_unless($item->quiz && $item->quiz_access === 'teacher', 422);
-        $item->quiz_released_at = $item->quiz_released_at ? null : now();
+        abort_unless($item->quiz, 422);
+        $action = $request->validate(['action' => 'required|in:open,close'])['action'];
+        $item->quiz_access = 'teacher';
+        $item->quiz_released_at = $action === 'open' ? ($item->quiz_released_at ?? now()) : null;
         $item->save();
 
         return to_route('admin.materi.show', $item)->with('status', $item->quiz_released_at ? 'Kuis dibuka untuk kelas.' : 'Kuis dikunci kembali.');

@@ -29,14 +29,14 @@
                 @if ($hasPendingVideo && \App\Models\ExamAccess::isOpen())
                     <a
                         href="{{ route('ujian.nilai') }}"
-                        class="ui-primary inline-flex h-[42px] items-center justify-center rounded-xl border border-[#1860C3] bg-[#EEF5FC] px-5 text-[13.5px] font-semibold text-[#1860C3] transition hover:bg-[#1860C3] hover:text-white"
+                        class="inline-flex h-[42px] items-center justify-center rounded-xl border border-[#1860C3] bg-[#EEF5FC] px-5 text-[13.5px] font-semibold text-[#1860C3] transition hover:bg-[#1860C3] hover:text-white"
                     >
                         Upload Video Sekarang
                     </a>
                 @endif
                 <a
                     href="{{ route('student.dashboard') }}"
-                    class="ui-primary inline-flex h-[42px] items-center justify-center rounded-xl bg-[#1860C3] px-5 text-[13.5px] font-semibold text-white transition hover:bg-[#3D80CB]"
+                    class="inline-flex h-[42px] items-center justify-center rounded-xl bg-[#1860C3] px-5 text-[13.5px] font-semibold text-white transition hover:bg-[#3D80CB]"
                 >
                     Kembali ke dashboard siswa
                 </a>

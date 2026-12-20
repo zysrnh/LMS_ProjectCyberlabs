@@ -74,7 +74,7 @@
                             type="button"
                             @click="viewMode = 'single'"
                             class="rounded-lg px-3 py-1.5 text-[12px] font-medium transition duration-150"
-                            :class="ui-primary viewMode === 'single' ? 'bg-[#1860C3] text-white' : 'text-gray-600 hover:text-[#1860C3]'"
+                            :class="viewMode === 'single' ? 'bg-[#1860C3] text-white' : 'text-gray-600 hover:text-[#1860C3]'"
                         >
                             Per soal
                         </button>
@@ -82,7 +82,7 @@
                             type="button"
                             @click="viewMode = 'scroll'"
                             class="rounded-lg px-3 py-1.5 text-[12px] font-medium transition duration-150"
-                            :class="ui-primary viewMode === 'scroll' ? 'bg-[#1860C3] text-white' : 'text-gray-600 hover:text-[#1860C3]'"
+                            :class="viewMode === 'scroll' ? 'bg-[#1860C3] text-white' : 'text-gray-600 hover:text-[#1860C3]'"
                         >
                             Semua soal
                         </button>
@@ -120,7 +120,7 @@
                             type="button"
                             @click="goTo(idx, q.id)"
                             class="relative flex h-9 w-9 items-center justify-center rounded-full text-[13px] font-semibold tabular-nums transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none"
-                            :class="ui-primary currentIndex === idx && viewMode === 'single'
+                            :class="currentIndex === idx && viewMode === 'single'
                                 ? 'scale-110 bg-[#1860C3] text-white shadow-sm ring-4 ring-[#71A9DB]/30'
                                 : (isAnswered(q)
                                     ? 'border border-[#71A9DB]/50 bg-[#EEF5FC] text-[#1860C3] hover:bg-[#71A9DB]/25'
@@ -193,7 +193,7 @@
                                                 type="button"
                                                 @click="selectOpsi(currentQuestion, opsi.id)"
                                                 class="group flex min-h-[64px] w-full items-center justify-between gap-4 rounded-2xl border p-4 text-left transition duration-200 hover:-translate-y-0.5 hover:shadow-sm active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-[#71A9DB]"
-                                                :class="ui-primary currentQuestion.opsi_id === opsi.id
+                                                :class="currentQuestion.opsi_id === opsi.id
                                                     ? 'border-[#1860C3] bg-[#1860C3] text-white shadow-sm'
                                                     : 'border-[#E5ECF6] bg-white text-gray-900 hover:border-[#71A9DB] hover:bg-[#EEF5FC]/50'"
                                             >
@@ -304,7 +304,7 @@
                                     type="button"
                                     x-show="currentIndex < questions.length - 1"
                                     @click="next()"
-                                    class="ui-primary group inline-flex h-[44px] items-center gap-2 rounded-xl bg-[#1860C3] px-6 text-[14px] font-semibold text-white transition duration-150 hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow-sm active:scale-[0.99]"
+                                    class="group inline-flex h-[44px] items-center gap-2 rounded-xl bg-[#1860C3] px-6 text-[14px] font-semibold text-white transition duration-150 hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow-sm active:scale-[0.99]"
                                 >
                                     <span>Selanjutnya</span>
                                     <span class="transition-transform duration-150 group-hover:translate-x-1">→</span>
@@ -358,7 +358,7 @@
                                                 type="button"
                                                 @click="selectOpsi(entry.q, opsi.id)"
                                                 class="flex min-h-[54px] w-full items-center gap-3 rounded-xl border p-3.5 text-left transition duration-150"
-                                                :class="ui-primary entry.q.opsi_id === opsi.id
+                                                :class="entry.q.opsi_id === opsi.id
                                                     ? 'border-[#1860C3] bg-[#1860C3] text-white'
                                                     : 'border-[#E5ECF6] bg-[#F7F9FC] text-gray-900 hover:border-[#71A9DB] hover:bg-white'"
                                             >
@@ -447,7 +447,7 @@
                     <button
                         type="button"
                         @click="showViolationModal = false"
-                        class="ui-primary h-[44px] rounded-xl bg-[#1860C3] px-5 text-[14px] font-semibold text-white transition hover:bg-[#3D80CB]"
+                        class="h-[44px] rounded-xl bg-[#1860C3] px-5 text-[14px] font-semibold text-white transition hover:bg-[#3D80CB]"
                     >
                         Saya mengerti
                     </button>
@@ -486,7 +486,7 @@
                         type="button"
                         @click="submitExam()"
                         :disabled="submitting"
-                        class="ui-primary h-[44px] rounded-xl bg-[#1860C3] px-5 text-[14px] font-semibold text-white transition hover:bg-[#3D80CB] disabled:opacity-40"
+                        class="h-[44px] rounded-xl bg-[#1860C3] px-5 text-[14px] font-semibold text-white transition hover:bg-[#3D80CB] disabled:opacity-40"
                     >
                         <span x-text="submitting ? 'Mengirim…' : 'Kirim jawaban'"></span>
                     </button>

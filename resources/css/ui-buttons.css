@@ -1,31 +1,17 @@
-.ui-kit-icon { vertical-align: middle; flex-shrink: 0; }
-.landing-btn .ui-kit-icon, .lesson-btn .ui-kit-icon { width: 20px; height: 20px; }
-
-.landing-btn.primary, .lesson-btn.primary, button.ui-primary, a.ui-primary {
+/* CSBI sign-in button */
+button.ui-login-button, .landing-btn.ui-login-button {
     background: #112247;
     border-color: #112247;
     color: #fff;
-    border-radius: 14px;
     box-shadow: 0 3px 8px #11224720;
 }
-.landing-btn.primary:hover, .lesson-btn.primary:hover, button.ui-primary:hover, a.ui-primary:hover {
+button.ui-login-button:hover, .landing-btn.ui-login-button:hover {
     background: #24365e;
     border-color: #24365e;
-    color: #fff;
 }
-.landing-btn.outline-btn, .lesson-btn:not(.primary) {
-    color: #112247;
-    background: #f5f8fd;
-    border: 1px solid #cbd5e1;
-    border-radius: 14px;
-}
-.landing-btn.outline-btn:hover, .lesson-btn:not(.primary):hover { background: #e8effa; }
-.student-detail-button { color: #112247; border-radius: 12px; }
-.ui-primary:focus-visible, .landing-btn:focus-visible, .lesson-btn:focus-visible {
-    outline: 2px solid #f06423;
-    outline-offset: 3px;
-}
+.ui-login-button .ui-kit-icon { width: 20px; height: 20px; flex-shrink: 0; }
+.ui-login-button:focus-visible { outline: 2px solid #f06423; outline-offset: 3px; }
 @media (prefers-reduced-motion: no-preference) {
-    .ui-kit-icon { transition: transform .16s ease; }
-    :is(.landing-btn, .lesson-btn, .ui-primary):active .ui-kit-icon { transform: scale(.93); }
+    .ui-login-button .ui-kit-icon { transition: transform .16s ease; }
+    .ui-login-button:active .ui-kit-icon { transform: scale(.93); }
 }

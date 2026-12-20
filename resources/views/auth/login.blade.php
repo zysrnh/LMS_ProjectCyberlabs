@@ -71,9 +71,9 @@
 
         <button
             type="submit"
-            class="ui-primary mt-2 h-[46px] w-full rounded-xl bg-[#1860C3] text-[14px] font-semibold text-white transition duration-150 hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow-md active:translate-y-0 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-[#71A9DB] focus:ring-offset-2"
+            class="ui-login-button mt-2 flex h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#1860C3] text-[14px] font-semibold text-white transition duration-150 hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow-md active:translate-y-0 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-[#71A9DB] focus:ring-offset-2"
         >
-            Masuk
+            <x-ui-icon name="action-login"/> Masuk
         </button>
     </form>
 </x-guest-layout>

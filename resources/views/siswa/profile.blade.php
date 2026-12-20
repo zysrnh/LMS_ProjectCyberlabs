@@ -76,7 +76,7 @@
                 </div>
                 <div class="mt-5 flex flex-wrap items-center justify-end gap-3">
                     <a class="px-3 py-3 font-semibold text-slate-600 hover:text-blue-700" href="{{ route('student.dashboard') }}">Kembali</a>
-                    <button class="ui-primary rounded-xl bg-[#1860C3] px-5 py-3 font-semibold text-white transition hover:bg-blue-800 motion-safe:active:scale-95">Simpan profil</button>
+                    <button class="rounded-xl bg-[#1860C3] px-5 py-3 font-semibold text-white transition hover:bg-blue-800 motion-safe:active:scale-95">Simpan profil</button>
                 </div>
             </section>
         </form>

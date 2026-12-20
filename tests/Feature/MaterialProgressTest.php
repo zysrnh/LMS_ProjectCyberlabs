@@ -94,9 +94,9 @@ class MaterialProgressTest extends TestCase
         $lesson->update(['quiz_access' => 'teacher']);
         $this->get($url)->assertSee('Menunggu guru membuka kuis')->assertDontSee('Kirim jawaban kuis');
         $this->post($url.'/kuis', ['version' => $lesson->quizVersion(), 'answers' => $answers])->assertForbidden();
-        $this->patch('/admin/materi/'.$lesson->id.'/buka-kuis')->assertRedirect();
+        $this->patch('/admin/materi/'.$lesson->id.'/buka-kuis', ['action' => 'open'])->assertRedirect();
         $this->get($url)->assertSee('Kirim jawaban kuis');
-        $this->patch('/admin/materi/'.$lesson->id.'/buka-kuis')->assertRedirect();
+        $this->patch('/admin/materi/'.$lesson->id.'/buka-kuis', ['action' => 'close'])->assertRedirect();
         $this->get($url)->assertSee('Menunggu guru membuka kuis');
         $lesson->update(['kelas_id' => $other->id]);
         $this->get($url)->assertNotFound();

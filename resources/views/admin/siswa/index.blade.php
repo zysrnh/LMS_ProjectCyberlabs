@@ -18,7 +18,7 @@
                     <button
                         type="button"
                         @click="showAddModal = true"
-                        class="ui-primary inline-flex h-11 items-center gap-2 rounded-xl bg-[#1860C3] px-4 text-[13px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow-sm"
+                        class="inline-flex h-11 items-center gap-2 rounded-xl bg-[#1860C3] px-4 text-[13px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow-sm"
                     >
                         + Tambah siswa
                     </button>

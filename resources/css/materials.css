@@ -265,3 +265,78 @@ html:has(.pdf-room[open]) { overflow:hidden; }
 @media (prefers-reduced-motion: reduce) {
     .quiz-access-option { transition: none; }
 }
+
+.student-reading-page {
+    width: min(100%, 1080px);
+    margin-inline: auto;
+    display: grid;
+    gap: 16px;
+}
+.reading-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+.reading-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    color: #1860c3;
+    font-weight: 600;
+    transition: color .18s, transform .18s;
+}
+.reading-back:hover { color: #123d80; transform: translateX(-2px); }
+.reading-context {
+    border-radius: 999px;
+    background: #e5eef9;
+    color: #36577e;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.student-reading-page .material-reading-card {
+    padding: clamp(16px, 2.4vw, 28px);
+    border-radius: 20px;
+    min-width: 0;
+}
+.student-reading-page .material-reading-header {
+    gap: clamp(16px, 3vw, 28px);
+    padding: clamp(14px, 2vw, 22px);
+    background: linear-gradient(115deg, #e6f0fc, #f4f8fd);
+}
+.student-reading-page .reading-cover { padding: 10px; background: #d8e7f8; }
+.student-reading-page .reading-cover .bound-book { width: clamp(76px, 10vw, 118px); }
+.reading-subject { color: #185bb3; font-size: 13px; font-weight: 700; }
+.reading-chapter { color: #506584; font-size: 13px; margin-top: 3px; }
+.reading-title { color: #192957; font-size: clamp(24px, 3vw, 36px); line-height: 1.17; font-weight: 750; margin-top: 8px; }
+.reading-intro { color: #526581; margin-top: 8px; font-size: 14px; line-height: 1.55; }
+.reading-content { display: grid; gap: 16px; margin-top: 22px; min-width: 0; }
+.reading-text h2 { font-weight: 700; font-size: 16px; margin-bottom: 6px; color: #192957; }
+.reading-text p { max-width: 75ch; color: #34465d; line-height: 1.75; font-size: 15px; }
+.reading-download { color: #1860c3; font-size: 13px; font-weight: 600; width: fit-content; overflow-wrap: anywhere; }
+.reading-download:hover { text-decoration: underline; }
+.reading-actions { margin-top: 20px; padding-top: 16px; border-top: 1px solid #e1eaf6; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.reading-actions [data-reading-hint] { flex-basis: 100%; margin-top: 0; }
+.student-reading-page .reading-quiz-status { background: #f8faff; gap: 12px; }
+.student-reading-page .reading-quiz-status .lesson-btn { flex: none; }
+@media (max-width: 640px) {
+    .student-reading-page { gap: 10px; }
+    .reading-context { font-size: 11px; padding: 4px 8px; }
+    .student-reading-page .material-reading-card, .student-reading-page .reading-quiz-status { padding: 14px; border-radius: 16px; }
+    .student-reading-page .material-reading-header { gap: 12px; padding: 12px; align-items: flex-start; }
+    .student-reading-page .reading-cover { padding: 5px; }
+    .student-reading-page .reading-cover .bound-book { width: 54px; }
+    .reading-title { font-size: 21px; margin-top: 5px; }
+    .reading-subject, .reading-chapter { font-size: 11px; }
+    .reading-intro { font-size: 13px; margin-top: 5px; }
+    .reading-content { margin-top: 16px; gap: 12px; }
+    .reading-text p { font-size: 14px; line-height: 1.65; }
+    .student-reading-page .pdf-attachment { display: grid; grid-template-columns: auto minmax(0, 1fr); padding: 12px; gap: 10px; }
+    .student-reading-page .pdf-attachment-name { min-width: 0; overflow-wrap: anywhere; }
+    .student-reading-page .pdf-attachment > .lesson-btn { grid-column: 1 / -1; width: 100%; }
+    .reading-actions > .lesson-btn, .student-reading-page .reading-quiz-status > .lesson-btn { width: 100%; justify-content: center; }
+    .student-reading-page .reading-quiz-status { align-items: flex-start; gap: 10px; }
+    .student-reading-page .reading-quiz-status > .min-w-0 { flex: 1; }
+}

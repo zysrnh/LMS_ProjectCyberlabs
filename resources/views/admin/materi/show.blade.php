@@ -68,12 +68,12 @@
                 <div>
                     <p class="quiz-eyebrow">Kuis materi · {{ count($item->quiz) }} soal</p>
                     <h2 class="text-lg font-bold">{{ $item->quiz_access === 'teacher' ? ($item->quiz_released_at ? 'Kuis sudah dibuka' : 'Kuis menunggu guru') : 'Terbuka setelah materi selesai' }}</h2>
-                    <p class="text-sm text-slate-600">{{ $item->quiz_access === 'teacher' ? 'Pengaturan berlaku untuk seluruh kelas. Siswa tetap perlu menandai materi selesai.' : 'Siswa dapat mengerjakan kuis setelah menandai materi selesai.' }}</p>
+                    <p class="text-sm text-slate-600">{{ $item->quiz_access === 'teacher' ? 'Pengaturan berlaku untuk seluruh kelas. Siswa tetap perlu menandai materi selesai.' : 'Kuis otomatis tersedia setelah siswa selesai membaca. Buka untuk kelas agar akses selanjutnya bisa diatur guru.' }}</p>
                 </div>
-                @if($item->quiz_access === 'teacher' && !auth()->user()->isPengawas())
+                @if(!auth()->user()->isPengawas())
                     <form method="post" action="{{ route('admin.materi.quiz.release', $item) }}">
                         @csrf @method('PATCH')
-                        <button class="lesson-btn {{ $item->quiz_released_at ? '' : 'primary' }}">{{ $item->quiz_released_at ? 'Kunci kembali' : 'Buka kuis untuk kelas' }}</button>
+                        <button name="action" value="{{ $item->quiz_access === 'teacher' && $item->quiz_released_at ? 'close' : 'open' }}" class="lesson-btn {{ $item->quiz_access === 'teacher' && $item->quiz_released_at ? '' : 'primary' }}">{{ $item->quiz_access === 'teacher' && $item->quiz_released_at ? 'Kunci kembali' : 'Buka kuis untuk kelas' }}</button>
                     </form>
                 @endif
             </section>

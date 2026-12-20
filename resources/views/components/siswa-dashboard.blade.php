@@ -274,7 +274,7 @@
                     @csrf
                     <button
                         type="submit"
-                        class="ui-primary rounded-full bg-[#1860C3] px-4 py-1 text-[11.5px] font-medium text-white transition hover:bg-[#3D80CB]"
+                        class="rounded-full bg-[#1860C3] px-4 py-1 text-[11.5px] font-medium text-white transition hover:bg-[#3D80CB]"
                     >
                         {{ session('student_pin_id') ? 'Keluar' : 'Ganti identitas' }}
                     </button>
