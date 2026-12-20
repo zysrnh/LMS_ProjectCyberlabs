@@ -6,18 +6,9 @@
                 <h1 class="text-2xl font-bold">Absensi</h1>
                 <p class="mt-1 text-sm text-slate-600">Kehadiran harian guru dan siswa.</p>
             </div>
-            @if(auth()->user()->isAdmin())
-                <div class="flex flex-wrap gap-2">
-                    <a class="academic-control" href="{{ route('admin.jadwal.sessions.template') }}">
-                        <x-admin-icon name="calendar" class="h-4 w-4"/> Template jadwal sesi XLSX
-                    </a>
-            @if(($tab === 'guru' || $classId) && $date <= $today)
-                <a class="academic-control" href="{{ route('admin.absensi.template', ['tab' => $tab, 'tanggal' => $date, 'kelas_id' => $tab === 'siswa' ? $classId : null]) }}">
-                    Template status harian XLSX
-                </a>
-            @endif
-                </div>
-            @endif
+            <a class="academic-control" href="{{ route('admin.jadwal.index', ['bulan' => substr($date, 0, 7), 'tanggal' => $date]) }}">
+                <x-admin-icon name="calendar" class="h-4 w-4"/> Jadwal & Kalender
+            </a>
         </header>
         <div class="material-tabs" aria-label="Jenis absensi">
             @foreach(['siswa' => 'Siswa', 'guru' => 'Guru'] as $value => $label)
@@ -77,7 +68,7 @@
                         <p class="text-sm text-slate-600">{{ $date }}</p>
                     </div>
                     @if(auth()->user()->isAdmin())
-                        <a class="academic-control" href="{{ route('admin.jadwal.index') }}#impor-sesi-absensi">Import jadwal sesi</a>
+                        <a class="academic-control" href="{{ route('admin.jadwal.index', ['bulan' => substr($date, 0, 7), 'tanggal' => $date]) }}">Atur jadwal</a>
                     @endif
                 </div>
                 <div class="mt-3 flex flex-wrap gap-2">
@@ -94,29 +85,6 @@
                     <p class="mt-2 text-sm text-slate-600">Belum ada sesi terjadwal untuk kelas dan tanggal ini.</p>
                 @endif
             </section>
-        @endif
-        @if(auth()->user()->isAdmin() && !$session && $date <= $today && ($tab === 'guru' || $classId))
-            <details class="admin-card attendance-import">
-                <summary>
-                    <span class="attendance-import-icon"><x-admin-icon name="ujian"/></span>
-                    <span class="flex-1">Import status absensi XLSX</span>
-                    <x-admin-icon name="down" class="attendance-import-chevron h-4 w-4"/>
-                </summary>
-                <p class="mt-3 text-sm text-slate-600">Gunakan template untuk jenis, tanggal, dan kelas yang sedang dipilih. Status yang sudah tercatat akan diperbarui.</p>
-                <form method="POST" enctype="multipart/form-data" action="{{ route('admin.absensi.import') }}" class="attendance-import-form" x-data="{ filename: '' }">
-                    @csrf
-                    <input type="hidden" name="tab" value="{{ $tab }}">
-                    <input type="hidden" name="tanggal" value="{{ $date }}">
-                    @if($tab === 'siswa')<input type="hidden" name="kelas_id" value="{{ $classId }}">@endif
-                    <label class="attendance-file-picker">
-                        <input class="sr-only" type="file" name="file" accept=".xlsx" required
-                               @change="filename = $el.files[0]?.name ?? ''">
-                        <span class="attendance-file-button">Pilih file</span>
-                        <span class="attendance-file-name" x-text="filename || 'Belum ada file dipilih'">Pilih file XLSX</span>
-                    </label>
-                    <button class="staff-save">Import absensi</button>
-                </form>
-            </details>
         @endif
         <section class="admin-card">
             <div class="mb-4 flex flex-wrap items-center justify-between gap-2">

@@ -9,103 +9,137 @@
         'update' => route('admin.jadwal.sessions.update', $item), 'delete' => route('admin.jadwal.sessions.destroy', $item),
         'attendance' => route('admin.absensi.index', ['tanggal' => $item->scheduled_on->toDateString(), 'kelas_id' => $item->kelas_id, 'tab' => 'siswa', 'sesi_id' => $item->id]),
     ])->values())->all();
-    $calendarData = ['meetings' => $meetings, 'store' => route('admin.jadwal.sessions.store'),
+    $calendarData = ['meetings' => $meetings, 'store' => route('admin.jadwal.sessions.batch'),
         'initialDate' => $selectedDate, 'filterClass' => $sessionClassId,
-        'old' => $errors->any() ? old() : null, 'admin' => auth()->user()->isAdmin()];
+        'old' => $errors->any() ? old() : null];
+    $classOptions = $classes->map(fn ($class) => ['value' => (string) $class->id, 'label' => $class->paket->nama.' · '.$class->nama])->all();
+    $subjectOptions = $subjects->map(fn ($subject) => ['value' => (string) $subject->id, 'label' => $subject->nama])->all();
+    $teacherOptions = $teachers->map(fn ($teacher) => ['value' => (string) $teacher->id, 'label' => $teacher->name])->all();
+    $classFilterOptions = array_merge([['value' => '', 'label' => 'Semua kelas']], $classOptions);
+    $classOptions = array_merge([['value' => '', 'label' => 'Pilih kelas']], $classOptions);
+    $subjectOptions = array_merge([['value' => '', 'label' => 'Pilih mapel']], $subjectOptions);
+    $teacherOptions = array_merge([['value' => '', 'label' => 'Pilih guru']], $teacherOptions);
 @endphp
 <section class="admin-card meeting-calendar" x-data="meetingCalendar(@js($calendarData))">
     <div class="meeting-calendar-toolbar">
         <div>
-            <h1 class="text-xl font-bold">Kalender pertemuan</h1>
-            <p class="text-sm text-slate-600">{{ $month->locale('id')->translatedFormat('F Y') }}</p>
+            <h1>Kalender pertemuan</h1>
+            <p>{{ $month->locale('id')->translatedFormat('F Y') }}</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="meeting-navigation">
             <a class="academic-control" aria-label="Bulan sebelumnya" href="{{ route('admin.jadwal.index', $calendarQuery + ['bulan' => $month->subMonthNoOverflow()->format('Y-m')]) }}"><x-admin-icon name="next" class="h-4 w-4 rotate-180"/></a>
             <a class="academic-control" href="{{ route('admin.jadwal.index', $calendarQuery + ['bulan' => now('Asia/Jakarta')->format('Y-m')]) }}">Hari ini</a>
             <a class="academic-control" aria-label="Bulan berikutnya" href="{{ route('admin.jadwal.index', $calendarQuery + ['bulan' => $month->addMonthNoOverflow()->format('Y-m')]) }}"><x-admin-icon name="next" class="h-4 w-4"/></a>
         </div>
         <form method="GET" action="{{ route('admin.jadwal.index') }}" class="meeting-filter">
             <input type="hidden" name="bulan" value="{{ $month->format('Y-m') }}">
-            <label class="sr-only" for="meeting-class">Filter kelas</label>
-            <select id="meeting-class" name="sesi_kelas" class="overview-input" onchange="this.form.requestSubmit()">
-                <option value="">Semua kelas</option>
-                @foreach($classes as $class)
-                    <option value="{{ $class->id }}" @selected($sessionClassId == $class->id)>{{ $class->paket->nama }} · {{ $class->nama }}</option>
-                @endforeach
-            </select>
+            <x-attendance-select name="sesi_kelas" label="Filter kelas" :options="$classFilterOptions" :value="$sessionClassId ?? ''" :submit="true"/>
             <noscript><button class="academic-control">Tampilkan</button></noscript>
         </form>
     </div>
-    <div class="meeting-month-grid" style="--weeks: {{ count($calendar['days']) / 7 }}">
-        @foreach(['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'] as $label)
-            <div class="meeting-weekday">{{ $label }}</div>
-        @endforeach
-        @foreach($calendar['days'] as $day)
-            @php $daySessions = $calendarSessions->get($day['date'], collect()); @endphp
-            <button type="button" @class(['meeting-day', 'is-outside' => !$day['current'], 'is-today' => $day['today']])
-                    @click="openDay('{{ $day['date'] }}')" aria-label="Pertemuan {{ $day['date'] }}">
-                <span class="meeting-day-number">{{ $day['day'] }}</span>
-                <span class="meeting-day-content">
-                    @foreach($daySessions->take(2) as $item)
-                        <span class="meeting-entry"><strong>{{ substr($item->starts_at, 0, 5) }} · {{ $item->subject->nama }}</strong><span>{{ $item->kelas->paket->nama }} · {{ $item->kelas->nama }}</span></span>
-                    @endforeach
-                    @if($daySessions->count() > 2)<span class="meeting-more">+{{ $daySessions->count() - 2 }} pertemuan</span>@endif
-                    @foreach($day['events']->take(1) as $event)<span class="meeting-agenda">{{ $event->title }}</span>@endforeach
-                </span>
-                <span class="meeting-mobile-count">{{ $daySessions->count() ?: '' }}</span>
-            </button>
-        @endforeach
-    </div>
-    <dialog class="meeting-dialog" x-ref="dialog" @close="editing = null">
-        <div class="meeting-dialog-header">
-            <h2 x-text="dateLabel"></h2>
-            <button type="button" class="academic-control" @click="$refs.dialog.close()" aria-label="Tutup">Tutup</button>
+    <div class="meeting-planner">
+        <div class="meeting-month-grid" style="--weeks: {{ count($calendar['days']) / 7 }}">
+            @foreach(['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'] as $label)
+                <div class="meeting-weekday">{{ $label }}</div>
+            @endforeach
+            @foreach($calendar['days'] as $day)
+                @php $daySessions = $calendarSessions->get($day['date'], collect()); @endphp
+                <button type="button" @class(['meeting-day', 'is-outside' => !$day['current'], 'is-today' => $day['today']])
+                        :class="{ 'is-selected': date === '{{ $day['date'] }}' }"
+                        :aria-pressed="date === '{{ $day['date'] }}'"
+                        @click="selectDay('{{ $day['date'] }}')" aria-label="Pertemuan {{ $day['date'] }}">
+                    <span class="meeting-day-number">{{ $day['day'] }}</span>
+                    <span class="meeting-day-content">
+                        @foreach($daySessions->take(3) as $item)
+                            <span class="meeting-entry meeting-color-{{ $item->kelas_id % 5 }}">
+                                <strong>{{ substr($item->starts_at, 0, 5) }} · {{ $item->subject->nama }}</strong>
+                                <span>{{ $item->kelas->paket->nama }} · {{ $item->kelas->nama }}</span>
+                            </span>
+                        @endforeach
+                        @if($daySessions->count() > 3)<span class="meeting-more">+{{ $daySessions->count() - 3 }} lainnya</span>@endif
+                        @foreach($day['events']->take(1) as $event)<span class="meeting-agenda">{{ $event->title }}</span>@endforeach
+                    </span>
+                    <span class="meeting-mobile-count">{{ $daySessions->count() ?: '' }}</span>
+                </button>
+            @endforeach
         </div>
-        <div class="meeting-dialog-body">
-            <template x-for="item in dayMeetings" :key="item.id">
-                <div class="academic-schedule-row">
-                    <div class="min-w-0 flex-1"><strong x-text="item.title"></strong><p class="text-sm text-slate-600" x-text="item.start + '–' + item.end + ' WIB · ' + item.className + ' · ' + item.teacher"></p></div>
-                    <a class="academic-control" :href="item.attendance">Absensi</a>
-                    <template x-if="admin"><button type="button" class="academic-control" @click="edit(item)">Ubah</button></template>
-                    <template x-if="admin">
-                        <form method="POST" :action="item.delete" @submit="if (!confirm('Hapus pertemuan ini?')) $event.preventDefault()">
-                            @csrf @method('DELETE')
-                            <button class="academic-danger">Hapus</button>
-                        </form>
+        <aside class="meeting-panel" x-ref="panel" aria-label="Jadwal tanggal terpilih">
+            <div class="meeting-panel-heading">
+                <span class="meeting-panel-caption">Jadwal tanggal</span>
+                <h2 x-text="dateLabel"></h2>
+                <p x-text="dayMeetings.length + ' pertemuan'"></p>
+                @if(auth()->user()->isAdmin())
+                    <button type="button" class="meeting-panel-add" x-show="dayMeetings.length" @click="startAdding()">+ Tambah</button>
+                @endif
+            </div>
+            <div class="meeting-panel-content">
+                <div class="meeting-list">
+                    <template x-for="item in dayMeetings" :key="item.id">
+                        <article class="meeting-list-item" :class="'meeting-color-' + (item.classId % 5)">
+                            <strong x-text="item.title"></strong>
+                            <span x-text="item.className"></span>
+                            <span x-text="item.start + '–' + item.end + ' WIB · ' + item.teacher"></span>
+                            <div class="meeting-item-actions">
+                                <a :href="item.attendance">Absensi</a>
+                                @if(auth()->user()->isAdmin())
+                                    <button type="button" @click="edit(item)">Ubah</button>
+                                    <button type="button" @click="confirmDelete = item.id">Hapus</button>
+                                    <form x-show="confirmDelete === item.id" x-cloak method="POST" :action="item.delete" class="meeting-delete-confirm">
+                                        @csrf @method('DELETE')
+                                        <span>Hapus pertemuan?</span>
+                                        <button type="submit">Ya, hapus</button>
+                                        <button type="button" @click="confirmDelete = null">Batal</button>
+                                    </form>
+                                @endif
+                            </div>
+                        </article>
                     </template>
+                    <p class="meeting-empty" x-show="!dayMeetings.length">Belum ada pertemuan pada tanggal ini.</p>
                 </div>
-            </template>
-            <p class="text-sm text-slate-600" x-show="!dayMeetings.length">Belum ada pertemuan.</p>
-            @if(auth()->user()->isAdmin())
-                <form class="meeting-form" method="POST" :action="editing ? editing.update : store">
-                    @csrf
-                    <input type="hidden" name="_method" :value="editing ? 'PATCH' : 'POST'">
-                    <input type="hidden" name="session_id" :value="editing?.id || ''">
-                    <h3 class="font-semibold sm:col-span-2" x-text="editing ? 'Ubah pertemuan' : 'Tambah pertemuan'"></h3>
-                    <label>Tanggal<input class="overview-input" type="date" name="scheduled_on" x-model="form.date" required></label>
-                    <label>Kelas / Paket
-                        <select class="overview-input" name="kelas_id" x-model="form.classId" required>
-                            <option value="">Pilih kelas</option>
-                            @foreach($classes as $class)<option value="{{ $class->id }}">{{ $class->paket->nama }} · {{ $class->nama }}</option>@endforeach
-                        </select>
-                    </label>
-                    <label>Mata pelajaran
-                        <select class="overview-input" name="mata_pelajaran_id" x-model="form.subjectId" required>
-                            <option value="">Pilih mapel</option>
-                            @foreach($subjects as $subject)<option value="{{ $subject->id }}">{{ $subject->nama }}</option>@endforeach
-                        </select>
-                    </label>
-                    <label>Guru
-                        <select class="overview-input" name="teacher_id" x-model="form.teacherId" required>
-                            <option value="">Pilih guru</option>
-                            @foreach($teachers as $teacher)<option value="{{ $teacher->id }}">{{ $teacher->name }}</option>@endforeach
-                        </select>
-                    </label>
-                    <label>Mulai (WIB)<input class="overview-input" type="time" name="starts_at" x-model="form.start" required></label>
-                    <label>Selesai (WIB)<input class="overview-input" type="time" name="ends_at" x-model="form.end" required></label>
-                    <div class="flex gap-2"><button class="staff-save">Simpan pertemuan</button><button type="button" class="academic-control" x-show="editing" @click="reset()">Batal</button></div>
-                </form>
-            @endif
-        </div>
-    </dialog>
+                @if(auth()->user()->isAdmin())
+                    <form class="meeting-editor" x-ref="editor" method="POST" :action="editing ? editing.update : store">
+                        @csrf
+                        <input type="hidden" name="_method" :value="editing ? 'PATCH' : 'POST'">
+                        <input type="hidden" name="session_id" :value="editing?.id || ''">
+                        <input type="hidden" name="scheduled_on" :value="formDate">
+                        <div class="meeting-editor-heading">
+                            <h3 x-text="editing ? 'Ubah pertemuan' : 'Tambah pertemuan'"></h3>
+                            <button type="button" x-show="editing" @click="reset()">Batal</button>
+                        </div>
+                        <label class="meeting-label" x-show="editing">Tanggal
+                            <input class="meeting-field" type="date" x-model="formDate">
+                        </label>
+                        <template x-for="(row, index) in rows" :key="row.key">
+                            <fieldset class="meeting-editor-row">
+                                <legend x-text="'Mapel ' + (index + 1)"></legend>
+                                <div class="meeting-label">Kelas / Paket
+                                    <x-attendance-select label="Kelas atau paket" :options="$classOptions" model="row.classId"
+                                        name-expression="editing ? 'kelas_id' : 'meetings[' + index + '][kelas_id]'"/>
+                                </div>
+                                <div class="meeting-label">Mata pelajaran
+                                    <x-attendance-select label="Mata pelajaran" :options="$subjectOptions" model="row.subjectId"
+                                        name-expression="editing ? 'mata_pelajaran_id' : 'meetings[' + index + '][mata_pelajaran_id]'"/>
+                                </div>
+                                <div class="meeting-label">Guru
+                                    <x-attendance-select label="Guru" :options="$teacherOptions" model="row.teacherId"
+                                        name-expression="editing ? 'teacher_id' : 'meetings[' + index + '][teacher_id]'"/>
+                                </div>
+                                <div class="meeting-time-fields">
+                                    <label class="meeting-label">Mulai
+                                        <input class="meeting-field" type="time" :name="editing ? 'starts_at' : 'meetings[' + index + '][starts_at]'" x-model="row.start" required>
+                                    </label>
+                                    <label class="meeting-label">Selesai
+                                        <input class="meeting-field" type="time" :name="editing ? 'ends_at' : 'meetings[' + index + '][ends_at]'" x-model="row.end" required>
+                                    </label>
+                                </div>
+                                <button type="button" class="meeting-remove" x-show="!editing && rows.length > 1" @click="removeRow(index)">Hapus baris</button>
+                            </fieldset>
+                        </template>
+                        <button type="button" class="meeting-add" x-show="!editing && rows.length < 50" @click="addRow()">+ Tambah mapel</button>
+                        <button class="staff-save meeting-submit" x-text="editing ? 'Simpan perubahan' : 'Simpan pertemuan'"></button>
+                    </form>
+                @endif
+            </div>
+        </aside>
+    </div>
 </section>

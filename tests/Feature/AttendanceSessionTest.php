@@ -6,6 +6,7 @@ use App\Models\AttendanceSession;
 use App\Models\Kelas;
 use App\Models\MataPelajaran;
 use App\Models\Paket;
+use App\Models\StudentRegistration;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -16,6 +17,55 @@ use Tests\TestCase;
 class AttendanceSessionTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_parallel_meetings_in_different_classes_and_packages_are_allowed(): void
+    {
+        $packageA = Paket::create(['nama' => 'Paket A', 'is_active' => true]);
+        $packageB = Paket::create(['nama' => 'Paket B', 'is_active' => true]);
+        $classA = Kelas::create(['nama' => 'Kelas 1', 'paket_id' => $packageA->id]);
+        $classA2 = Kelas::create(['nama' => 'Kelas 2', 'paket_id' => $packageA->id]);
+        $classB = Kelas::create(['nama' => 'Kelas 7', 'paket_id' => $packageB->id]);
+        $subject = MataPelajaran::create(['nama' => 'Matematika']);
+        $teacher = User::factory()->create(['role' => 'guru']);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $row = ['mata_pelajaran_id' => $subject->id, 'teacher_id' => $teacher->id, 'starts_at' => '07:30', 'ends_at' => '08:30'];
+        $rows = array_map(fn ($class): array => $row + ['kelas_id' => $class->id], [$classA, $classA2, $classB]);
+
+        $this->actingAs($admin)->post(route('admin.jadwal.sessions.batch'), [
+            'scheduled_on' => '2026-12-21', 'meetings' => $rows,
+        ])->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('attendance_sessions', 3);
+        $this->post(route('admin.jadwal.sessions.store'), array_merge($row, [
+            'kelas_id' => $classA->id, 'scheduled_on' => '2026-12-21', 'starts_at' => '08:00', 'ends_at' => '09:00',
+        ]))->assertSessionHasErrors('scheduled_on');
+        $this->assertDatabaseCount('attendance_sessions', 3);
+    }
+
+    public function test_admin_can_save_multiple_subjects_for_one_date_atomically(): void
+    {
+        $package = Paket::create(['nama' => 'Paket A', 'is_active' => true]);
+        $class = Kelas::create(['nama' => 'Kelas 1', 'paket_id' => $package->id]);
+        $math = MataPelajaran::create(['nama' => 'Matematika']);
+        $language = MataPelajaran::create(['nama' => 'Bahasa Indonesia']);
+        $teacher = User::factory()->create(['role' => 'guru']);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $rows = [
+            ['kelas_id' => $class->id, 'mata_pelajaran_id' => $math->id, 'teacher_id' => $teacher->id, 'starts_at' => '07:30', 'ends_at' => '08:30'],
+            ['kelas_id' => $class->id, 'mata_pelajaran_id' => $language->id, 'teacher_id' => $teacher->id, 'starts_at' => '08:30', 'ends_at' => '09:30'],
+        ];
+        $this->actingAs($admin)->post(route('admin.jadwal.sessions.batch'), [
+            'scheduled_on' => '2026-12-21', 'meetings' => $rows,
+        ])->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertDatabaseCount('attendance_sessions', 2);
+        $rows[1]['starts_at'] = '08:00';
+        $this->post(route('admin.jadwal.sessions.batch'), [
+            'scheduled_on' => '2026-12-22', 'meetings' => $rows,
+        ])->assertSessionHasErrors('scheduled_on');
+        $this->assertDatabaseCount('attendance_sessions', 2);
+        $this->get(route('admin.jadwal.index', ['bulan' => '2026-12', 'tanggal' => '2026-12-21']))
+            ->assertOk()->assertSee('Tambah mapel')->assertDontSee('<dialog', false);
+        $this->actingAs($teacher)->post(route('admin.jadwal.sessions.batch'))->assertForbidden();
+    }
 
     public function test_admin_can_manage_meetings_from_calendar(): void
     {
@@ -68,6 +118,10 @@ class AttendanceSessionTest extends TestCase
             $this->post(route('admin.absensi.sessions.store', $session), ['records' => [$student->id => 'hadir']])
                 ->assertSessionHasNoErrors();
             $this->assertDatabaseHas('session_attendances', ['attendance_session_id' => $session->id, 'user_id' => $student->id, 'status' => 'hadir']);
+            $entry = StudentRegistration::create(['name' => $student->name, 'kelas_id' => $class->id, 'profile' => []]);
+            $entry->forceFill(['student_id' => $student->id, 'pin_hash' => bcrypt('123456')])->save();
+            $this->withSession(['student_pin_id' => $student->id, 'siswa_id' => $student->id, 'student_pin_version' => $entry->pinVersion()])
+                ->get(route('student.attendance'))->assertOk()->assertSee('Absensi pertemuan')->assertSee('Matematika');
             $book->disconnectWorksheets();
         } finally {
             unlink($path);

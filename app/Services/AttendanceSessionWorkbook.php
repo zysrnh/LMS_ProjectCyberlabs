@@ -151,7 +151,6 @@ class AttendanceSessionWorkbook
 
         DB::transaction(function () use ($rows): void {
             Kelas::orderBy('id')->lockForUpdate()->get(['id']);
-            User::where('role', 'guru')->orderBy('id')->lockForUpdate()->get(['id']);
             $dates = array_unique(array_column($rows, 'scheduled_on'));
             $existing = AttendanceSession::whereIn('scheduled_on', $dates)->get();
             $combined = [];
@@ -165,12 +164,12 @@ class AttendanceSessionWorkbook
                 $start = substr($row['starts_at'], 0, 5);
                 $end = substr($row['ends_at'], 0, 5);
                 foreach ($byDate[$row['scheduled_on']] ?? [] as $other) {
-                    if (($row['kelas_id'] == $other['kelas_id'] || $row['teacher_id'] == $other['teacher_id'])
+                    if ($row['kelas_id'] == $other['kelas_id']
                         && $start < $other['end'] && $end > $other['start']) {
                         throw ValidationException::withMessages(['file' => 'Jadwal bentrok pada '.$row['scheduled_on'].' pukul '.$start.'.']);
                     }
                 }
-                $byDate[$row['scheduled_on']][] = ['kelas_id' => $row['kelas_id'], 'teacher_id' => $row['teacher_id'], 'start' => $start, 'end' => $end];
+                $byDate[$row['scheduled_on']][] = ['kelas_id' => $row['kelas_id'], 'start' => $start, 'end' => $end];
             }
             foreach ($rows as $row) {
                 AttendanceSession::updateOrCreate([

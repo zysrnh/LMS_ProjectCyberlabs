@@ -23,11 +23,11 @@
             <section class="admin-card flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2>Absensi</h2>
-                    <p class="mt-1 text-sm text-slate-600">Kelola kehadiran dan unduh template hari ini.</p>
+                    <p class="mt-1 text-sm text-slate-600">Kelola kehadiran dan jadwal pertemuan.</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <a class="academic-control" href="{{ route('admin.absensi.index') }}">Kelola absensi</a>
-                    <a class="academic-control" href="{{ route('admin.absensi.template') }}">Unduh template absensi XLSX</a>
+                    <a class="academic-control" href="{{ route('admin.jadwal.index') }}">Jadwal & Kalender</a>
                 </div>
             </section>
             @php $open = \App\Models\ExamAccess::isOpen(); @endphp

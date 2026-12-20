@@ -1,7 +1,10 @@
-@props(['name', 'label', 'options', 'value' => '', 'submit' => false])
+@props(['name' => '', 'label', 'options', 'value' => '', 'submit' => false, 'model' => null, 'nameExpression' => null])
 <div class="attendance-select" x-data="attendanceSelect(@js($options), @js((string) $value), @js($submit))"
-     @click.outside="close()" @focusout="if (!$el.contains($event.relatedTarget)) close()">
-    <select name="{{ $name }}" aria-label="{{ $label }}" class="overview-input" x-show="false"
+     @if($model) x-modelable="selected" x-model="{{ $model }}" @endif
+     @click.outside="close()" @focusout="if (!$el.contains($event.relatedTarget)) close()"
+     @resize.window="if (open) positionMenu()" @scroll.window.capture="if (open && !$event.target.closest?.('[role=listbox]')) positionMenu()">
+    <select @if($nameExpression) :name="{{ $nameExpression }}" @else name="{{ $name }}" @endif
+            aria-label="{{ $label }}" class="overview-input" x-show="false" x-effect="$el.value = selected"
             @if($submit) onchange="this.form.requestSubmit()" @endif>
         @foreach($options as $option)
             <option value="{{ $option['value'] }}" @selected((string) $value === (string) $option['value'])>{{ $option['label'] }}</option>
@@ -15,16 +18,18 @@
             <span class="attendance-select-value" x-text="currentLabel"></span>
             <x-admin-icon name="down" class="attendance-select-chevron h-4 w-4"/>
         </button>
-        <div class="attendance-select-menu" :class="{ 'opens-up': opensUp }" x-show="open" :id="id + '-list'" role="listbox"
-             aria-label="{{ $label }}" @mousedown.prevent>
-            <template x-for="(option, index) in options" :key="option.value">
-                <div role="option" :id="id + '-option-' + index" :aria-selected="option.value === selected"
-                     :class="{ 'is-active': active === index, 'is-selected': option.value === selected }"
-                     @mouseenter="active = index" @click="choose(index)">
-                    <span x-text="option.label"></span>
-                    <span aria-hidden="true" x-show="option.value === selected">✓</span>
-                </div>
-            </template>
-        </div>
+        <template x-teleport="body">
+            <div class="attendance-select-menu is-viewport" x-show="open" :style="menuStyle" :id="id + '-list'" role="listbox"
+                 aria-label="{{ $label }}" @mousedown.prevent>
+                <template x-for="(option, index) in options" :key="option.value">
+                    <div role="option" :id="id + '-option-' + index" :aria-selected="option.value === selected"
+                         :class="{ 'is-active': active === index, 'is-selected': option.value === selected }"
+                         @mouseenter="active = index" @click="choose(index)">
+                        <span x-text="option.label"></span>
+                        <span aria-hidden="true" x-show="option.value === selected">✓</span>
+                    </div>
+                </template>
+            </div>
+        </template>
     </div>
 </div>

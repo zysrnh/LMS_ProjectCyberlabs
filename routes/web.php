@@ -132,6 +132,7 @@ Route::middleware(['auth', 'role:superadmin,admin'])
         Route::get('/jadwal/template-sesi-absensi', [AcademicScheduleController::class, 'sessionTemplate'])->name('jadwal.sessions.template');
         Route::post('/jadwal/import-sesi-absensi', [AcademicScheduleController::class, 'importSessions'])->name('jadwal.sessions.import');
         Route::post('/jadwal/pertemuan', [AcademicScheduleController::class, 'saveSession'])->name('jadwal.sessions.store');
+        Route::post('/jadwal/pertemuan/batch', [AcademicScheduleController::class, 'storeSessions'])->name('jadwal.sessions.batch');
         Route::patch('/jadwal/pertemuan/{session}', [AcademicScheduleController::class, 'saveSession'])->name('jadwal.sessions.update');
         Route::delete('/jadwal/pertemuan/{session}', [AcademicScheduleController::class, 'destroySession'])->name('jadwal.sessions.destroy');
         Route::post('/jadwal/import', [AcademicScheduleController::class, 'import'])->name('jadwal.import');

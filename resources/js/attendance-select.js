@@ -4,6 +4,7 @@ export default function attendanceSelect(options, value, submit) {
         selected: value,
         open: false,
         opensUp: false,
+        menuStyle: {},
         active: 0,
         id: '',
         init() {
@@ -14,10 +15,21 @@ export default function attendanceSelect(options, value, submit) {
         },
         show() {
             this.active = Math.max(0, this.options.findIndex(option => option.value === this.selected));
+            this.positionMenu();
+            this.open = true;
+        },
+        positionMenu() {
             const rect = this.$refs.trigger.getBoundingClientRect();
             const menuHeight = Math.min(240, this.options.length * 38 + 12);
             this.opensUp = window.innerHeight - rect.bottom < menuHeight + 8 && rect.top > window.innerHeight - rect.bottom;
-            this.open = true;
+            const available = this.opensUp ? rect.top - 8 : window.innerHeight - rect.bottom - 8;
+            this.menuStyle = {
+                left: Math.max(4, Math.min(rect.left, window.innerWidth - rect.width - 4)) + 'px',
+                width: Math.min(rect.width, window.innerWidth - 8) + 'px',
+                top: this.opensUp ? 'auto' : rect.bottom + 6 + 'px',
+                bottom: this.opensUp ? window.innerHeight - rect.top + 6 + 'px' : 'auto',
+                maxHeight: Math.max(40, Math.min(240, available)) + 'px',
+            };
         },
         close() {
             this.open = false;
@@ -55,7 +67,7 @@ export default function attendanceSelect(options, value, submit) {
             }
         },
         scrollActive() {
-            this.$nextTick(() => this.$root.querySelector('#' + this.id + '-option-' + this.active)?.scrollIntoView({ block: 'nearest' }));
+            this.$nextTick(() => document.getElementById(this.id + '-option-' + this.active)?.scrollIntoView({ block: 'nearest' }));
         },
     };
 }

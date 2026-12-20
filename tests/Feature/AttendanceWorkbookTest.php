@@ -23,9 +23,9 @@ class AttendanceWorkbookTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $date = now('Asia/Jakarta')->toDateString();
         $filters = ['tab' => 'siswa', 'tanggal' => $date, 'kelas_id' => $class->id];
-        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->assertSee('Unduh template absensi XLSX');
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->assertSee('Jadwal & Kalender');
         $this->get(route('admin.absensi.index', $filters))->assertOk()
-            ->assertSee('Template jadwal sesi XLSX')->assertSee('Template status harian XLSX');
+            ->assertSee('Jadwal & Kalender')->assertDontSee('Import status absensi XLSX');
         $response = $this->get(route('admin.absensi.template', $filters))->assertOk()->assertDownload();
         $path = tempnam(sys_get_temp_dir(), 'csbi');
         try {

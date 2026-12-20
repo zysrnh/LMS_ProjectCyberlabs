@@ -33,19 +33,10 @@ class AcademicScheduleController extends Controller
         $classes = $this->data->classes()->with('paket')->orderBy('paket_id')->orderBy('nama')->get();
         $subjects = MataPelajaran::orderBy('nama')->get();
         $teachers = $this->data->teachers()->orderBy('name')->get();
-        $classId = $request->integer('kelas_id');
-        $query = $this->scheduleQuery($request);
-        $entries = $query->when($classId, fn ($builder) => $builder->where('kelas_id', $classId))
-            ->with(['kelas.paket', 'subject', 'teacher'])->orderBy('day')->orderBy('starts_at')->get();
-        $editing = null;
-        if ($request->user()->isAdmin() && $request->integer('ubah')) {
-            $editing = AcademicSchedule::findOrFail($request->integer('ubah'));
-        }
         $calendar = $this->calendar->month($request);
         $calendarFilters = $request->validate([
             'tanggal' => ['nullable', 'date_format:Y-m-d'],
             'sesi_kelas' => ['nullable', 'integer'],
-            'ubah_sesi' => ['nullable', 'integer'],
         ]);
         $selectedDate = $calendarFilters['tanggal'] ?? ($calendar['month']->isCurrentMonth()
             ? now('Asia/Jakarta')->toDateString() : $calendar['month']->toDateString());
@@ -59,13 +50,7 @@ class AcademicScheduleController extends Controller
             ->when($sessionClassId, fn ($query) => $query->where('kelas_id', $sessionClassId))
             ->whereBetween('scheduled_on', [$firstDate, $lastDate])
             ->with(['kelas.paket', 'subject', 'teacher'])->orderBy('starts_at')->get()->groupBy(fn ($session) => $session->scheduled_on->toDateString());
-        $editingSession = isset($calendarFilters['ubah_sesi']) && $request->user()->isAdmin()
-            ? AttendanceSession::whereIn('kelas_id', $this->data->classes()->select('id'))->findOrFail($calendarFilters['ubah_sesi']) : null;
-        $sessions = AttendanceSession::whereIn('kelas_id', $this->data->classes()->select('id'))
-            ->with(['kelas.paket', 'subject', 'teacher'])->orderByDesc('scheduled_on')
-            ->orderBy('starts_at')->paginate(15, ['*'], 'sesi')->withQueryString();
-
-        return view('admin.jadwal.index', compact('classes', 'subjects', 'teachers', 'classId', 'entries', 'editing', 'calendar', 'sessions', 'selectedDate', 'sessionClassId', 'calendarSessions', 'editingSession'));
+        return view('admin.jadwal.index', compact('classes', 'subjects', 'teachers', 'calendar', 'selectedDate', 'sessionClassId', 'calendarSessions'));
     }
 
     public function saveSession(Request $request, ?AttendanceSession $session = null): RedirectResponse
@@ -78,37 +63,72 @@ class AcademicScheduleController extends Controller
             'starts_at' => ['required', 'date_format:H:i'],
             'ends_at' => ['required', 'date_format:H:i', 'after:starts_at'],
         ]);
-        DB::transaction(function () use ($data, $session): void {
-            \App\Models\Kelas::orderBy('id')->lockForUpdate()->get(['id']);
-            \App\Models\User::where('role', 'guru')->orderBy('id')->lockForUpdate()->get(['id']);
-            if ($session) {
-                abort_if($session->records()->exists() && (
-                    $session->kelas_id != $data['kelas_id'] || $session->scheduled_on->toDateString() !== $data['scheduled_on']
-                ), 422, 'Sesi yang sudah memiliki absensi tidak dapat dipindahkan ke kelas atau tanggal lain.');
-            }
-            $conflict = AttendanceSession::where('scheduled_on', $data['scheduled_on'])
-                ->when($session, fn ($query) => $query->whereKeyNot($session->id))
-                ->where(fn ($query) => $query->where('kelas_id', $data['kelas_id'])->orWhere('teacher_id', $data['teacher_id']))
-                ->whereRaw('substr(starts_at, 1, 5) < ?', [$data['ends_at']])
-                ->whereRaw('substr(ends_at, 1, 5) > ?', [$data['starts_at']])->exists();
-            if ($conflict) {
-                throw ValidationException::withMessages(['scheduled_on' => 'Kelas atau guru sudah memiliki sesi pada jam tersebut.']);
-            }
-            if ($session) {
-                $session->update($data);
-            } else {
-                AttendanceSession::create($data);
-            }
-        });
+        $this->persistSessions([$data], $session);
 
         return to_route('admin.jadwal.index', ['bulan' => substr($data['scheduled_on'], 0, 7), 'tanggal' => $data['scheduled_on']])
             ->with('status', 'Jadwal pertemuan berhasil disimpan.');
     }
 
+    public function storeSessions(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'scheduled_on' => ['required', 'date_format:Y-m-d'],
+            'meetings' => ['required', 'array', 'min:1', 'max:50'],
+            'meetings.*' => ['required', 'array'],
+            'meetings.*.kelas_id' => ['required', 'integer', Rule::exists('kelas', 'id')],
+            'meetings.*.mata_pelajaran_id' => ['required', 'integer', Rule::exists('mata_pelajaran', 'id')],
+            'meetings.*.teacher_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', 'guru')],
+            'meetings.*.starts_at' => ['required', 'date_format:H:i'],
+            'meetings.*.ends_at' => ['required', 'date_format:H:i', 'after:meetings.*.starts_at'],
+        ]);
+        $meetings = array_map(fn (array $meeting): array => ['scheduled_on' => $data['scheduled_on']] + $meeting, $data['meetings']);
+        foreach ($meetings as $meeting) {
+            if ($meeting['ends_at'] <= $meeting['starts_at']) {
+                throw ValidationException::withMessages(['meetings' => 'Jam selesai harus setelah jam mulai.']);
+            }
+        }
+        $this->persistSessions($meetings);
+
+        return to_route('admin.jadwal.index', ['bulan' => substr($data['scheduled_on'], 0, 7), 'tanggal' => $data['scheduled_on']])
+            ->with('status', count($meetings).' pertemuan berhasil disimpan.');
+    }
+
+    private function persistSessions(array $meetings, ?AttendanceSession $session = null): void
+    {
+        DB::transaction(function () use ($meetings, $session): void {
+            \App\Models\Kelas::orderBy('id')->lockForUpdate()->get(['id']);
+            foreach ($meetings as $index => $data) {
+                if ($session && $session->records()->exists() && (
+                    $session->kelas_id != $data['kelas_id'] || $session->scheduled_on->toDateString() !== $data['scheduled_on']
+                    || $session->mata_pelajaran_id != $data['mata_pelajaran_id']
+                )) {
+                    throw ValidationException::withMessages(['scheduled_on' => 'Kelas, tanggal, dan mapel sesi yang sudah memiliki absensi tidak dapat diubah.']);
+                }
+                $conflict = AttendanceSession::where('scheduled_on', $data['scheduled_on'])
+                    ->when($session, fn ($query) => $query->whereKeyNot($session->id))
+                    ->where('kelas_id', $data['kelas_id'])
+                    ->whereRaw('substr(starts_at, 1, 5) < ?', [$data['ends_at']])
+                    ->whereRaw('substr(ends_at, 1, 5) > ?', [$data['starts_at']])->exists();
+                if ($conflict) {
+                    $prefix = count($meetings) > 1 ? 'Mapel '.($index + 1).': ' : '';
+                    throw ValidationException::withMessages(['scheduled_on' => $prefix.'Kelas ini sudah memiliki sesi pada jam tersebut.']);
+                }
+                if ($session) {
+                    $session->update($data);
+                } else {
+                    AttendanceSession::create($data);
+                }
+            }
+        });
+    }
+
     public function destroySession(AttendanceSession $session): RedirectResponse
     {
-        abort_if($session->records()->exists(), 422, 'Sesi yang sudah memiliki absensi tidak dapat dihapus.');
         $date = $session->scheduled_on->toDateString();
+        if ($session->records()->exists()) {
+            return to_route('admin.jadwal.index', ['bulan' => substr($date, 0, 7), 'tanggal' => $date])
+                ->withErrors(['sesi' => 'Pertemuan yang sudah memiliki absensi tidak dapat dihapus.']);
+        }
         $session->delete();
 
         return to_route('admin.jadwal.index', ['bulan' => substr($date, 0, 7), 'tanggal' => $date])

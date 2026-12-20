@@ -35,7 +35,6 @@ class AcademicScheduleService
     {
         DB::transaction(function () use ($rows, $editing, $replace): void {
             Kelas::orderBy('id')->lockForUpdate()->get(['id']);
-            User::where('role', 'guru')->orderBy('id')->lockForUpdate()->get(['id']);
             $existing = AcademicSchedule::query()->get()->keyBy('id');
             if ($editing) {
                 $existing->forget($editing->id);
@@ -63,12 +62,12 @@ class AcademicScheduleService
                 $start = substr($row['starts_at'], 0, 5);
                 $end = substr($row['ends_at'], 0, 5);
                 foreach ($byDay[$row['day']] ?? [] as $other) {
-                    if (($row['kelas_id'] == $other['kelas_id'] || $row['teacher_id'] == $other['teacher_id'])
+                    if ($row['kelas_id'] == $other['kelas_id']
                         && $start < $other['end'] && $end > $other['start']) {
-                        throw ValidationException::withMessages(['jadwal' => 'Bentrok jadwal pada '.AcademicSchedule::DAYS[$row['day']].' jam '.$start.'–'.$end.'. Periksa kelas dan guru.']);
+                        throw ValidationException::withMessages(['jadwal' => 'Bentrok jadwal kelas pada '.AcademicSchedule::DAYS[$row['day']].' jam '.$start.'–'.$end.'.']);
                     }
                 }
-                $byDay[$row['day']][] = ['kelas_id' => $row['kelas_id'], 'teacher_id' => $row['teacher_id'], 'start' => $start, 'end' => $end];
+                $byDay[$row['day']][] = ['kelas_id' => $row['kelas_id'], 'start' => $start, 'end' => $end];
             }
             foreach ($pending as $row) {
                 if ($editing) {
