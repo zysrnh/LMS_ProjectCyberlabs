@@ -73,7 +73,7 @@ html:has(.student-shell), .student-shell * { scrollbar-width: none; }
 html:has(.student-shell)::-webkit-scrollbar, .student-shell *::-webkit-scrollbar { display: none; }
 .student-toolbar {
     position: fixed; z-index: 35; inset: auto 0 0; background: white;
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px;
     border-top: 1px solid #e0ebf7; box-shadow: 0 -6px 24px #15356a09;
     padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
 }
@@ -83,4 +83,40 @@ html:has(.student-shell)::-webkit-scrollbar, .student-shell *::-webkit-scrollbar
 }
 @media (prefers-reduced-motion: reduce) {
     .student-shell * { animation: none !important; transition: none !important; }
+}
+
+.csbi-toast {
+    position: fixed;
+    z-index: 100;
+    top: calc(16px + env(safe-area-inset-top));
+    right: 16px;
+    width: min(360px, calc(100% - 32px));
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 10px 14px 16px;
+    border: 1px solid #d5e6f4;
+    border-radius: 18px;
+    background: white;
+    box-shadow: 0 10px 34px rgb(21 53 106 / .13), 0 2px 6px rgb(21 53 106 / .05);
+    font-size: 14px;
+    line-height: 1.4;
+}
+.csbi-toast .toast-symbol {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    color: #087e70;
+    background: #dcf8f1;
+    border-radius: 14px;
+}
+.csbi-toast.is-info .toast-symbol { color: #1860c3; background: #eaf3ff; }
+@media (min-width: 768px) {
+    .csbi-toast { top: 24px; right: 24px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .toast-motion { transition: transform .23s ease-out, opacity .2s ease-out; }
+    .toast-hidden { transform: translateY(-12px) scale(.98); opacity: 0; }
 }

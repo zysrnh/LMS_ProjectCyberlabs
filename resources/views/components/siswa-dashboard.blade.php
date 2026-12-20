@@ -6,11 +6,16 @@
         ['ujian.mapel', 'Ujian', $examsOpen ? 'ujian' : 'lock'],
         ['ujian.nilai', 'Nilai', 'hasil'],
     ];
+    $hasProfile = session('student_pin_id') === $siswa->id;
+    if ($hasProfile) {
+        $navItems[] = ['student.profile', 'Profil', 'guru'];
+    }
     $examPage = request()->routeIs('ujian.mapel');
     $today = now('Asia/Jakarta')->locale('id');
     $monthStart = $today->copy()->startOfMonth();
     $daysInMonth = $today->daysInMonth;
     $leadingBlanks = $monthStart->dayOfWeekIso - 1;
+    $hasPhoto = $hasProfile && filled($siswa->registration?->profile['photo_path'] ?? null);
     $initial = strtoupper(mb_substr($siswa->name, 0, 1));
 
     if ($examPage) {
@@ -220,12 +225,17 @@
                     <div class="text-[13px] font-medium text-gray-500">
                         {{ $today->translatedFormat('l, d F Y') }}
                     </div>
-                    <div class="flex min-w-0 items-center gap-2 {{ $examPage ? 'xl:hidden' : '' }}">
+                    <a @if ($hasProfile) href="{{ route('student.profile') }}" aria-label="Profil saya" @endif
+                       class="flex min-w-0 items-center gap-2 rounded-full transition hover:bg-blue-50 {{ $examPage ? 'xl:hidden' : '' }}">
                         <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#EEF5FC] text-[13px] font-semibold text-[#1860C3]">
+                            @if ($hasPhoto)
+                            <img src="{{ route('student.photo') }}" alt="Foto profil" class="h-full w-full rounded-full object-cover">
+                        @else
                             {{ $initial }}
+                        @endif
                         </span>
                         <span class="max-w-[32vw] truncate text-[13px] font-medium text-gray-800">{{ $siswa->name }}</span>
-                    </div>
+                    </a>
                 </div>
 
                 {{ $slot }}
@@ -242,7 +252,11 @@
             {{-- Profile --}}
             <div class="flex flex-col items-center rounded-2xl bg-[#F7F9FC] p-3 text-center">
                 <div class="flex h-11 w-11 items-center justify-center rounded-full bg-[#71A9DB]/25 text-[18px] font-semibold text-[#1860C3]">
-                    {{ $initial }}
+                    @if ($hasPhoto)
+                            <img src="{{ route('student.photo') }}" alt="Foto profil" class="h-full w-full rounded-full object-cover">
+                        @else
+                            {{ $initial }}
+                        @endif
                 </div>
                 <p class="mt-2 text-[14px] font-semibold text-navy-900">{{ $siswa->name }}</p>
                 <p class="text-[11.5px] text-gray-500">

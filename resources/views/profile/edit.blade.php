@@ -56,9 +56,6 @@
                     >
                         Simpan Profil
                     </button>
-                    @if (session('status') === 'profile-updated')
-                        <span class="text-[12.5px] font-medium text-success">Profil tersimpan!</span>
-                    @endif
                 </div>
             </form>
         </div>
@@ -124,9 +121,6 @@
                     >
                         Simpan Password
                     </button>
-                    @if (session('status') === 'password-updated')
-                        <span class="text-[12.5px] font-medium text-success">Password diperbarui!</span>
-                    @endif
                 </div>
             </form>
         </div>

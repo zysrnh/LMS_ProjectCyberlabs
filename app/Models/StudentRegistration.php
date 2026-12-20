@@ -35,6 +35,36 @@ class StudentRegistration extends Model
         return $this->email ?? ($this->profile['notification_email'] ?? null);
     }
 
+    public function hasPinSession(): bool
+    {
+        return $this->pin_hash && session('student_pin_id') === $this->student_id
+            && session('siswa_id') === $this->student_id
+            && hash_equals($this->pinVersion(), (string) session('student_pin_version'));
+    }
+
+    public function profileSummary(): array
+    {
+        $data = $this->profile ?? [];
+        $fields = [
+            'Nama lengkap' => $this->name,
+            'Email' => $this->notificationEmail(),
+            'Nama panggilan' => $data['nickname'] ?? null,
+            'Tempat lahir' => $data['birth_place'] ?? null,
+            'Tanggal lahir' => $data['birth_date'] ?? null,
+            'Jenis kelamin' => $data['gender'] ?? null,
+            'Nomor WhatsApp' => $data['phone'] ?? null,
+            'Alamat' => $data['address'] ?? null,
+        ];
+        $missing = array_keys(array_filter($fields, fn ($value) => blank($value)));
+
+        return [
+            'nickname' => $fields['Nama panggilan'],
+            'total' => count($fields),
+            'filled' => count($fields) - count($missing),
+            'missing' => $missing,
+        ];
+    }
+
     public function pinVersion(): string
     {
         return hash_hmac('sha256', 'student-session:'.$this->id.':'.$this->pin_hash, config('app.key'));

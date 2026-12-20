@@ -4,12 +4,6 @@
         <p class="mt-1 text-[13px] text-gray-500">Untuk guru, admin, superadmin, dan pengawas.</p>
     </div>
 
-    @if (session('status'))
-        <div class="mb-4 rounded-xl border border-[#71A9DB]/40 bg-[#EEF5FC] px-3.5 py-2.5 text-[13px] text-[#1860C3]">
-            {{ session('status') }}
-        </div>
-    @endif
-
     <form method="POST" action="{{ route('login') }}" class="space-y-4" x-data="{ showPassword: false }">
         @csrf
 

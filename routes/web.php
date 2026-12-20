@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\UjianController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiswaUjianController;
 use App\Http\Controllers\StudentAccessController;
+use App\Http\Controllers\StudentProfileController;
 use App\Http\Middleware\EnsureExamsOpen;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,9 @@ Route::prefix('siswa')->name('student.')->controller(StudentAccessController::cl
     });
 });
 
+Route::get('/siswa/profil/foto', [StudentProfileController::class, 'photo'])->name('student.photo');
+Route::get('/siswa/profil', [StudentProfileController::class, 'edit'])->name('student.profile');
+Route::patch('/siswa/profil', [StudentProfileController::class, 'update'])->name('student.profile.update');
 Route::get('/siswa/dashboard', [SiswaUjianController::class, 'dashboard'])->name('student.dashboard');
 Route::post('/ujian/ganti-identitas', [SiswaUjianController::class, 'gantiIdentitas'])->name('ujian.identitas.ganti');
 Route::get('/ujian/nilai', [SiswaUjianController::class, 'nilai'])->name('ujian.nilai');

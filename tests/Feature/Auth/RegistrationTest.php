@@ -161,18 +161,20 @@ class RegistrationTest extends TestCase
     public function test_reset_requires_registered_email_and_invalidates_old_sessions_and_links(): void
     {
         [$entry, $data] = $this->approved();
-        $identity = ['name' => $data['name'], 'email' => $data['email']];
+        $identity = ['name' => $data['name']];
+        $reset = ['email' => strtoupper($data['email'])];
         $this->get('/siswa/masuk')->assertSee('Lupa PIN?');
-        $this->get('/siswa/lupa-pin')->assertOk();
-        $this->post('/siswa/lupa-pin', $identity)->assertSessionHas('status');
+        $this->get('/siswa/lupa-pin')->assertOk()->assertDontSee('name="name"', false)->assertSee('name="email"', false);
+        $this->post('/siswa/lupa-pin', [])->assertSessionHasErrors('email');
+        $this->post('/siswa/lupa-pin', $reset)->assertSessionHas('status');
         Mail::assertNotSent(StudentPinReset::class);
         $this->post('/siswa/aktivasi', ['activation_code' => $data['activation_code']]);
         $this->post('/siswa/pin', ['pin' => '012345', 'pin_confirmation' => '012345']);
         $oldSession = session()->only(['siswa_id', 'student_pin_id', 'student_pin_version']);
-        $this->post('/siswa/lupa-pin', ['email' => 'unknown@example.test'] + $identity)->assertSessionHas('status');
+        $this->post('/siswa/lupa-pin', ['email' => 'unknown@example.test'])->assertSessionHas('status');
         Mail::assertNotSent(StudentPinReset::class);
-        $this->post('/siswa/lupa-pin', $identity)->assertSessionHas('status');
-        $this->post('/siswa/lupa-pin', $identity);
+        $this->post('/siswa/lupa-pin', $reset)->assertSessionHas('status');
+        $this->post('/siswa/lupa-pin', $reset);
         Mail::assertSent(StudentPinReset::class, 1);
         $mail = Mail::sent(StudentPinReset::class)->first();
         $this->assertTrue($mail->hasTo($entry->email));
@@ -189,7 +191,7 @@ class RegistrationTest extends TestCase
         $this->post('/siswa/masuk', ['pin' => '012345'] + $identity)->assertSessionHasErrors('name');
         $this->post('/siswa/masuk', $pin + $identity)->assertRedirect(route('student.dashboard'));
         $this->travel(2)->minutes();
-        $this->post('/siswa/lupa-pin', $identity);
+        $this->post('/siswa/lupa-pin', $reset);
         $url = Mail::sent(StudentPinReset::class)->last()->resetUrl;
         $this->travel(16)->minutes();
         $this->get($url)->assertRedirect(route('student.forgot'));

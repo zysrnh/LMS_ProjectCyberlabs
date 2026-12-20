@@ -151,16 +151,6 @@
             </nav>
         </main>
     </div>
-    @if (session('status'))
-        <div
-            x-data="{ show: true }"
-            x-init="setTimeout(() => show = false, 3000)"
-            x-show="show"
-            x-transition.opacity.duration.150ms
-            class="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-6 z-50 rounded-xl bg-[#1860C3] px-4 py-2.5 text-[14px] font-medium text-white shadow-sm lg:bottom-6"
-        >
-            {{ session('status') }}
-        </div>
-    @endif
+    <x-toast :message="session('status')" :type="session('status') === 'Ujian masih berlangsung' ? 'info' : 'success'"/>
 </body>
 </html>

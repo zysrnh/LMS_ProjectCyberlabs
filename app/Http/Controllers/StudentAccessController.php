@@ -167,22 +167,24 @@ class StudentAccessController extends Controller
     public function sendResetLink(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
         ], [
-            'name.*' => 'Masukkan nama lengkap saat daftar.',
             'email.*' => 'Masukkan alamat email yang valid.',
         ]);
         $email = mb_strtolower(trim($data['email']));
-        $response = to_route('student.forgot')->with('status', 'Jika data cocok dengan akun yang sudah aktif, tautan untuk membuat PIN baru akan masuk ke emailmu. Cek juga folder spam.');
+        $response = to_route('student.forgot')->with('status', 'Jika email ini terdaftar pada akun aktif, tautan untuk membuat PIN baru akan masuk ke emailmu. Cek juga folder spam.');
         $key = 'student:reset:'.hash('sha256', $email);
         if (RateLimiter::tooManyAttempts($key, 1) || RateLimiter::tooManyAttempts($key.':hour', 5)) {
             return $response;
         }
 
-        $entries = $this->candidates($request->string('name')->squish()->toString())
-            ->whereNotNull('pin_hash')->whereNotNull('email_verified_at')->get()
-            ->filter(fn ($entry) => mb_strtolower((string) $entry->notificationEmail()) === $email);
+        // Older registrations store the contact address in the encrypted profile.
+        $entries = StudentRegistration::whereNotNull('pin_hash')->whereNotNull('email_verified_at')
+            ->whereHas('student', fn ($query) => $query->where('role', 'siswa'))
+            ->where(fn ($query) => $query->whereRaw('LOWER(email) = ?', [$email])->orWhereNull('email'))
+            ->cursor()
+            ->filter(fn ($entry) => mb_strtolower((string) $entry->notificationEmail()) === $email)
+            ->take(2)->collect();
         if ($entries->count() !== 1) {
             return $response;
         }
@@ -241,7 +243,7 @@ class StudentAccessController extends Controller
         $request->session()->forget(['siswa_id', 'student_pin_id', 'student_pin_version', 'student_activation']);
         $request->session()->regenerate(true);
 
-        return to_route('student.login')->with('status', 'PIN berhasil diubah. Silakan masuk dengan PIN baru.');
+        return to_route('student.login')->with('success', 'PIN berhasil diubah. Silakan masuk dengan PIN baru.');
     }
 
     private function savePin(Request $request, StudentRegistration $entry): void

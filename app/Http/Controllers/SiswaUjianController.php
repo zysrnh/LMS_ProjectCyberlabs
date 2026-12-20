@@ -77,7 +77,7 @@ class SiswaUjianController extends Controller
         }
 
         $entry = StudentRegistration::where('student_id', $siswa->id)->first();
-        if ($entry && ! $this->hasPinSession($entry)) {
+        if ($entry && ! $entry->hasPinSession()) {
             return to_route($entry->pin_hash ? 'student.login' : 'student.activate')
                 ->withInput(['name' => $entry->name]);
         }
@@ -124,6 +124,7 @@ class SiswaUjianController extends Controller
 
         return view('siswa.dashboard', [
             'siswa' => $siswa,
+            'profileSummary' => $siswa->registration?->profileSummary(),
             'ongoing' => $ongoing,
             'published' => $activity->where('is_published', true)->count(),
             'recent' => $activity->whereNotNull('submitted_at')->take(4),
@@ -487,12 +488,6 @@ class SiswaUjianController extends Controller
         ]);
     }
 
-    private function hasPinSession(StudentRegistration $entry): bool
-    {
-        return $entry->pin_hash && session('student_pin_id') === $entry->student_id
-            && hash_equals($entry->pinVersion(), (string) session('student_pin_version'));
-    }
-
     private function currentSiswa(): ?User
     {
         $siswaId = session('siswa_id');
@@ -501,12 +496,15 @@ class SiswaUjianController extends Controller
         }
 
         $entry = StudentRegistration::where('student_id', $siswaId)->first();
-        if ($entry && ! $this->hasPinSession($entry)) {
+        if ($entry && ! $entry->hasPinSession()) {
             session()->forget(['siswa_id', 'student_pin_id', 'student_pin_version']);
             return null;
         }
 
-        return User::where('id', $siswaId)->where('role', 'siswa')->first();
+        $student = User::where('id', $siswaId)->where('role', 'siswa')->first();
+        $student?->setRelation('registration', $entry);
+
+        return $student;
     }
 
     private function finalizeAttempt(Attempt $attempt): void

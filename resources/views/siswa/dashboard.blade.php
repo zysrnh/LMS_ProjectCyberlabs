@@ -2,16 +2,24 @@
     <div class="space-y-4 text-navy-900">
         <h1 class="text-2xl font-bold tracking-tight">Dashboard Siswa</h1>
         <section class="relative isolate flex items-center overflow-hidden rounded-3xl border border-blue-100 bg-[#e9f3ff] p-5 sm:p-8">
-            <div class="relative z-10 w-full sm:w-3/5">
+            <div class="relative z-10 w-full sm:w-[49%] lg:w-[44%]">
                 <p class="text-sm font-semibold text-[#1860C3]">{{ $siswa->kelas->paket->nama }} · {{ $siswa->kelas->nama }}</p>
-                <h2 class="mt-2 break-words text-2xl font-bold tracking-tight sm:text-3xl">Halo, {{ str($siswa->name)->before(' ') }}!</h2>
-                <p class="mt-2 max-w-xl text-sm leading-relaxed text-slate-600">Pilih materi sesuai kelasmu dan lanjutkan belajar di LMS CSBI.</p>
-                <a class="mt-5 inline-flex min-h-11 items-center gap-3 rounded-xl bg-[#1860C3] px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 motion-safe:active:scale-95"
+                <h2 class="mt-2 break-words text-2xl font-bold tracking-tight sm:text-3xl">Halo, {{ $profileSummary['nickname'] ?? str($siswa->name)->before(' ') }}!</h2>
+                @if (!empty($profileSummary['missing']))
+                    <a href="{{ route('student.profile') }}" class="group mt-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#1860C3] transition hover:text-blue-900">
+                        Lengkapi profil kamu, yuk!
+                        <span class="font-semibold tabular-nums">{{ $profileSummary['filled'] }}/{{ $profileSummary['total'] }}</span>
+                        <x-admin-icon name="next" class="h-4 w-4 transition motion-safe:group-hover:translate-x-0.5"/>
+                    </a>
+                @else
+                    <p class="mt-2 max-w-xl text-sm leading-relaxed text-slate-600">Pilih materi sesuai kelasmu dan lanjutkan belajar di LMS CSBI.</p>
+                @endif
+                <a class="mt-4 flex w-fit min-h-11 items-center gap-3 rounded-xl bg-[#1860C3] px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 motion-safe:active:scale-95"
                    href="{{ rtrim(config('services.lms.url'), '/') }}/#course" target="_blank" rel="noopener">
                     <x-admin-icon name="paket"/> Buka materi di LMS <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
                 </a>
             </div>
-            <img src="{{ asset('images/belajar.webp') }}" alt="" class="absolute bottom-2 right-3 hidden max-h-[95%] w-[40%] object-contain object-right sm:block">
+            <img src="{{ asset('images/dashboard-siswa.webp') }}" alt="" class="absolute right-3 hidden h-[92%] w-[47%] object-contain object-right sm:block lg:w-[55%]">
         </section>
 
         @foreach ($ongoing as $attempt)
