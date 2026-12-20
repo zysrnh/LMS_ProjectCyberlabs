@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\AttendanceController;
+use App\Http\Controllers\Admin\AcademicScheduleController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HasilUjianController;
 use App\Http\Controllers\Admin\MaterialController;
@@ -10,6 +12,7 @@ use App\Http\Controllers\Admin\UjianController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiswaUjianController;
 use App\Http\Controllers\StudentAccessController;
+use App\Http\Controllers\StudentAttendanceController;
 use App\Http\Controllers\StudentMaterialController;
 use App\Http\Controllers\StudentProfileController;
 use App\Http\Middleware\EnsureExamsOpen;
@@ -46,6 +49,7 @@ Route::prefix('siswa/materi')->controller(StudentMaterialController::class)->gro
     Route::post('/{id}/selesai', 'complete')->name('student.materials.complete');
 });
 Route::get('/siswa/dashboard', [SiswaUjianController::class, 'dashboard'])->name('student.dashboard');
+Route::get('/siswa/absensi', [StudentAttendanceController::class, 'index'])->name('student.attendance');
 Route::post('/siswa/ganti-kelas', [StudentAccessController::class, 'switchClass'])->name('student.class.switch');
 Route::post('/ujian/ganti-identitas', [SiswaUjianController::class, 'gantiIdentitas'])->name('ujian.identitas.ganti');
 Route::get('/ujian/nilai', [SiswaUjianController::class, 'nilai'])->name('ujian.nilai');
@@ -81,8 +85,14 @@ Route::middleware(['auth', 'role:superadmin,admin,guru,pengawas'])
     ->name('admin.')
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/absensi', [AttendanceController::class, 'index'])->name('absensi.index');
+        Route::get('/jadwal', [AcademicScheduleController::class, 'index'])->name('jadwal.index');
+        Route::get('/jadwal/export', [AcademicScheduleController::class, 'export'])->name('jadwal.export');
 
         Route::middleware('role:superadmin,admin,guru')->group(function () {
+            Route::post('/absensi', [AttendanceController::class, 'store'])->name('absensi.store');
+            Route::post('/absensi/sesi/{session}', [AttendanceController::class, 'storeSession'])->name('absensi.sessions.store');
+            Route::post('/absensi/guru/catat', [AttendanceController::class, 'check'])->name('absensi.check');
             Route::post('materi/impor-kuis', [MaterialController::class, 'importQuiz'])->name('materi.quiz.import');
             Route::patch('materi/{materi}/buka-kuis', [MaterialController::class, 'releaseQuiz'])->name('materi.quiz.release');
             Route::resource('materi', MaterialController::class)->except(['index', 'show']);
@@ -116,6 +126,20 @@ Route::middleware(['auth', 'role:superadmin,admin'])
     ->name('admin.')
     ->group(function () {
         Route::patch('/akses-ujian', [DashboardController::class, 'updateExamAccess'])->name('exams.access');
+        Route::get('/absensi/template', [AttendanceController::class, 'template'])->name('absensi.template');
+        Route::post('/absensi/import', [AttendanceController::class, 'import'])->name('absensi.import');
+        Route::get('/jadwal/template', [AcademicScheduleController::class, 'template'])->name('jadwal.template');
+        Route::get('/jadwal/template-sesi-absensi', [AcademicScheduleController::class, 'sessionTemplate'])->name('jadwal.sessions.template');
+        Route::post('/jadwal/import-sesi-absensi', [AcademicScheduleController::class, 'importSessions'])->name('jadwal.sessions.import');
+        Route::post('/jadwal/pertemuan', [AcademicScheduleController::class, 'saveSession'])->name('jadwal.sessions.store');
+        Route::patch('/jadwal/pertemuan/{session}', [AcademicScheduleController::class, 'saveSession'])->name('jadwal.sessions.update');
+        Route::delete('/jadwal/pertemuan/{session}', [AcademicScheduleController::class, 'destroySession'])->name('jadwal.sessions.destroy');
+        Route::post('/jadwal/import', [AcademicScheduleController::class, 'import'])->name('jadwal.import');
+        Route::post('/jadwal', [AcademicScheduleController::class, 'save'])->name('jadwal.store');
+        Route::patch('/jadwal/{jadwal}', [AcademicScheduleController::class, 'save'])->name('jadwal.update');
+        Route::delete('/jadwal/{jadwal}', [AcademicScheduleController::class, 'destroy'])->name('jadwal.destroy');
+        Route::post('/agenda-akademik', [AcademicScheduleController::class, 'storeEvent'])->name('agenda.store');
+        Route::delete('/agenda-akademik/{agenda}', [AcademicScheduleController::class, 'destroyEvent'])->name('agenda.destroy');
         Route::get('/akses', [StaffController::class, 'index'])->name('staff.index');
         Route::post('/akses', [StaffController::class, 'store'])->name('staff.store');
         Route::patch('/akses/{staff}', [StaffController::class, 'update'])->name('staff.update');

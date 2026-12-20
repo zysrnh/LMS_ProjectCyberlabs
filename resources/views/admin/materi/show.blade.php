@@ -68,7 +68,7 @@
                 <div>
                     <p class="quiz-eyebrow">Kuis materi · {{ count($item->quiz) }} soal</p>
                     <h2 class="text-lg font-bold">{{ $item->quiz_access === 'teacher' ? ($item->quiz_released_at ? 'Kuis sudah dibuka' : 'Kuis menunggu guru') : 'Terbuka setelah materi selesai' }}</h2>
-                    <p class="text-sm text-slate-600">{{ $item->quiz_access === 'teacher' ? 'Pengaturan berlaku untuk seluruh kelas. Siswa tetap perlu menandai materi selesai.' : 'Kuis otomatis tersedia setelah siswa selesai membaca. Buka untuk kelas agar akses selanjutnya bisa diatur guru.' }}</p>
+                    <p class="text-sm text-slate-600">{{ $item->quiz_access === 'teacher' ? 'Guru dapat membuka kuis untuk seluruh kelas kapan saja. Progres membaca tetap dicatat terpisah.' : 'Kuis otomatis tersedia setelah siswa selesai membaca. Guru juga dapat membukanya untuk seluruh kelas.' }}</p>
                 </div>
                 @if(!auth()->user()->isPengawas())
                     <form method="post" action="{{ route('admin.materi.quiz.release', $item) }}">

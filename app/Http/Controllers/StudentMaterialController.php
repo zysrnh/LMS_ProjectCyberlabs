@@ -71,7 +71,12 @@ class StudentMaterialController implements HasMiddleware
         $unreadPdfs = $progress->completed_at ? [] : $item->unreadPdfFiles($progress);
         $readingFinished = $unreadPdfs === [];
 
-        return view('siswa.material', compact('siswa', 'item', 'progress', 'positions', 'readingFinished', 'unreadPdfs') + ['examsOpen' => ExamAccess::isOpen()]);
+        $unfinished = $siswa->kelas->publishedMaterials()
+            ->whereDoesntHave('progress', fn ($query) => $query->where('user_id', $siswa->id)->whereNotNull('completed_at'))
+            ->with('subject')
+            ->get();
+
+        return view('siswa.material', compact('siswa', 'item', 'progress', 'positions', 'readingFinished', 'unreadPdfs', 'unfinished') + ['examsOpen' => ExamAccess::isOpen()]);
     }
 
     public function quiz(Request $request, int $id): RedirectResponse

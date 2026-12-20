@@ -20,7 +20,7 @@
         @endif
         <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pb-1">
             <div class="min-w-0">
-                <h1 class="break-words text-2xl font-bold tracking-tight sm:text-[27px]">Halo, {{ ($profileSummary['nickname'] ?? null) ?: $siswa->name }}!</h1>
+                <h1 class="break-words text-2xl font-bold tracking-tight sm:text-[27px]">Halo, {{ ($profileSummary['nickname'] ?? null) ?: str($siswa->name)->before(' ') }}!</h1>
                 <p class="mt-1 text-sm text-slate-500">{{ $siswa->kelas->paket->nama }} · {{ $siswa->kelas->nama }}</p>
             </div>
             @if (!empty($profileSummary['missing']))

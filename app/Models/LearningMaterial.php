@@ -19,8 +19,11 @@ class LearningMaterial extends Model
 
     public function quizAvailable(?MaterialProgress $progress): bool
     {
-        return $progress?->completed_at !== null
-            && ($this->quiz_access !== 'teacher' || $this->quiz_released_at !== null);
+        if ($this->quiz_access === 'teacher') {
+            return $this->quiz_released_at !== null;
+        }
+
+        return $progress?->completed_at !== null;
     }
 
     public function pdfReadingFinished(MaterialProgress $progress): bool

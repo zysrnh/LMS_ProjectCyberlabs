@@ -16,7 +16,7 @@
         $user = auth()->user();
         $sections = [
             'Utama' => ['dashboard' => 'Dashboard', 'siswa' => 'Daftar Siswa'],
-            'Akademik' => ['paket' => 'Paket & Kelas', 'materi' => 'Materi', 'ujian' => 'Ujian & Soal', 'hasil' => 'Hasil Ujian'],
+            'Akademik' => ['paket' => 'Paket & Kelas', 'materi' => 'Materi', 'absensi' => 'Absensi', 'jadwal' => 'Jadwal & Kalender', 'ujian' => 'Ujian & Soal', 'hasil' => 'Hasil Ujian'],
         ];
         if ($user->isGuru()) {
             unset($sections['Akademik']['paket']);

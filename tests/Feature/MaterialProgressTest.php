@@ -96,6 +96,12 @@ class MaterialProgressTest extends TestCase
         $this->post($url.'/kuis', ['version' => $lesson->quizVersion(), 'answers' => $answers])->assertForbidden();
         $this->patch('/admin/materi/'.$lesson->id.'/buka-kuis', ['action' => 'open'])->assertRedirect();
         $this->get($url)->assertSee('Kirim jawaban kuis');
+        $progress = $lesson->progress()->first();
+        $completedAt = $progress->completed_at;
+        $progress->update(['completed_at' => null]);
+        $this->get($url)->assertSee('Kirim jawaban kuis');
+        $this->post($url.'/kuis', ['version' => $lesson->quizVersion(), 'answers' => $answers])->assertSessionHasNoErrors();
+        $progress->update(['completed_at' => $completedAt]);
         $this->patch('/admin/materi/'.$lesson->id.'/buka-kuis', ['action' => 'close'])->assertRedirect();
         $this->get($url)->assertSee('Menunggu guru membuka kuis');
         $lesson->update(['kelas_id' => $other->id]);

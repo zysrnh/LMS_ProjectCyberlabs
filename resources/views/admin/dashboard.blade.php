@@ -20,6 +20,16 @@
             <p class="mt-1 text-sm text-slate-500">Ringkasan kegiatan belajar di PKBM CSBI</p>
         </div>
         @if (auth()->user()->isAdmin())
+            <section class="admin-card flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2>Absensi</h2>
+                    <p class="mt-1 text-sm text-slate-600">Kelola kehadiran dan unduh template hari ini.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <a class="academic-control" href="{{ route('admin.absensi.index') }}">Kelola absensi</a>
+                    <a class="academic-control" href="{{ route('admin.absensi.template') }}">Unduh template absensi XLSX</a>
+                </div>
+            </section>
             @php $open = \App\Models\ExamAccess::isOpen(); @endphp
             <form method="POST" action="{{ route('admin.exams.access') }}" class="admin-card flex flex-wrap items-center gap-3">
                 @csrf
@@ -50,6 +60,7 @@
                 </div>
             @endforeach
         </div>
+        @include('admin.jadwal.calendar')
         @if($report)
             @include('admin.materi.progress', $report)
         @endif

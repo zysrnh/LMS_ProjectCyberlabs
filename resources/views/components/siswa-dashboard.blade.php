@@ -4,6 +4,7 @@
     $navItems = [
         ['student.dashboard', 'Beranda', 'dashboard'],
         ['student.materials', 'Materi', 'paket'],
+        ['student.attendance', 'Absensi', 'absensi'],
         ['ujian.mapel', 'Ujian', $examsOpen ? 'ujian' : 'lock'],
         ['ujian.nilai', 'Nilai', 'hasil'],
     ];
@@ -12,6 +13,7 @@
         $navItems[] = ['student.profile', 'Profil', 'guru'];
     }
     $examPage = request()->routeIs('ujian.mapel');
+    $materialDetail = request()->routeIs('student.materials.show');
     $today = now('Asia/Jakarta')->locale('id');
     $monthStart = $today->copy()->startOfMonth();
     $daysInMonth = $today->daysInMonth;
@@ -42,7 +44,7 @@
             }
         }"
         @mousemove.window="mx = ($event.clientX / window.innerWidth - 0.5) * 20; my = ($event.clientY / window.innerHeight - 0.5) * 20"
-        class="student-shell flex min-h-screen flex-col bg-[#F7F9FC] lg:h-screen lg:flex-row lg:overflow-hidden"
+        class="student-shell {{ $materialDetail ? 'student-material-shell' : '' }} flex min-h-screen flex-col bg-[#F7F9FC] lg:h-screen lg:flex-row lg:overflow-hidden"
     >
         {{-- Header mobile --}}
         <header class="border-b border-[#E5ECF6] bg-white px-4 py-3 lg:hidden">
@@ -146,7 +148,9 @@
 
         {{-- Main content + ornamen terbang pastel --}}
         <main class="relative min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6 lg:flex lg:h-full lg:flex-col lg:overflow-y-auto lg:p-6">
-            @if (!request()->routeIs('student.dashboard'))
+            @if ($materialDetail)
+                {{-- Keep page controls clear of background illustrations. --}}
+            @elseif (!request()->routeIs('student.dashboard'))
                 <x-student-ornaments/>
             @else
             <div class="pointer-events-none absolute inset-0 overflow-hidden z-0" aria-hidden="true">
@@ -229,10 +233,17 @@
 
             @endif
             <div class="relative z-10 flex w-full flex-1 flex-col lg:min-h-0">
-                <div class="mb-4 flex shrink-0 items-center justify-between">
+                <div class="{{ $materialDetail ? 'material-page-toolbar' : 'mb-4 flex shrink-0 items-center justify-between' }}">
                     <div class="text-[13px] font-medium text-gray-500">
                         {{ $today->translatedFormat('l, d F Y') }}
                     </div>
+                    @if($materialDetail)
+                        <a class="reading-back" href="{{ route('student.materials') }}"><x-admin-icon name="next" class="rotate-180"/> Semua materi</a>
+                    @endif
+                    <div class="{{ $materialDetail ? 'material-user-group' : '' }}">
+                    @if($materialDetail)
+                        <span class="reading-context">{{ $siswa->kelas->paket->nama }} · {{ $siswa->kelas->nama }}</span>
+                    @endif
                     <a @if ($hasProfile) href="{{ route('student.profile') }}" aria-label="Profil saya" @endif
                        class="flex min-w-0 items-center gap-2 rounded-full transition hover:bg-blue-50 {{ $examPage ? 'xl:hidden' : '' }}">
                         <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#EEF5FC] text-[13px] font-semibold text-[#1860C3]">
@@ -244,6 +255,7 @@
                         </span>
                         <span class="max-w-[32vw] truncate text-[13px] font-medium text-gray-800">{{ $siswa->name }}</span>
                     </a>
+                    </div>
                 </div>
 
                 {{ $slot }}

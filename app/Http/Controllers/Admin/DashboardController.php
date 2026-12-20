@@ -8,6 +8,7 @@ use App\Models\LearningMaterial;
 use App\Models\Paket;
 use App\Models\Soal;
 use App\Models\StudentRegistration;
+use App\Services\AcademicCalendar;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,7 +29,7 @@ class DashboardController extends Controller
             : 'Akses ujian semua paket ditutup.');
     }
 
-    public function index(Request $request): View
+    public function index(Request $request, AcademicCalendar $academicCalendar): View
     {
         $search = trim($request->string('cari')->toString());
         $activity = $this->data->attempts()->with(['user', 'ujian.kelas', 'ujian.mataPelajaran'])
@@ -94,6 +95,8 @@ class DashboardController extends Controller
         $selected = $materials->firstWhere('id', $request->integer('materi')) ?? $materials->first();
         $report = $selected ? $this->data->materialReport($selected->refresh()) : null;
 
-        return view('admin.dashboard', compact('materials', 'report', 'stats', 'groups', 'hours', 'day', 'activity', 'search'));
+        $calendar = $academicCalendar->month($request);
+
+        return view('admin.dashboard', compact('materials', 'report', 'stats', 'groups', 'hours', 'day', 'activity', 'search', 'calendar'));
     }
 }

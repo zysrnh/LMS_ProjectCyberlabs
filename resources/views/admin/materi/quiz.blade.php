@@ -12,7 +12,7 @@
     <p class="text-sm text-slate-600">Kuis ini hanya untuk materi ini. Impor DOCX atau tambah soal satu per satu. Maksimal 50 soal dan sekitar 3 MB gambar.</p>
     <fieldset class="quiz-access-options">
         <legend class="font-semibold">Kapan kuis dibuka?</legend>
-        @foreach(['after_read' => ['Otomatis setelah selesai', 'Siswa bisa mengerjakan setelah menandai materi selesai.'], 'teacher' => ['Tunggu guru membuka', 'Siswa perlu menyelesaikan materi dan menunggu guru membuka kuis.']] as $value => [$label, $description])
+        @foreach(['after_read' => ['Otomatis setelah selesai', 'Siswa bisa mengerjakan setelah menandai materi selesai.'], 'teacher' => ['Diatur guru', 'Guru membuka kuis untuk kelas kapan saja. Progres membaca tetap dicatat.']] as $value => [$label, $description])
             <label class="quiz-access-option">
                 <input type="radio" name="quiz_access" value="{{ $value }}" @checked(old('quiz_access', $item->quiz_access ?? 'after_read') === $value)>
                 <span><strong>{{ $label }}</strong><small>{{ $description }}</small></span>
