@@ -7,9 +7,32 @@
     <input type="hidden" name="quiz" :value="JSON.stringify(rows)" disabled :disabled="false">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-lg font-bold">Kuis materi <span class="text-blue-700" x-text="'(' + rows.length + ')'"></span></h2>
-        <a href="{{ asset('kuis-materi.docx') }}" download class="font-semibold text-blue-700 hover:underline">↓ Unduh template Word</a>
+        <a href="{{ asset('kuis-materi.docx') }}?v={{ filemtime(public_path('kuis-materi.docx')) }}" download class="font-semibold text-blue-700 hover:underline">↓ Unduh template Word</a>
     </div>
     <p class="text-sm text-slate-600">Kuis ini hanya untuk materi ini. Impor DOCX atau tambah soal satu per satu. Maksimal 50 soal dan sekitar 3 MB gambar.</p>
+    <div class="rounded-2xl border border-blue-100 bg-blue-50/60 p-4">
+        <h3 class="font-semibold">Contoh soal mencocokkan bentuk</h3>
+        <p class="mb-3 mt-1 text-sm text-slate-600">Siswa memasangkan bentuk di kiri dengan nama bentuk di kanan.</p>
+        <div class="space-y-2">
+            @foreach(['Persegi', 'Persegi panjang', 'Balok'] as $shape)
+                <div class="flex items-center gap-3 rounded-xl bg-white p-2">
+                    <svg viewBox="0 0 100 64" class="h-14 w-24 shrink-0" role="img" aria-label="{{ $shape }}">
+                        @if($shape === 'Persegi')
+                            <rect x="27" y="9" width="46" height="46" rx="2" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2"/>
+                        @elseif($shape === 'Persegi panjang')
+                            <rect x="12" y="15" width="76" height="34" rx="2" fill="#2dd4bf" stroke="#0f766e" stroke-width="2"/>
+                        @else
+                            <path d="M14 24 31 10 88 10 71 24Z" fill="#fcd34d" stroke="#b45309"/>
+                            <path d="M71 24 88 10 88 40 71 54Z" fill="#d97706" stroke="#b45309"/>
+                            <path d="M14 24H71V54H14Z" fill="#fbbf24" stroke="#b45309"/>
+                        @endif
+                    </svg>
+                    <span class="text-blue-700" aria-hidden="true">↔</span>
+                    <span class="font-medium">{{ $shape }}</span>
+                </div>
+            @endforeach
+        </div>
+    </div>
     <input hidden type="file" accept=".docx" x-ref="doc" @change="upload($el)">
     <div class="flex flex-wrap gap-2">
         <button type="button" class="lesson-btn primary" :disabled="busy" @click="$refs.doc.click()">Impor Word</button>

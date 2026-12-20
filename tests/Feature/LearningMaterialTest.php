@@ -33,7 +33,7 @@ class LearningMaterialTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'admin']));
         $file = new UploadedFile(public_path('kuis-materi.docx'), 'kuis.docx', null, null, true);
         $rows = $this->post('/admin/materi/impor-kuis', ['document' => $file], ['Accept' => 'application/json'])
-            ->assertOk()->assertJsonCount(2)->json();
+            ->assertOk()->assertJsonCount(6)->json();
         $this->post('/admin/materi', $data + ['quiz' => json_encode($rows)])->assertSessionHasNoErrors();
         $this->assertSame('C', LearningMaterial::sole()->quiz[0]['key']);
         $rows[0]['key'] = '';
