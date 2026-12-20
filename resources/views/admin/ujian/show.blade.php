@@ -30,7 +30,7 @@
                 @if ($nextUjian)
                     <a
                         href="{{ route('admin.ujian.show', $nextUjian) }}"
-                        class="inline-flex items-center gap-1.5 rounded-full bg-[#1860C3] px-3.5 py-1.5 text-[12px] font-semibold text-white transition hover:bg-[#3D80CB]"
+                        class="ui-primary inline-flex items-center gap-1.5 rounded-full bg-[#1860C3] px-3.5 py-1.5 text-[12px] font-semibold text-white transition hover:bg-[#3D80CB]"
                         title="{{ $nextUjian->mataPelajaran->nama }} ({{ $nextUjian->kelas->nama }})"
                     >
                         {{ $nextUjian->mataPelajaran->nama }} →
@@ -63,7 +63,7 @@
                             type="button"
                             @click="tipeFilter = 'all'"
                             class="rounded-full px-3 py-1 transition"
-                            :class="tipeFilter === 'all' ? 'bg-[#1860C3] text-white' : 'text-gray-600 hover:text-navy-900'"
+                            :class="ui-primary tipeFilter === 'all' ? 'bg-[#1860C3] text-white' : 'text-gray-600 hover:text-navy-900'"
                         >
                             Semua ({{ $ujian->soal->count() }})
                         </button>
@@ -71,7 +71,7 @@
                             type="button"
                             @click="tipeFilter = 'pg'"
                             class="rounded-full px-3 py-1 transition"
-                            :class="tipeFilter === 'pg' ? 'bg-[#1860C3] text-white' : 'text-gray-600 hover:text-navy-900'"
+                            :class="ui-primary tipeFilter === 'pg' ? 'bg-[#1860C3] text-white' : 'text-gray-600 hover:text-navy-900'"
                         >
                             PG ({{ $pgCount }})
                         </button>
@@ -296,7 +296,7 @@
                         </button>
                         <button
                             type="submit"
-                            class="h-[40px] rounded-xl bg-[#1860C3] px-5 text-[13px] font-semibold text-white transition hover:bg-[#3D80CB]"
+                            class="ui-primary h-[40px] rounded-xl bg-[#1860C3] px-5 text-[13px] font-semibold text-white transition hover:bg-[#3D80CB]"
                         >
                             Simpan Perubahan
                         </button>

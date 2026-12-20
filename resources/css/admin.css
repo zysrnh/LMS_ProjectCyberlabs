@@ -22,6 +22,7 @@
 .side-brand { position: relative; display: flex; align-items: start; justify-content: center; height: 65px; }
 .side-brand > button { position: absolute; right: 0; top: 14px; }
 .side-brand img { width: 62px; }
+.side-brand .brand-symbol { display: none; }
 .side-link button[aria-expanded=true] .side-chevron { transform: rotate(180deg); }
 .side-packages { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
 .side-packages[data-open=yes] { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
@@ -42,7 +43,8 @@
 @media (min-width: 1024px) {
     .compact .admin-side { width: 80px; }
     .compact .side-brand { height: 93px; }
-    .compact .side-brand img { width: 42px; }
+    .compact .side-brand .brand-full { display: none; }
+    .compact .side-brand .brand-symbol { display: block; width: 42px; height: 42px; }
     .compact .side-toggle { top: 50px; right: 5px; }
     .compact .side-text, .compact .side-heading { visibility: hidden; opacity: 0; }
     .compact .admin-side .side-heading { margin-block: 8px 0; max-height: 0; }
@@ -358,10 +360,19 @@
     background: linear-gradient(115deg, #e5effd, #f4f8ff 65%, #dceafb);
     border-bottom: 3px solid #286bc6;
 }
-.student-id-logo { width: 32px; height: 32px; object-fit: contain; }
-.student-id-band div, .student-id-info { display: grid; gap: 2px; }
-.student-id-band strong { color: #193d76; font-size: 13px; }
-.student-id-band span { color: #47638b; font-size: 11px; }
+.student-card-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.student-card-globe { width: 44px; height: 44px; flex: none; object-fit: contain; }
+.student-card-wordmark { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.student-card-wordmark-image { width: 76px; height: auto; object-fit: contain; }
+.student-card-wordmark span { color: #425a78; font-size: 10px; font-weight: 500; line-height: 1.25; }
+.student-id-band, .identity-preview-header { position: relative; isolation: isolate; }
+.student-id-band::before, .identity-preview-header::before {
+    content: ""; position: absolute; inset: 0 0 0 auto; width: 22%; z-index: -1; pointer-events: none;
+    background: repeating-linear-gradient(125deg, transparent 0 9px, #2e368e0d 9px 11px, transparent 11px 19px);
+    mask-image: linear-gradient(to right, transparent, black);
+}
+.student-card-label { color: #47638b; font-size: 11px; font-weight: 600; }
+.student-id-info { display: grid; gap: 2px; }
 .student-id-body { display: flex; align-items: center; gap: 13px; padding: 16px 14px; min-height: 110px; }
 .student-id-photo { width: 60px; height: 76px; flex: none; border-radius: 8px; object-fit: cover; background: #e8f0fa; }
 .student-id-placeholder { display: grid; place-items: center; color: #286bc6; font-size: 25px; font-weight: 700; }
@@ -408,10 +419,11 @@
     display: flex; align-items: center; gap: 8px; padding: 6% 6% 4%;
     border-bottom: 2px solid #286bc6; background: #dceafb;
 }
-.identity-preview-logo { width: 12%; aspect-ratio: 1; object-fit: contain; }
-.identity-preview-header > div, .identity-preview-info { display: grid; gap: 2px; min-width: 0; }
-.identity-preview-header strong { font-size: 4.4cqw; color: #193d76; }
-.identity-preview-header span { font-size: 3.2cqw; color: #47638b; }
+.identity-preview-header .student-card-brand { gap: 2cqw; }
+.identity-preview-header .student-card-globe { width: 12cqw; height: 12cqw; }
+.identity-preview-header .student-card-wordmark-image { width: 21cqw; }
+.identity-preview-header .student-card-wordmark span { font-size: 2.9cqw; }
+.identity-preview-info { display: grid; gap: 2px; min-width: 0; }
 .identity-preview-body { flex: 1; min-height: 0; display: flex; align-items: center; gap: 5%; padding: 3% 6%; }
 .identity-preview-photo { width: 23%; aspect-ratio: 4 / 5; flex: none; object-fit: cover; border-radius: 6px; background: #dceafb; }
 .identity-preview-initial { display: grid; place-items: center; color: #286bc6; font-size: 8cqw; font-weight: 700; }

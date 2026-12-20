@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 600" width="560" height="600"><defs><style>
+          @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Poppins:wght@400&display=swap');
+          .csbi-dot { opacity: 0; animation: csbiDotIn 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+          .csbi-word { opacity: 0; animation: csbiTextIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.65s forwards; }
+          .csbi-tag  { opacity: 0; animation: csbiTextIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.92s forwards; }
+          @keyframes csbiDotIn {
+            0%   { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.25); }
+            35%  { opacity: 1; }
+            100% { opacity: 1; transform: translate(0px, 0px) scale(1); }
+          }
+          @keyframes csbiTextIn {
+            0%   { opacity: 0; transform: translateY(22px); }
+            100% { opacity: 1; transform: translateY(0px); }
+          }
+        </style></defs><rect width="560" height="600" fill="#FFFFFF" /><g><g class="csbi-dot" style="--dx:-123.2px;--dy:-9.5px;animation-delay:0.04s;transform-origin:169.6px 131.4px">
+              <ellipse cx="169.60" cy="131.42" rx="2.14" ry="8.64" fill="#2E368E" transform="rotate(-138.81 169.60 131.42)" />
+            </g><g class="csbi-dot" style="--dx:-122.0px;--dy:17.3px;animation-delay:0.06s;transform-origin:155.8px 157.6px">
+              <ellipse cx="155.80" cy="157.64" rx="2.84" ry="10.34" fill="#2E368E" transform="rotate(-150.46 155.80 157.64)" />
+            </g><g class="csbi-dot" style="--dx:-114.1px;--dy:43.1px;animation-delay:0.07s;transform-origin:150.3px 186.6px">
+              <ellipse cx="150.28" cy="186.62" rx="3.89" ry="11.25" fill="#F06423" transform="rotate(-162.30 150.28 186.62)" />
+            </g><g class="csbi-dot" style="--dx:-99.8px;--dy:68.7px;animation-delay:0.09s;transform-origin:150.3px 218.4px">
+              <ellipse cx="150.28" cy="218.36" rx="4.41" ry="11.45" fill="#2E368E" transform="rotate(-175.74 150.28 218.36)" />
+            </g><g class="csbi-dot" style="--dx:-78.2px;--dy:93.0px;animation-delay:0.10s;transform-origin:155.8px 252.9px">
+              <ellipse cx="155.80" cy="252.86" rx="4.07" ry="11.08" fill="#F06423" transform="rotate(168.69 155.80 252.86)" />
+            </g><g class="csbi-dot" style="--dx:-118.8px;--dy:-33.1px;animation-delay:0.12s;transform-origin:187.5px 112.1px">
+              <ellipse cx="187.54" cy="112.10" rx="2.73" ry="10.29" fill="#2E368E" transform="rotate(-128.58 187.54 112.10)" />
+            </g><g class="csbi-dot" style="--dx:-116.8px;--dy:-6.3px;animation-delay:0.13s;transform-origin:182.0px 143.8px">
+              <ellipse cx="182.02" cy="143.84" rx="7.17" ry="13.43" fill="#F06423" transform="rotate(-139.33 182.02 143.84)" />
+            </g><g class="csbi-dot" style="--dx:-107.2px;--dy:29.2px;animation-delay:0.15s;transform-origin:180.6px 182.5px">
+              <ellipse cx="180.64" cy="182.48" rx="10.32" ry="15.22" fill="#112247" transform="rotate(-155.38 180.64 182.48)" />
+            </g><g class="csbi-dot" style="--dx:-84.0px;--dy:71.0px;animation-delay:0.16s;transform-origin:180.6px 226.6px">
+              <ellipse cx="180.64" cy="226.64" rx="10.98" ry="15.68" fill="#112247" transform="rotate(-179.20 180.64 226.64)" />
+            </g><g class="csbi-dot" style="--dx:-51.1px;--dy:103.2px;animation-delay:0.18s;transform-origin:183.4px 272.2px">
+              <ellipse cx="183.40" cy="272.18" rx="8.22" ry="14.04" fill="#2E368E" transform="rotate(155.43 183.40 272.18)" />
+            </g><g class="csbi-dot" style="--dx:-103.9px;--dy:-66.1px;animation-delay:0.19s;transform-origin:220.7px 90.0px">
+              <ellipse cx="220.66" cy="90.02" rx="2.82" ry="10.10" fill="#2E368E" transform="rotate(-113.27 220.66 90.02)" />
+            </g><g class="csbi-dot" style="--dx:-102.7px;--dy:-55.3px;animation-delay:0.21s;transform-origin:220.7px 109.3px">
+              <ellipse cx="220.66" cy="109.34" rx="7.50" ry="13.80" fill="#F06423" transform="rotate(-116.57 220.66 109.34)" />
+            </g><g class="csbi-dot" style="--dx:-101.7px;--dy:-26.8px;animation-delay:0.22s;transform-origin:219.3px 148.0px">
+              <ellipse cx="219.28" cy="147.98" rx="12.91" ry="16.53" fill="#2E368E" transform="rotate(-127.18 219.28 147.98)" />
+            </g><g class="csbi-dot" style="--dx:-89.6px;--dy:32.5px;animation-delay:0.24s;transform-origin:219.3px 199.0px">
+              <ellipse cx="219.28" cy="199.04" rx="16.14" ry="17.97" fill="#2E368E" transform="rotate(-154.49 219.28 199.04)" />
+            </g><g class="csbi-dot" style="--dx:-39.6px;--dy:91.8px;animation-delay:0.25s;transform-origin:219.3px 254.2px">
+              <ellipse cx="219.28" cy="254.24" rx="14.70" ry="17.31" fill="#2E368E" transform="rotate(156.64 219.28 254.24)" />
+            </g><g class="csbi-dot" style="--dx:-76.5px;--dy:-95.7px;animation-delay:0.27s;transform-origin:263.4px 79.0px">
+              <ellipse cx="263.44" cy="78.98" rx="3.86" ry="12.17" fill="#F06423" transform="rotate(-96.34 263.44 78.98)" />
+            </g><g class="csbi-dot" style="--dx:-72.3px;--dy:-83.6px;animation-delay:0.28s;transform-origin:263.4px 110.7px">
+              <ellipse cx="263.44" cy="110.72" rx="10.75" ry="15.61" fill="#2E368E" transform="rotate(-98.04 263.44 110.72)" />
+            </g><g class="csbi-dot" style="--dx:-70.3px;--dy:-58.1px;animation-delay:0.30s;transform-origin:263.4px 163.2px">
+              <ellipse cx="263.44" cy="163.16" rx="17.29" ry="18.55" fill="#112247" transform="rotate(-104.32 263.44 163.16)" />
+            </g><g class="csbi-dot" style="--dx:-25.6px;--dy:75.7px;animation-delay:0.31s;transform-origin:263.4px 225.3px">
+              <ellipse cx="263.44" cy="225.26" rx="19.07" ry="19.29" fill="#2E368E" transform="rotate(-170.54 263.44 225.26)" />
+            </g><g class="csbi-dot" style="--dx:32.2px;--dy:94.9px;animation-delay:0.33s;transform-origin:263.4px 284.6px">
+              <ellipse cx="263.44" cy="284.60" rx="16.71" ry="17.63" fill="#F06423" transform="rotate(106.31 263.44 284.60)" />
+            </g><g class="csbi-dot" style="--dx:-41.6px;--dy:-115.9px;animation-delay:0.35s;transform-origin:307.6px 79.0px">
+              <ellipse cx="307.60" cy="78.98" rx="2.85" ry="10.34" fill="#112247" transform="rotate(-79.51 307.60 78.98)" />
+            </g><g class="csbi-dot" style="--dx:-35.9px;--dy:-110.8px;animation-delay:0.36s;transform-origin:307.6px 96.9px">
+              <ellipse cx="307.60" cy="96.92" rx="7.72" ry="14.11" fill="#112247" transform="rotate(-78.11 307.60 96.92)" />
+            </g><g class="csbi-dot" style="--dx:-19.8px;--dy:-100.0px;animation-delay:0.38s;transform-origin:307.6px 136.9px">
+              <ellipse cx="307.60" cy="136.94" rx="14.43" ry="17.48" fill="#112247" transform="rotate(-73.14 307.60 136.94)" />
+            </g><g class="csbi-dot" style="--dx:33.7px;--dy:-77.6px;animation-delay:0.39s;transform-origin:307.6px 192.1px">
+              <ellipse cx="307.60" cy="192.14" rx="18.27" ry="18.82" fill="#112247" transform="rotate(-52.43 307.60 192.14)" />
+            </g><g class="csbi-dot" style="--dx:82.1px;--dy:39.4px;animation-delay:0.41s;transform-origin:307.6px 254.2px">
+              <ellipse cx="307.60" cy="254.24" rx="16.97" ry="18.20" fill="#112247" transform="rotate(43.53 307.60 254.24)" />
+            </g><g class="csbi-dot" style="--dx:1.9px;--dy:-122.7px;animation-delay:0.42s;transform-origin:351.8px 98.3px">
+              <ellipse cx="351.76" cy="98.30" rx="3.46" ry="11.31" fill="#F06423" transform="rotate(-61.05 351.76 98.30)" />
+            </g><g class="csbi-dot" style="--dx:16.8px;--dy:-112.9px;animation-delay:0.44s;transform-origin:351.8px 125.9px">
+              <ellipse cx="351.76" cy="125.90" rx="9.01" ry="14.80" fill="#2E368E" transform="rotate(-54.90 351.76 125.90)" />
+            </g><g class="csbi-dot" style="--dx:49.3px;--dy:-90.7px;animation-delay:0.45s;transform-origin:351.8px 170.1px">
+              <ellipse cx="351.76" cy="170.06" rx="13.77" ry="17.04" fill="#F06423" transform="rotate(-38.93 351.76 170.06)" />
+            </g><g class="csbi-dot" style="--dx:92.4px;--dy:-36.8px;animation-delay:0.47s;transform-origin:351.8px 223.9px">
+              <ellipse cx="351.76" cy="223.88" rx="14.85" ry="17.35" fill="#2E368E" transform="rotate(-3.30 351.76 223.88)" />
+            </g><g class="csbi-dot" style="--dx:34.8px;--dy:-118.4px;animation-delay:0.48s;transform-origin:380.7px 120.4px">
+              <ellipse cx="380.74" cy="120.38" rx="2.43" ry="9.23" fill="#112247" transform="rotate(-46.90 380.74 120.38)" />
+            </g><g class="csbi-dot" style="--dx:54.4px;--dy:-104.3px;animation-delay:0.50s;transform-origin:383.5px 149.4px">
+              <ellipse cx="383.50" cy="149.36" rx="6.55" ry="12.73" fill="#2E368E" transform="rotate(-37.23 383.50 149.36)" />
+            </g><g class="csbi-dot" style="--dx:78.7px;--dy:-81.7px;animation-delay:0.51s;transform-origin:386.3px 183.9px">
+              <ellipse cx="386.26" cy="183.86" rx="8.94" ry="14.28" fill="#2E368E" transform="rotate(-22.57 386.26 183.86)" />
+            </g><g class="csbi-dot" style="--dx:100.9px;--dy:-48.2px;animation-delay:0.53s;transform-origin:384.9px 222.5px">
+              <ellipse cx="384.88" cy="222.50" rx="9.81" ry="14.81" fill="#112247" transform="rotate(-3.01 384.88 222.50)" />
+            </g><g class="csbi-dot" style="--dx:114.4px;--dy:-11.2px;animation-delay:0.54s;transform-origin:382.1px 261.1px">
+              <ellipse cx="382.12" cy="261.14" rx="8.13" ry="13.77" fill="#2E368E" transform="rotate(17.97 382.12 261.14)" />
+            </g><g class="csbi-dot" style="--dx:69.1px;--dy:-102.5px;animation-delay:0.56s;transform-origin:404.2px 154.9px">
+              <ellipse cx="404.20" cy="154.88" rx="2.17" ry="8.88" fill="#F06423" transform="rotate(-30.49 404.20 154.88)" />
+            </g><g class="csbi-dot" style="--dx:87.6px;--dy:-86.2px;animation-delay:0.57s;transform-origin:411.1px 181.1px">
+              <ellipse cx="411.10" cy="181.10" rx="2.90" ry="9.90" fill="#F06423" transform="rotate(-19.69 411.10 181.10)" />
+            </g><g class="csbi-dot" style="--dx:102.3px;--dy:-65.7px;animation-delay:0.59s;transform-origin:411.1px 208.7px">
+              <ellipse cx="411.10" cy="208.70" rx="3.82" ry="10.51" fill="#F06423" transform="rotate(-8.38 411.10 208.70)" />
+            </g><g class="csbi-dot" style="--dx:112.9px;--dy:-41.8px;animation-delay:0.60s;transform-origin:405.6px 236.3px">
+              <ellipse cx="405.58" cy="236.30" rx="6.15" ry="10.20" fill="#112247" transform="rotate(3.77 405.58 236.30)" />
+            </g></g><text class="csbi-word" x="280" y="468" text-anchor="middle" fill="#112247" font-family="'Montserrat', Arial, sans-serif" font-weight="700" font-size="142" letter-spacing="6">CSBI</text><text class="csbi-tag" x="280" y="526" text-anchor="middle" fill="#1E293B" font-family="'Poppins', Arial, sans-serif" font-weight="400" font-size="20.5" letter-spacing="1.55">Citra Sarana Bahasa &amp; Informatika</text></svg>

@@ -3,7 +3,7 @@
         [$title, $hint, $button] = match ($step) {
             'activate' => ['Aktifkan akunmu', 'Masukkan kode dari email CSBI, lalu buat PIN untuk masuk.', 'Lanjut buat PIN'],
             'pin' => isset($resetUrl) ? ['Buat PIN baru', 'Pilih 6 angka yang berbeda dari PIN sebelumnya.', 'Simpan PIN baru'] : ['Buat PIN siswa', 'Pilih 6 angka yang sulit ditebak. Simpan PIN untuk masuk berikutnya.', 'Simpan PIN dan masuk'],
-            default => ['Selamat datang!', 'Masuk dengan nama lengkap dan PIN 6 digitmu.', 'Masuk'],
+            default => ['Selamat datang!', 'Masuk dengan nama lengkap atau email dan PIN 6 digitmu.', 'Masuk'],
         };
         $field = 'mt-1.5 block w-full rounded-xl border-[#D9E5F4] bg-[#F7F9FC] px-3 py-3 text-base font-normal text-gray-900 transition focus:border-[#1860C3] focus:ring-[#1860C3]';
     @endphp
@@ -31,8 +31,8 @@
         <form method="POST" action="{{ $resetUrl ?? route('student.'.$step) }}" @if ($step === 'activate') :action="help ? '{{ route('student.resend') }}' : '{{ route('student.activate') }}'" @endif class="space-y-4 font-medium" x-data="{ visible: false }">
             @csrf
             @if ($step !== 'pin')
-                <label class="block" @if ($step === 'activate') x-cloak x-show="help" @endif>Nama lengkap
-                    <input class="{{ $field }}" name="name" @if ($step === 'activate') :disabled="!help" @endif placeholder="Nama lengkap saat daftar" value="{{ old('name') }}" autocomplete="username" maxlength="255" required>
+                <label class="block" @if ($step === 'activate') x-cloak x-show="help" @endif>{{ $step === 'login' ? 'Nama lengkap atau email' : 'Nama lengkap' }}
+                    <input class="{{ $field }}" name="name" @if ($step === 'activate') :disabled="!help" @endif placeholder="{{ $step === 'login' ? 'Nama lengkap atau email' : 'Nama lengkap saat daftar' }}" value="{{ old('name') }}" autocomplete="username" maxlength="255" required>
                 </label>
             @endif
             @if ($step === 'activate')
@@ -56,7 +56,8 @@
                     @endif
                 </div>
             @endif
-            <button type="submit" class="w-full rounded-xl bg-[#1860C3] px-4 py-3.5 font-semibold text-white transition hover:bg-[#104da1] motion-safe:active:scale-[.98]">
+            <button type="submit" class="ui-primary flex w-full items-center justify-center gap-2 rounded-xl bg-[#1860C3] px-4 py-3.5 font-semibold text-white transition hover:bg-[#104da1] motion-safe:active:scale-[.98]">
+                <x-ui-icon :name="$step === 'login' ? 'action-login' : 'action-save'"/>
                 <span x-show="!help">{{ $button }}</span>
                 <span x-show="help" x-cloak>Kirim permintaan ke admin</span>
             </button>

@@ -4,8 +4,7 @@
 @endphp
 <article class="student-id-card">
     <div class="student-id-band">
-        <img src="{{ asset('images/logo-csbi.png') }}" alt="" class="student-id-logo">
-        <div><strong>CSBI Indonesia</strong><span>Kartu tanda pelajar</span></div>
+        <x-student-card-brand />
         @if ($showDetail && auth()->user()->isAdmin())
             <input type="checkbox" name="students[]" value="{{ $student->id }}" form="student-bulk-delete"
                    data-student-select aria-label="Pilih {{ $student->name }}" class="student-select-checkbox ml-auto">
@@ -18,6 +17,7 @@
             <span class="student-id-photo student-id-placeholder" aria-hidden="true">{{ mb_strtoupper(mb_substr($student->name, 0, 1)) }}</span>
         @endif
         <div class="student-id-info">
+            <span class="student-card-label">Kartu tanda pelajar</span>
             <h3>{{ $student->name }}</h3>
             <p>{{ $student->kelas?->paket?->nama ?? '—' }}</p>
             <p>{{ $student->kelas?->nama ?? '—' }}</p>

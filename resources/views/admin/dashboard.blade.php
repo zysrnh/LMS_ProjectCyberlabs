@@ -32,7 +32,7 @@
                     <h2>Akses ujian <span class="text-sm {{ $open ? 'text-teal-700' : 'text-amber-800' }}">{{ $open ? 'Terbuka' : 'Terkunci' }}</span></h2>
                     <p class="mt-1 text-xs text-slate-600">Semua paket · Ujian yang sudah dimulai tetap bisa diselesaikan sampai waktunya habis.</p>
                 </div>
-                <button class="min-h-11 rounded-xl px-5 text-sm font-semibold transition motion-safe:active:scale-95 {{ $open ? 'border border-red-200 bg-red-50 text-red-700 hover:bg-red-100' : 'bg-[#1860C3] text-white hover:bg-blue-800' }}">
+                <button class="ui-primary min-h-11 rounded-xl px-5 text-sm font-semibold transition motion-safe:active:scale-95 {{ $open ? 'border border-red-200 bg-red-50 text-red-700 hover:bg-red-100' : 'bg-[#1860C3] text-white hover:bg-blue-800' }}">
                     {{ $open ? 'Tutup ujian' : 'Buka ujian' }}
                 </button>
             </form>

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Admin' }} — {{ config('app.name', 'LMS CSBI') }}</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon-csbi.png') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/brand/symbol.svg?v=kit2') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -47,7 +47,8 @@
         <aside class="admin-side" id="admin-menu">
             <div class="side-brand">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
-                    <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" width="62" height="65">
+                    <img class="brand-full" src="{{ asset('images/brand/primary-light.png?v=kit2') }}" alt="CSBI" width="62" height="65">
+                    <img class="brand-symbol" src="{{ asset('images/brand/symbol.svg?v=kit2') }}" alt="CSBI" width="42" height="42">
                 </a>
                 <button type="button" class="side-toggle hidden rounded-lg p-2 text-slate-500 hover:bg-blue-50 lg:block" @click="toggleSidebar()" :aria-expanded="!compact" :aria-label="compact ? 'Perluas sidebar' : 'Ringkas sidebar'">
                     <x-admin-icon name="panel"/>
@@ -118,7 +119,7 @@
                 </svg>
             </div>
             <header class="flex h-16 items-center gap-3 border-b border-slate-200 bg-white px-4 sm:px-8 lg:h-[72px]">
-                <a class="lg:hidden" href="{{ route('admin.dashboard') }}"><img class="w-9" src="{{ asset('images/logo-csbi.png') }}" alt="CSBI"></a>
+                <a class="lg:hidden" href="{{ route('admin.dashboard') }}"><img class="h-9 w-9 object-contain" src="{{ asset('images/brand/symbol.svg?v=kit2') }}" alt="CSBI"></a>
                 <span class="truncate text-base font-semibold">{{ $title }}</span>
                 <div class="ml-auto hidden items-center gap-2 border-r border-slate-200 pr-5 text-[13px] text-slate-600 sm:flex">
                     <x-admin-icon name="calendar" class="h-[17px] w-[17px]"/>

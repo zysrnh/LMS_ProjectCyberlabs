@@ -15,6 +15,16 @@ class AllPackagesStudentTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_seeded_student_can_log_in_with_email_and_pin(): void
+    {
+        $package = Paket::create(['nama' => 'Paket A', 'is_active' => true]);
+        Kelas::create(['nama' => 'Kelas 1', 'paket_id' => $package->id]);
+        $this->seed(AllPackagesStudentSeeder::class);
+
+        $this->post('/siswa/masuk', ['name' => 'siswa.semua@lms.test', 'pin' => '123456'])
+            ->assertRedirect(route('student.dashboard'));
+    }
+
     public function test_seeded_student_can_switch_active_classes_and_read_their_materials(): void
     {
         $classes = collect(['Paket A', 'Paket B'])->map(function ($name) {

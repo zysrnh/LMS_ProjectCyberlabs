@@ -48,7 +48,7 @@
         <header class="border-b border-[#E5ECF6] bg-white px-4 py-3 lg:hidden">
             <div class="flex items-center justify-between">
                 <div class="inline-flex items-center">
-                    <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" width="36" height="36" class="h-9 w-9 object-contain">
+                    <img src="{{ asset('images/brand/symbol.svg?v=kit2') }}" alt="CSBI" width="36" height="36" class="h-9 w-9 object-contain">
                 </div>
                 <form method="POST" action="{{ route('ujian.identitas.ganti') }}">
                     @csrf
@@ -80,11 +80,14 @@
                     class="mb-7 flex items-center px-1"
                 >
                     <div class="flex items-center justify-center">
-                        <img
-                            src="{{ asset('images/logo-csbi.png') }}"
-                            alt="CSBI"
-                            width="48" height="48"
-                            :style="sidebarCollapsed ? 'width:36px;height:36px' : 'width:48px;height:48px'"
+                        <img x-show="!sidebarCollapsed"
+                            src="{{ asset('images/brand/horizontal-light.png?v=kit2') }}"
+                            alt="CSBI" width="135" height="46"
+                            class="student-brand-horizontal object-contain"
+                        >
+                        <img x-show="sidebarCollapsed"
+                            src="{{ asset('images/brand/symbol.svg?v=kit2') }}"
+                            alt="CSBI" width="36" height="36"
                             class="student-brand-logo object-contain"
                         >
                     </div>
@@ -271,7 +274,7 @@
                     @csrf
                     <button
                         type="submit"
-                        class="rounded-full bg-[#1860C3] px-4 py-1 text-[11.5px] font-medium text-white transition hover:bg-[#3D80CB]"
+                        class="ui-primary rounded-full bg-[#1860C3] px-4 py-1 text-[11.5px] font-medium text-white transition hover:bg-[#3D80CB]"
                     >
                         {{ session('student_pin_id') ? 'Keluar' : 'Ganti identitas' }}
                     </button>

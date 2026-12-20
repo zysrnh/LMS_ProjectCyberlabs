@@ -26,9 +26,15 @@
 
 .student-brand-logo {
     display: block;
-    width: 48px;
-    height: 48px;
-    max-width: 48px;
+    width: 36px;
+    height: 36px;
+    flex: none;
+}
+
+.student-brand-horizontal {
+    display: block;
+    width: 128px;
+    height: auto;
     flex: none;
 }
 

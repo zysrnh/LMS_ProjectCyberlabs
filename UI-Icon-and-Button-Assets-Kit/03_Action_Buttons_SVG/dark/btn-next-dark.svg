@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 54" width="150" height="54" role="img" aria-label="Lanjutkan">
+  <defs><style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@600&amp;display=swap');</style></defs>
+  <rect x="1" y="1" width="148" height="52" rx="14" fill="#F06423" stroke="#F06423" stroke-width="1.8" />
+  <g transform="translate(106.00, 17.00) scale(0.8333)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#FFFFFF" color="#FFFFFF"><line x1="5" y1="12" x2="19" y2="12"/></g>
+    <g stroke="#FFFFFF" color="#FFFFFF"><polyline points="12 5 19 12 12 19"/></g>
+  </g>
+  <text x="24.00" y="32.30" fill="#FFFFFF" font-family="'Inter', Arial, sans-serif" font-weight="600" font-size="15">Lanjutkan</text>
+</svg>

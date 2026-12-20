@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Masuk' }} — {{ config('app.name', 'LMS CSBI') }}</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon-csbi.png') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/brand/symbol.svg?v=kit2') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -86,8 +86,8 @@
 
     <div class="relative z-10 flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-8 sm:px-8">
         {{-- Brand atas --}}
-        <a href="{{ url('/') }}" class="animate-fade-up flex items-center justify-center transition-transform duration-200 hover:scale-105">
-            <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-16 w-auto object-contain sm:h-[72px]">
+        <a href="{{ url('/') }}" class="animate-fade-up flex items-center justify-center">
+            <img src="{{ asset('images/brand/primary-light.png?v=kit2') }}" alt="CSBI" class="h-24 w-auto object-contain sm:h-32">
         </a>
 
         {{-- Card utama --}}

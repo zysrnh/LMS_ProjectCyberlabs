@@ -52,7 +52,7 @@
                 <div class="flex items-center gap-3 pt-1">
                     <button
                         type="submit"
-                        class="inline-flex h-[40px] items-center rounded-xl bg-[#1860C3] px-5 text-[13px] font-semibold text-white transition hover:bg-[#3D80CB]"
+                        class="ui-primary inline-flex h-[40px] items-center rounded-xl bg-[#1860C3] px-5 text-[13px] font-semibold text-white transition hover:bg-[#3D80CB]"
                     >
                         Simpan Profil
                     </button>
@@ -117,7 +117,7 @@
                 <div class="flex items-center gap-3 pt-1">
                     <button
                         type="submit"
-                        class="inline-flex h-[40px] items-center rounded-xl bg-[#1860C3] px-5 text-[13px] font-semibold text-white transition hover:bg-[#3D80CB]"
+                        class="ui-primary inline-flex h-[40px] items-center rounded-xl bg-[#1860C3] px-5 text-[13px] font-semibold text-white transition hover:bg-[#3D80CB]"
                     >
                         Simpan Password
                     </button>

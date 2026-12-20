@@ -8,7 +8,7 @@
             <button
                 type="submit"
                 form="form-urutan"
-                class="inline-flex h-[40px] items-center gap-2 rounded-xl bg-[#1860C3] px-4 text-[13px] font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow active:translate-y-0 dark:bg-[#1D6CE0] dark:ring-1 dark:ring-sky-400/30 dark:hover:bg-[#257AF4]"
+                class="ui-primary inline-flex h-[40px] items-center gap-2 rounded-xl bg-[#1860C3] px-4 text-[13px] font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow active:translate-y-0 dark:bg-[#1D6CE0] dark:ring-1 dark:ring-sky-400/30 dark:hover:bg-[#257AF4]"
             >
                 Simpan pengaturan
             </button>
@@ -66,7 +66,7 @@
             >
             <button
                 type="submit"
-                class="h-[38px] shrink-0 rounded-xl bg-[#EEF5FC] px-3.5 text-[12.5px] font-semibold text-[#1860C3] transition hover:bg-[#1860C3] hover:text-white"
+                class="ui-primary h-[38px] shrink-0 rounded-xl bg-[#EEF5FC] px-3.5 text-[12.5px] font-semibold text-[#1860C3] transition hover:bg-[#1860C3] hover:text-white"
             >
                 Cari
             </button>
@@ -226,7 +226,7 @@
 
                             <a
                                 href="{{ route('admin.ujian.show', $ujian) }}"
-                                class="inline-flex items-center gap-1 rounded-full bg-[#EEF5FC] px-3 py-1 text-[12px] font-semibold text-[#1860C3] transition hover:bg-[#1860C3] hover:text-white"
+                                class="ui-primary inline-flex items-center gap-1 rounded-full bg-[#EEF5FC] px-3 py-1 text-[12px] font-semibold text-[#1860C3] transition hover:bg-[#1860C3] hover:text-white"
                             >
                                 Lihat soal →
                             </a>

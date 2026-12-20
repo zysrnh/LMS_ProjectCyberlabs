@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Prev / Kiri">
+  <rect x="1.5" y="1.5" width="61" height="61" rx="32" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1.8" />
+  <g transform="translate(19, 19) scale(1.0833)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#112247" color="#112247"><line x1="19" y1="12" x2="5" y2="12"/></g>
+    <g stroke="#F06423" color="#F06423"><polyline points="12 19 5 12 12 5"/></g>
+  </g>
+</svg>

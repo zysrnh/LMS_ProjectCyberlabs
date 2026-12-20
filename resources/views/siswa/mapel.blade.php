@@ -237,7 +237,7 @@
                             @csrf
                             <button
                                 type="submit"
-                                class="group flex h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#1860C3] px-5 text-[13px] font-semibold text-white transition duration-150 hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow-md active:translate-y-0 active:scale-[0.99]"
+                                class="ui-primary group flex h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#1860C3] px-5 text-[13px] font-semibold text-white transition duration-150 hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow-md active:translate-y-0 active:scale-[0.99]"
                             >
                                 <span>Mulai {{ $nextUjian->mataPelajaran->nama }}</span>
                                 <span class="transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true">→</span>
@@ -246,7 +246,7 @@
                     @else
                         <a
                             href="{{ route('ujian.nilai') }}"
-                            class="group flex h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#1860C3] px-5 text-[13px] font-semibold text-white transition duration-150 hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow-md active:scale-[0.99]"
+                            class="ui-primary group flex h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#1860C3] px-5 text-[13px] font-semibold text-white transition duration-150 hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow-md active:scale-[0.99]"
                         >
                             <span>Lihat Nilai Saya</span>
                             <span class="transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true">→</span>
@@ -265,7 +265,7 @@
                             type="button"
                             @click="statusFilter = 'all'"
                             class="rounded-full px-2.5 py-1 transition"
-                            :class="statusFilter === 'all' ? 'bg-[#1860C3] text-white' : 'text-gray-500 hover:text-navy-900'"
+                            :class="ui-primary statusFilter === 'all' ? 'bg-[#1860C3] text-white' : 'text-gray-500 hover:text-navy-900'"
                         >
                             Semua ({{ $totalMapel }})
                         </button>
@@ -273,7 +273,7 @@
                             type="button"
                             @click="statusFilter = 'todo'"
                             class="rounded-full px-2.5 py-1 transition"
-                            :class="statusFilter === 'todo' ? 'bg-[#1860C3] text-white' : 'text-gray-500 hover:text-navy-900'"
+                            :class="ui-primary statusFilter === 'todo' ? 'bg-[#1860C3] text-white' : 'text-gray-500 hover:text-navy-900'"
                         >
                             Belum ({{ $belumCount + $berlangsungCount }})
                         </button>
@@ -325,7 +325,7 @@
                                             type="submit"
                                             title="{{ $isProgress ? 'Lanjutkan ujian' : 'Mulai ujian' }}"
                                             aria-label="{{ $isProgress ? 'Lanjutkan ujian' : 'Mulai ujian' }}"
-                                            class="inline-flex h-8 w-8 items-center justify-center rounded-full {{ $isProgress ? 'bg-[#FFF6E8] text-[#9A5300] hover:bg-[#FFBF6B]/50' : 'bg-[#EEF5FC] text-[#1860C3] hover:bg-[#1860C3] hover:text-white' }} text-[14px] font-semibold transition duration-200 group-hover:scale-110 active:scale-95"
+                                            class="ui-primary inline-flex h-8 w-8 items-center justify-center rounded-full {{ $isProgress ? 'bg-[#FFF6E8] text-[#9A5300] hover:bg-[#FFBF6B]/50' : 'bg-[#EEF5FC] text-[#1860C3] hover:bg-[#1860C3] hover:text-white' }} text-[14px] font-semibold transition duration-200 group-hover:scale-110 active:scale-95"
                                         >
                                             <span class="animate-nudge-x transition-transform duration-200 group-hover:translate-x-0.5">→</span>
                                         </button>

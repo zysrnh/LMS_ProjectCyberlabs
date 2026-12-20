@@ -35,10 +35,12 @@ class StudentAccessController extends Controller
             : to_route('student.activate')->with('status', 'Verifikasi dulu dengan kode dari email.');
     }
 
-    private function candidates(string $name): Builder
+    private function candidates(string $name, bool $allowEmail = false): Builder
     {
+        $column = $allowEmail && filter_var($name, FILTER_VALIDATE_EMAIL) ? 'email' : 'name';
+
         return StudentRegistration::whereHas('student', fn ($q) => $q->where('role', 'siswa'))
-            ->whereRaw('LOWER(name) = ?', [mb_strtolower($name)]);
+            ->whereRaw("LOWER({$column}) = ?", [mb_strtolower($name)]);
     }
 
     private function phone(string $number): string
@@ -57,19 +59,23 @@ class StudentAccessController extends Controller
             $rules['pin'] = ['required', 'string', 'regex:/^[0-9]{6}$/'];
         }
         $request->validate($rules, [
-            'name.*' => 'Isi nama lengkap sesuai pendaftaran.',
+            'name.*' => $login ? 'Isi nama lengkap atau email saat daftar.' : 'Isi nama lengkap sesuai pendaftaran.',
             'phone.*' => 'Masukkan nomor WhatsApp saat daftar tanpa spasi.',
             'pin.*' => 'Masukkan PIN 6 digit.',
         ]);
 
         $name = $request->string('name')->squish()->toString();
-        $key = 'student:'.$action.':'.hash('sha256', mb_strtolower($name));
+        // Share the attempt limit between a student's name and email.
+        $limitIdentity = $login && filter_var($name, FILTER_VALIDATE_EMAIL)
+            ? ($this->candidates($name, true)->value('name') ?? $name)
+            : $name;
+        $key = 'student:'.$action.':'.hash('sha256', mb_strtolower($limitIdentity));
         if (RateLimiter::tooManyAttempts($key, 5)) {
             throw ValidationException::withMessages(['name' => 'Terlalu banyak percobaan. Coba lagi dalam '.RateLimiter::availableIn($key).' detik.']);
         }
         RateLimiter::hit($key, $action === 'resend' ? 3600 : 300);
 
-        $matches = $this->candidates($name)
+        $matches = $this->candidates($name, $login)
             ->when($login, fn ($q) => $q->whereNotNull('pin_hash'), fn ($q) => $q->whereNull('pin_hash'))
             ->get()->filter(function ($entry) use ($request, $login) {
                 if ($login) {
@@ -81,7 +87,7 @@ class StudentAccessController extends Controller
 
         if ($matches->count() !== 1) {
             throw ValidationException::withMessages(['name' => $login
-                ? 'Nama atau PIN tidak cocok. Jika baru disetujui, aktifkan akun dulu.'
+                ? 'Nama/email atau PIN tidak cocok. Jika baru disetujui, aktifkan akun dulu.'
                 : 'Cek nama dan nomor WhatsApp saat daftar. Permintaan hanya bisa diajukan setelah admin menyetujui pendaftaran.']);
         }
         if ($login) {

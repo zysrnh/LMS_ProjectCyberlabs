@@ -20,7 +20,7 @@
                 <label class="block">Email terdaftar
                     <input class="mt-1.5 block w-full rounded-xl border-[#D9E5F4] bg-[#F7F9FC] px-3 py-3 text-base font-normal" type="email" name="email" autocomplete="email" maxlength="255" value="{{ old('email') }}" required>
                 </label>
-                <button class="w-full rounded-xl bg-[#1860C3] px-4 py-3.5 font-semibold text-white transition hover:bg-[#104da1] motion-safe:active:scale-[.98]">Kirim tautan ke email</button>
+                <button class="ui-primary w-full rounded-xl bg-[#1860C3] px-4 py-3.5 font-semibold text-white transition hover:bg-[#104da1] motion-safe:active:scale-[.98]">Kirim tautan ke email</button>
             </form>
         @endif
         <a href="{{ route('student.login') }}" class="mt-5 block text-center font-semibold text-[#1860C3] hover:underline">Kembali ke halaman masuk</a>

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Informasi">
+  <g stroke="#FFFFFF" color="#FFFFFF"><circle cx="12" cy="12" r="9.5"/></g>
+  <g stroke="#F47234" color="#F47234"><line x1="12" y1="16" x2="12" y2="12"/><circle cx="12" cy="8" r="1" fill="currentColor"/></g>
+</svg>

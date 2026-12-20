@@ -90,9 +90,9 @@
         </div>
 
         <div class="relative z-10 mx-auto flex min-h-screen w-full flex-col items-center justify-center gap-6 px-4 py-8 sm:px-8">
-            <header class="animate-fade-up flex items-center justify-center transition-transform duration-200 hover:scale-105">
+            <header class="animate-fade-up flex items-center justify-center">
                 <a href="{{ route('landing') }}" aria-label="Kembali ke beranda CSBI">
-                    <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-16 w-auto object-contain sm:h-[72px]">
+                    <img src="{{ asset('images/brand/primary-light.png?v=kit2') }}" alt="CSBI" class="h-24 w-auto object-contain sm:h-32">
                 </a>
             </header>
 
@@ -178,7 +178,7 @@
                         <div class="pt-2">
                             <button
                                 type="submit"
-                                class="h-[46px] w-full rounded-xl bg-[#1860C3] text-[14px] font-semibold text-white transition duration-150 hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow-md active:translate-y-0 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-[#71A9DB] focus:ring-offset-2"
+                                class="ui-primary h-[46px] w-full rounded-xl bg-[#1860C3] text-[14px] font-semibold text-white transition duration-150 hover:-translate-y-0.5 hover:bg-[#3D80CB] hover:shadow-md active:translate-y-0 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-[#71A9DB] focus:ring-offset-2"
                             >
                                 Lanjut
                             </button>

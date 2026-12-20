@@ -187,3 +187,16 @@ body:has(.program-dialog[open]) { overflow: hidden; }
     .csbi .landing-ornaments *, .csbi .landing-school * { animation: none; }
     .csbi * { transition: none; }
 }
+.landing-brand-intro { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+    .landing-brand-intro.is-playing {
+        position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+        background: white; pointer-events: none;
+        animation: landing-brand-exit 2.05s ease both;
+    }
+    .landing-brand-intro img { width: min(220px, 52vw); height: auto; }
+    @keyframes landing-brand-exit {
+        0%, 82% { opacity: 1; }
+        100% { opacity: 0; }
+    }
+}

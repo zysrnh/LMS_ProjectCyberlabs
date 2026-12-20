@@ -2,6 +2,7 @@
 @import './admin.css';
 @import './materials.css';
 @import './page-motion.css';
+@import './ui-buttons.css';
 
 @tailwind base;
 @tailwind components;

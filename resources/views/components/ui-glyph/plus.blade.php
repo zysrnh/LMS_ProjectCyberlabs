@@ -1,0 +1,2 @@
+<g stroke="currentColor"><circle cx="12" cy="12" r="9.5"/></g>
+  <g stroke="var(--ui-icon-accent, #F06423)"><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></g>

@@ -21,6 +21,29 @@
         ];
     @endphp
 
+    <div class="landing-brand-intro" aria-hidden="true" id="landing-brand-intro">
+        <img data-src="{{ asset('images/brand/animated-primary-light.svg') }}" alt="" width="560" height="600">
+    </div>
+    <script>
+        (() => {
+            const intro = document.getElementById('landing-brand-intro');
+            const navigation = performance.getEntriesByType('navigation')[0];
+            if (!intro || matchMedia('(prefers-reduced-motion: reduce)').matches || navigation?.type === 'back_forward') return;
+            const events = ['pointerdown', 'keydown', 'wheel', 'pageshow'];
+            let timer;
+            const finish = (event) => {
+                if (event?.type === 'pageshow' && !event.persisted) return;
+                clearTimeout(timer);
+                intro.remove();
+                events.forEach(name => window.removeEventListener(name, finish));
+            };
+            intro.querySelector('img').src = intro.querySelector('img').dataset.src;
+            intro.classList.add('is-playing');
+            events.forEach(name => window.addEventListener(name, finish, { passive: true }));
+            timer = setTimeout(finish, 2150);
+        })();
+    </script>
+
     <div class="csbi" x-data="{ account: false, active: 'beranda',
         track() {
             const middle = (window.innerHeight + this.$refs.header.offsetHeight) / 2;
@@ -32,7 +55,7 @@
         <header class="landing-header sticky top-0 z-40" x-ref="header">
             <div class="landing-wrap landing-bar">
                 <a href="#beranda" aria-label="Beranda CSBI" @click="account = false">
-                    <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" width="494" height="518" class="h-12 w-auto md:h-14">
+                    <img src="{{ asset('images/brand/horizontal-light.png?v=kit2') }}" alt="CSBI" width="2460" height="840" class="h-10 w-auto object-contain md:h-12">
                 </a>
                 <nav aria-label="Navigasi utama" id="landing-nav" class="landing-nav">
                     @foreach ($menu as $id => $label)
@@ -54,8 +77,8 @@
                     <div class="relative" @click.outside="account = false" @focusout="if (!$el.contains($event.relatedTarget)) account = false">
                         <button type="button" class="landing-btn primary !min-h-11 !px-5" x-ref="account"
                             @click="account = !account" :aria-expanded="account" aria-controls="login-options">
-                            Masuk
-                            <svg class="motion-safe:transition-transform" width="17" height="17" viewBox="0 0 24 24" :class="{ 'rotate-180': account }" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                            <x-ui-icon name="action-login"/> Masuk
+                            <span :class="{ 'rotate-180': account }" class="inline-flex motion-safe:transition-transform"><x-ui-icon name="chevron-down"/></span>
                         </button>
                         <div id="login-options" x-cloak x-show="account" @click="account = false"
                             x-transition:enter="motion-safe:transition motion-safe:duration-200 ease-out"
@@ -82,11 +105,11 @@
                         <p>Akses materi, kerjakan latihan, dan ikuti ujian Paket A, B, dan C kapan saja, di mana saja.</p>
                         <div class="flex flex-wrap justify-center gap-3 lg:justify-start">
                             <a class="landing-btn primary" href="{{ route('student.login') }}">
-                                Mulai belajar <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                                Mulai belajar <x-ui-icon name="action-next"/>
                             </a>
                             @if ($examsOpen)
                             <a class="landing-btn outline-btn" href="{{ route('ujian.identitas') }}">
-                                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1.5"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2m-8 9 3 3 5-6"/></svg>
+                                <x-admin-icon name="ujian"/>
                                 Ikuti ujian
                             </a>
                             @else
