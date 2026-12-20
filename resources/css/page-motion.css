@@ -1,0 +1,33 @@
+/* Same-origin document navigation. The sidebar and background stay in the root snapshot. */
+@view-transition {
+    navigation: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    main { view-transition-name: page-content; }
+
+    ::view-transition-group(root),
+    ::view-transition-group(page-content) { animation-duration: 180ms; }
+
+    ::view-transition-old(root) { animation: page-fade-out 140ms ease-in both; }
+    ::view-transition-new(root) { animation: page-fade-in 180ms ease-out both; }
+    ::view-transition-old(page-content) { animation: content-out 140ms ease-in both; }
+    ::view-transition-new(page-content) { animation: content-in 190ms ease-out both; }
+
+    @keyframes page-fade-out { to { opacity: 0; } }
+    @keyframes page-fade-in { from { opacity: 0; } }
+    @keyframes content-out { to { opacity: 0; transform: translateY(-4px); } }
+    @keyframes content-in { from { opacity: 0; transform: translateY(5px); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition { navigation: none; }
+}
+
+.student-brand-logo {
+    display: block;
+    width: 48px;
+    height: 48px;
+    max-width: 48px;
+    flex: none;
+}

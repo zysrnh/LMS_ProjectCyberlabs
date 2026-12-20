@@ -3,7 +3,7 @@ const pagedLists = document.querySelectorAll('[data-paged-list]');
 function animatePage(list, direction) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const rows = list.querySelectorAll('tbody tr, .activity-row, .book-card, :scope > .approval-row, :scope > .reading-details, :scope > .study-empty, :scope > .grid > a');
+    const rows = list.querySelectorAll('tbody tr, .activity-row, :scope > .approval-row, :scope > .reading-details, :scope > .study-empty, :scope > .grid > a:not(.book-card)');
     rows.forEach((row, index) => {
         row.animate([
             { opacity: 0.4, transform: 'translateY(5px)' },

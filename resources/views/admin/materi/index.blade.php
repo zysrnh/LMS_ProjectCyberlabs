@@ -1,6 +1,6 @@
 <x-admin-layout>
     <x-slot:title>Materi</x-slot:title>
-    <div class="lesson-space">
+    <div class="lesson-space material-catalog">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-2xl font-bold">Materi pembelajaran</h1>
@@ -18,7 +18,9 @@
             ['Siswa yang membuka', $progress->readers, 'siswa', 'bg-violet-50 text-violet-700'],
             ['Total penyelesaian', $progress->finished, 'checked', 'bg-teal-50 text-teal-700'],
         ]"/>
-        <form class="lesson-card mb-5 space-y-4">
+        <details class="catalog-filters mb-4" @if(request()->hasAny(['q','paket_id','kelas_id','mata_pelajaran_id','status'])) open @endif>
+        <summary class="cursor-pointer font-semibold text-blue-700">Filter materi</summary>
+        <form class="lesson-card mt-3 space-y-4" data-material-filter method="get" action="{{ route('admin.materi.index') }}">
             @include('admin.materi.fields')
             <div class="flex flex-wrap items-center gap-3">
                 <div class="relative w-full sm:min-w-48 sm:flex-1">
@@ -27,10 +29,11 @@
                 </div>
                 <x-custom-select name="status" class="sm:!w-44" :value="request('status')" placeholder="Semua status"
                     :options="[['value'=>'draft','label'=>'Draf'],['value'=>'published','label'=>'Terbit']]"/>
-                <button class="lesson-btn">Terapkan</button>
                 <a href="{{ route('admin.materi.index') }}" class="px-2 text-slate-500 transition hover:text-blue-700">Atur ulang</a>
             </div>
+            <p data-filter-status role="status" class="text-sm text-slate-500"></p>
         </form>
+        </details>
         <div id="material-list" data-paged-list aria-live="polite">
             @forelse($items->getCollection()->groupBy(fn ($row) => $row->kelas_id.'-'.$row->mata_pelajaran_id) as $rows)
                 @php($head = $rows->first())

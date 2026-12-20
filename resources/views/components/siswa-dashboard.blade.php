@@ -48,7 +48,7 @@
         <header class="border-b border-[#E5ECF6] bg-white px-4 py-3 lg:hidden">
             <div class="flex items-center justify-between">
                 <div class="inline-flex items-center">
-                    <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" class="h-9 w-auto object-contain">
+                    <img src="{{ asset('images/logo-csbi.png') }}" alt="CSBI" width="36" height="36" class="h-9 w-9 object-contain">
                 </div>
                 <form method="POST" action="{{ route('ujian.identitas.ganti') }}">
                     @csrf
@@ -83,8 +83,9 @@
                         <img
                             src="{{ asset('images/logo-csbi.png') }}"
                             alt="CSBI"
-                            :class="sidebarCollapsed ? 'h-9' : 'h-12'"
-                            class="w-auto object-contain transition-all duration-300"
+                            width="48" height="48"
+                            :style="sidebarCollapsed ? 'width:36px;height:36px' : 'width:48px;height:48px'"
+                            class="student-brand-logo object-contain"
                         >
                     </div>
 

@@ -6,6 +6,8 @@ import calendar from './calendar';
 import './dashboard';
 import './material-attachments';
 import './material-time';
+import './material-filter';
+import './page-motion';
 
 window.Alpine = Alpine;
 

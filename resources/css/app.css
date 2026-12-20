@@ -1,6 +1,7 @@
 @import './landing.css';
 @import './admin.css';
 @import './materials.css';
+@import './page-motion.css';
 
 @tailwind base;
 @tailwind components;
