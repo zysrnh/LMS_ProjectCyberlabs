@@ -4,6 +4,7 @@
     $navItems = [
         ['student.dashboard', 'Beranda', 'dashboard'],
         ['student.materials', 'Materi', 'paket'],
+        ['student.tasks', 'Tugas', 'tugas'],
         ['student.attendance', 'Absensi', 'absensi'],
         ['ujian.mapel', 'Ujian', $examsOpen ? 'ujian' : 'lock'],
         ['ujian.nilai', 'Nilai', 'hasil'],

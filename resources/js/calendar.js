@@ -7,14 +7,15 @@ const key = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()]
     .map(n => String(n).padStart(2, '0')).join('-');
 const format = (date, options) => date.toLocaleDateString('id-ID', options);
 
-export default (value, today, maximum, birthday = false, markedDates = []) => ({
-    value, today, maximum,
+export default (value, today, maximum, birthday = false, markedDates = [], placeholder = 'Pilih tanggal') => ({
+    value, today, maximum, placeholder,
     markedDates: new Set(markedDates),
     open: false,
-    cursor: parseDate(value || maximum),
+    above: false,
+    cursor: parseDate(value || (birthday ? maximum : today)),
     years: false,
     get displayValue() {
-        if (!this.value) return 'Pilih tanggal lahir';
+        if (!this.value) return this.placeholder;
         return format(parseDate(this.value), { day: 'numeric', month: birthday ? 'long' : 'short', year: 'numeric' });
     },
     get lastYear() {
@@ -97,7 +98,10 @@ export default (value, today, maximum, birthday = false, markedDates = []) => ({
         this.open = !this.open;
         this.months = false;
         this.years = birthday && !this.value;
-        this.cursor = parseDate(this.value || this.maximum);
+        this.cursor = parseDate(this.value || (birthday ? this.maximum : this.today));
+        const rect = this.$refs.trigger.getBoundingClientRect();
+        const below = window.innerHeight - rect.bottom;
+        this.above = below < 420 && rect.top > below;
         if (this.open) this.focusCell();
     },
     close() {

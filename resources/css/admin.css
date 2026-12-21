@@ -168,6 +168,7 @@
     padding: 16px; border: 1px solid var(--line); background: white;
     box-shadow: 0 12px 36px #17396921; border-radius: 18px; font-size: 14px;
 }
+.calendar-panel.opens-up { top: auto; bottom: calc(100% + 8px); }
 .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); text-align: center; gap: 3px; }
 .calendar-grid.month-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
 .calendar-step, .calendar-grid button { display: grid; place-items: center; height: 36px; border-radius: 10px; }

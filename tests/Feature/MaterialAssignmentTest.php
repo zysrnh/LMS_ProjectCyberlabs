@@ -23,12 +23,13 @@ class MaterialAssignmentTest extends TestCase
         Storage::fake('local');
         $package = Paket::create(['nama' => 'Paket A', 'is_active' => true]);
         $class = Kelas::create(['nama' => 'Kelas 1', 'paket_id' => $package->id]);
+        $otherClass = Kelas::create(['nama' => 'Kelas 2', 'paket_id' => $package->id]);
         $subject = MataPelajaran::create(['nama' => 'Bahasa Indonesia']);
-        $student = User::factory()->create(['role' => 'siswa', 'name' => 'Siswa LKPD', 'kelas_id' => $class->id]);
+        $student = User::factory()->create(['role' => 'siswa', 'name' => 'Siswa LKPD', 'kelas_id' => $class->id, 'all_packages_access' => true]);
         $registration = StudentRegistration::create(['name' => $student->name, 'kelas_id' => $class->id, 'profile' => []]);
         $registration->forceFill(['student_id' => $student->id, 'pin_hash' => bcrypt('123456')])->save();
         $material = LearningMaterial::create([
-            'kelas_id' => $class->id,
+            'kelas_id' => $otherClass->id,
             'mata_pelajaran_id' => $subject->id,
             'title' => 'LKPD Huruf Vokal',
             'chapter' => 'Bab 1',
@@ -50,6 +51,7 @@ class MaterialAssignmentTest extends TestCase
         $this->withSession($studentSession)->post('/siswa/materi/'.$material->id.'/kumpulkan', [
             'submission' => UploadedFile::fake()->create('jawaban.pdf', 12, 'application/pdf'),
         ])->assertSessionHasNoErrors();
+        $this->withSession($studentSession)->get('/siswa/tugas')->assertOk()->assertSee('LKPD Huruf Vokal')->assertSee('Sudah dikumpulkan');
 
         $submission = MaterialSubmission::sole();
         Storage::disk('local')->assertExists($submission->file_path);

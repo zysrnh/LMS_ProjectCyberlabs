@@ -3,7 +3,13 @@
     @php
         $assignmentDue = old('assignment_due_at', $item->assignment_due_at?->format('Y-m-d\\TH:i'));
         $assignmentDueDate = is_string($assignmentDue) ? substr($assignmentDue, 0, 10) : '';
-        $assignmentDueTime = is_string($assignmentDue) ? substr($assignmentDue, 11, 5) : '';
+        $nowForDueTime = now('Asia/Jakarta');
+        $defaultDueTime = $nowForDueTime->copy()->minute($nowForDueTime->minute < 30 ? 30 : 0)->second(0);
+        if ($nowForDueTime->minute >= 30) {
+            $defaultDueTime->addHour();
+        }
+        $defaultDueTime = $defaultDueTime->format('H:i');
+        $assignmentDueTime = is_string($assignmentDue) && substr($assignmentDue, 11, 5) !== '' ? substr($assignmentDue, 11, 5) : $defaultDueTime;
         $assignmentCalendarMax = now('Asia/Jakarta')->addYears(5)->toDateString();
         $assignmentTimeOptions = collect(range(0, 23))->flatMap(fn ($hour) => collect([0, 30])->map(fn ($minute) => [
             'value' => sprintf('%02d:%02d', $hour, $minute),

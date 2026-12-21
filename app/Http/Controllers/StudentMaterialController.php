@@ -8,6 +8,7 @@ use App\Models\StudentRegistration;
 use App\Models\MaterialSubmission;
 use App\Models\User;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,9 +40,20 @@ class StudentMaterialController implements HasMiddleware
         return request()->attributes->get('learner');
     }
 
+    private function materials(): Builder
+    {
+        $siswa = $this->student();
+
+        return LearningMaterial::query()
+            ->whereNotNull('published_at')
+            ->whereHas('kelas.paket', fn ($query) => $query->where('is_active', true))
+            ->when(! $siswa->all_packages_access, fn (Builder $query) => $query->where('kelas_id', $siswa->kelas_id))
+            ->orderBy('mata_pelajaran_id')->orderBy('chapter')->orderBy('subchapter')->orderBy('id');
+    }
+
     private function material(int $id): LearningMaterial
     {
-        return $this->student()->kelas->publishedMaterials()->findOrFail($id);
+        return $this->materials()->findOrFail($id);
     }
 
     public function index(): View
@@ -51,12 +63,32 @@ class StudentMaterialController implements HasMiddleware
         return view('siswa.materials', [
             'siswa' => $siswa,
             'examsOpen' => ExamAccess::isOpen(),
-            'lessons' => $siswa->kelas->publishedMaterials()->with([
+            'lessons' => $this->materials()->with([
                 'subject',
                 'progress' => fn ($query) => $query->where('user_id', $siswa->id)
                     ->withCount(['visits' => fn ($visits) => $visits->whereColumn('material_pages.file_id', 'material_progress.file_id')]),
             ])
                 ->get(['id', 'title', 'chapter', 'subchapter', 'mata_pelajaran_id', 'cover', 'body', 'youtube_id']),
+        ]);
+    }
+
+    public function tasks(): View
+    {
+        $siswa = $this->student();
+        $lessons = $this->materials()
+            ->where('material_type', 'lkpd')
+            ->with([
+                'subject',
+                'submissions' => fn ($query) => $query->where('user_id', $siswa->id),
+            ])
+            ->orderBy('assignment_due_at')
+            ->orderBy('id')
+            ->get(['id', 'title', 'chapter', 'subchapter', 'mata_pelajaran_id', 'assignment_instructions', 'assignment_due_at', 'assignment_max_score', 'material_type']);
+
+        return view('siswa.tasks', [
+            'siswa' => $siswa,
+            'examsOpen' => ExamAccess::isOpen(),
+            'tasks' => $lessons,
         ]);
     }
 
@@ -76,7 +108,7 @@ class StudentMaterialController implements HasMiddleware
             ? $item->submissions()->where('user_id', $siswa->id)->first()
             : null;
 
-        $unfinished = $siswa->kelas->publishedMaterials()
+        $unfinished = $this->materials()
             ->whereDoesntHave('progress', fn ($query) => $query->where('user_id', $siswa->id)->whereNotNull('completed_at'))
             ->with('subject')
             ->get();

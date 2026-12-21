@@ -49,6 +49,7 @@ Route::prefix('siswa/materi')->controller(StudentMaterialController::class)->gro
     Route::post('/{id}/waktu', 'track')->name('student.materials.track');
     Route::post('/{id}/selesai', 'complete')->name('student.materials.complete');
 });
+Route::get('siswa/tugas', [StudentMaterialController::class, 'tasks'])->name('student.tasks');
 Route::get('/siswa/dashboard', [SiswaUjianController::class, 'dashboard'])->name('student.dashboard');
 Route::get('/siswa/absensi', [StudentAttendanceController::class, 'index'])->name('student.attendance');
 Route::post('/siswa/ganti-kelas', [StudentAccessController::class, 'switchClass'])->name('student.class.switch');

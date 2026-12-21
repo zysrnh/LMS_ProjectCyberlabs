@@ -1,11 +1,12 @@
-@props(['name', 'value', 'label', 'max', 'birthday' => false, 'markedDates' => []])
+@props(['name', 'value', 'label', 'max', 'birthday' => false, 'markedDates' => [], 'placeholder' => null])
 @php
+    $emptyLabel = $placeholder ?? ($birthday ? 'Pilih tanggal lahir' : 'Pilih tanggal');
     $today = now('Asia/Jakarta')->toDateString();
     if (!is_string($value) || !preg_match('/^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}$/', $value) || $value > $max || !checkdate((int) substr($value, 5, 2), (int) substr($value, 8), (int) substr($value, 0, 4))) {
         $value = '';
     }
 @endphp
-<div class="admin-calendar" x-data="calendar(@js($value), @js($today), @js($max), @js($birthday), @js($markedDates))"
+<div class="admin-calendar" x-data="calendar(@js($value), @js($today), @js($max), @js($birthday), @js($markedDates), @js($emptyLabel))"
      @click.outside="open = false" @keydown.escape.stop="close()"
      @focusout="if ($event.relatedTarget && !$el.contains($event.relatedTarget)) open = false">
     <input type="hidden" name="{{ $name }}" value="{{ $value }}" :value="value">
@@ -15,7 +16,7 @@
         <span x-text="displayValue" :class="{ 'text-slate-500': !value }"></span>
         <x-admin-icon name="down" class="h-4 w-4" ::class="{ 'rotate-180': open }"/>
     </button>
-    <div class="calendar-panel" x-cloak x-show="open" x-transition.opacity.duration.150ms x-ref="panel" role="dialog" aria-label="{{ $label }}">
+    <div class="calendar-panel" :class="{ 'opens-up': above }" x-cloak x-show="open" x-transition.opacity.duration.150ms x-ref="panel" role="dialog" aria-label="{{ $label }}">
         <div class="mb-3 flex items-center justify-between">
             <button type="button" class="calendar-step" @click="move(-1)" :disabled="!canMove(-1)" :aria-label="years ? '20 tahun sebelumnya' : months ? 'Tahun sebelumnya' : 'Bulan sebelumnya'">
                 <x-admin-icon name="next" class="h-4 w-4 rotate-180"/>
