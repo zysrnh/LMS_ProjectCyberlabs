@@ -18,6 +18,36 @@ class AttendanceSessionTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_teacher_opens_own_meeting_attendance_as_a_draft(): void
+    {
+        $package = Paket::create(['nama' => 'Paket A', 'is_active' => true]);
+        $class = Kelas::create(['nama' => 'Kelas 1', 'paket_id' => $package->id]);
+        $subject = MataPelajaran::create(['nama' => 'Matematika']);
+        $teacher = User::factory()->create(['role' => 'guru']);
+        $teacher->paketAjar()->attach($package);
+        $otherTeacher = User::factory()->create(['role' => 'guru']);
+        $otherTeacher->paketAjar()->attach($package);
+        $student = User::factory()->create(['role' => 'siswa', 'kelas_id' => $class->id]);
+        $session = AttendanceSession::create([
+            'kelas_id' => $class->id, 'mata_pelajaran_id' => $subject->id, 'teacher_id' => $teacher->id,
+            'scheduled_on' => now('Asia/Jakarta')->toDateString(), 'starts_at' => '08:00', 'ends_at' => '09:00',
+        ]);
+
+        $this->actingAs($teacher)->get(route('admin.absensi.index'))->assertOk()->assertSee('Pertemuan hari ini')->assertSee('Matematika');
+        $this->get(route('admin.absensi.index', [
+            'tab' => 'siswa', 'tanggal' => $session->scheduled_on->toDateString(),
+            'kelas_id' => $class->id, 'sesi_id' => $session->id, 'mulai' => 1,
+        ]))->assertOk()->assertSee('Semua siswa')->assertSee($student->name);
+        $this->assertDatabaseCount('session_attendances', 0);
+        $this->actingAs($otherTeacher)->post(route('admin.absensi.sessions.store', $session), [
+            'records' => [$student->id => 'hadir'],
+        ])->assertForbidden();
+        $this->actingAs($teacher)->post(route('admin.absensi.sessions.store', $session), [
+            'records' => [$student->id => 'izin'],
+        ])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('session_attendances', ['attendance_session_id' => $session->id, 'user_id' => $student->id, 'status' => 'izin']);
+    }
+
     public function test_parallel_meetings_in_different_classes_and_packages_are_allowed(): void
     {
         $packageA = Paket::create(['nama' => 'Paket A', 'is_active' => true]);
@@ -118,10 +148,14 @@ class AttendanceSessionTest extends TestCase
             $this->post(route('admin.absensi.sessions.store', $session), ['records' => [$student->id => 'hadir']])
                 ->assertSessionHasNoErrors();
             $this->assertDatabaseHas('session_attendances', ['attendance_session_id' => $session->id, 'user_id' => $student->id, 'status' => 'hadir']);
+            $this->get(route('admin.absensi.index', ['tab' => 'siswa', 'tanggal' => $date, 'kelas_id' => $class->id, 'sesi_id' => $session->id]))
+                ->assertOk()->assertSee('100%');
             $entry = StudentRegistration::create(['name' => $student->name, 'kelas_id' => $class->id, 'profile' => []]);
             $entry->forceFill(['student_id' => $student->id, 'pin_hash' => bcrypt('123456')])->save();
             $this->withSession(['student_pin_id' => $student->id, 'siswa_id' => $student->id, 'student_pin_version' => $entry->pinVersion()])
-                ->get(route('student.attendance'))->assertOk()->assertSee('Absensi pertemuan')->assertSee('Matematika');
+                ->get(route('student.attendance'))->assertOk()->assertSee('Absensi pertemuan')
+                ->assertSee('Riwayat kehadiran')->assertSee('Matematika')
+                ->assertDontSee('Belum ada absensi tercatat.');
             $book->disconnectWorksheets();
         } finally {
             unlink($path);

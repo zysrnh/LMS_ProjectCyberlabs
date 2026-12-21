@@ -7,8 +7,9 @@ const key = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()]
     .map(n => String(n).padStart(2, '0')).join('-');
 const format = (date, options) => date.toLocaleDateString('id-ID', options);
 
-export default (value, today, maximum, birthday = false) => ({
+export default (value, today, maximum, birthday = false, markedDates = []) => ({
     value, today, maximum,
+    markedDates: new Set(markedDates),
     open: false,
     cursor: parseDate(value || maximum),
     years: false,
@@ -54,7 +55,8 @@ export default (value, today, maximum, birthday = false) => ({
             return {
                 id,
                 label: this.months ? format(date, { month: 'short' }) : date.getDate(),
-                full: format(date, this.months ? { month: 'long', year: 'numeric' } : { dateStyle: 'full' }),
+                full: format(date, this.months ? { month: 'long', year: 'numeric' } : { dateStyle: 'full' }) + (!this.months && this.markedDates.has(id) ? ', ada absensi' : ''),
+                marked: !this.months && this.markedDates.has(id),
                 column: index === 0 ? offset + 1 : 'auto',
                 selected: id.slice(0, length) === this.value.slice(0, length),
                 current: id.slice(0, length) === this.today.slice(0, length),

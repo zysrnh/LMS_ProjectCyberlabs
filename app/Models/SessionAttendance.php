@@ -13,4 +13,9 @@ class SessionAttendance extends Model
     {
         return $this->belongsTo(AttendanceSession::class, 'attendance_session_id');
     }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 }

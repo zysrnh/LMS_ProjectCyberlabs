@@ -19,6 +19,8 @@
     $classOptions = array_merge([['value' => '', 'label' => 'Pilih kelas']], $classOptions);
     $subjectOptions = array_merge([['value' => '', 'label' => 'Pilih mapel']], $subjectOptions);
     $teacherOptions = array_merge([['value' => '', 'label' => 'Pilih guru']], $teacherOptions);
+    $hourOptions = array_merge([['value' => '', 'label' => 'Jam']], array_map(fn ($hour) => ['value' => sprintf('%02d', $hour), 'label' => sprintf('%02d', $hour)], range(0, 23)));
+    $minuteOptions = array_map(fn ($minute) => ['value' => sprintf('%02d', $minute), 'label' => sprintf('%02d', $minute)], range(0, 59));
 @endphp
 <section class="admin-card meeting-calendar" x-data="meetingCalendar(@js($calendarData))">
     <div class="meeting-calendar-toolbar">
@@ -97,7 +99,7 @@
                     <p class="meeting-empty" x-show="!dayMeetings.length">Belum ada pertemuan pada tanggal ini.</p>
                 </div>
                 @if(auth()->user()->isAdmin())
-                    <form class="meeting-editor" x-ref="editor" method="POST" :action="editing ? editing.update : store">
+                    <form class="meeting-editor" x-ref="editor" method="POST" :action="editing ? editing.update : store" @submit="if (!validateRows()) $event.preventDefault()">
                         @csrf
                         <input type="hidden" name="_method" :value="editing ? 'PATCH' : 'POST'">
                         <input type="hidden" name="session_id" :value="editing?.id || ''">
@@ -125,17 +127,26 @@
                                         name-expression="editing ? 'teacher_id' : 'meetings[' + index + '][teacher_id]'"/>
                                 </div>
                                 <div class="meeting-time-fields">
-                                    <label class="meeting-label">Mulai
-                                        <input class="meeting-field" type="time" :name="editing ? 'starts_at' : 'meetings[' + index + '][starts_at]'" x-model="row.start" required>
-                                    </label>
-                                    <label class="meeting-label">Selesai
-                                        <input class="meeting-field" type="time" :name="editing ? 'ends_at' : 'meetings[' + index + '][ends_at]'" x-model="row.end" required>
-                                    </label>
+                                    <div class="meeting-label">Mulai (WIB)
+                                        <div class="meeting-clock-fields">
+                                            <x-attendance-select label="Jam mulai" :options="$hourOptions" model="row.startHour"/>
+                                            <x-attendance-select label="Menit mulai" :options="$minuteOptions" model="row.startMinute"/>
+                                        </div>
+                                        <input type="hidden" :name="editing ? 'starts_at' : 'meetings[' + index + '][starts_at]'" :value="row.startHour ? row.startHour + ':' + row.startMinute : ''">
+                                    </div>
+                                    <div class="meeting-label">Selesai (WIB)
+                                        <div class="meeting-clock-fields">
+                                            <x-attendance-select label="Jam selesai" :options="$hourOptions" model="row.endHour"/>
+                                            <x-attendance-select label="Menit selesai" :options="$minuteOptions" model="row.endMinute"/>
+                                        </div>
+                                        <input type="hidden" :name="editing ? 'ends_at' : 'meetings[' + index + '][ends_at]'" :value="row.endHour ? row.endHour + ':' + row.endMinute : ''">
+                                    </div>
                                 </div>
                                 <button type="button" class="meeting-remove" x-show="!editing && rows.length > 1" @click="removeRow(index)">Hapus baris</button>
                             </fieldset>
                         </template>
                         <button type="button" class="meeting-add" x-show="!editing && rows.length < 50" @click="addRow()">+ Tambah mapel</button>
+                        <p class="meeting-form-error" role="alert" x-show="formError" x-cloak x-text="formError"></p>
                         <button class="staff-save meeting-submit" x-text="editing ? 'Simpan perubahan' : 'Simpan pertemuan'"></button>
                     </form>
                 @endif

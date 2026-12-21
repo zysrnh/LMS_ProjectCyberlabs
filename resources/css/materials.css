@@ -445,3 +445,46 @@ html:has(.pdf-room[open]) { overflow:hidden; }
     .student-reading-page .reading-quiz-status { flex-wrap: wrap; }
     .reading-title { font-size: 24px; }
 }
+.student-attendance-page { display: grid; gap: 24px; }
+.student-attendance-heading { display: grid; gap: 4px; }
+.student-attendance-heading p { margin: 0; }
+.student-attendance-grid { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr); align-items: start; gap: 24px; }
+.student-attendance-side { display: grid; gap: 24px; min-width: 0; }
+.student-attendance-card { min-width: 0; padding: 24px; }
+.student-attendance-card h2 { padding-bottom: 12px; border-bottom: 1px solid #dfeafa; font-size: 18px; font-weight: 700; }
+.student-attendance-history { min-height: 360px; }
+.student-attendance-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 16px 0 20px; }
+.student-attendance-summary > div { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 10px; border-radius: 10px; background: #f3f7fc; color: #526681; font-size: 12px; }
+.student-attendance-summary strong { color: #192957; font-size: 16px; }
+.student-attendance-table-head, .student-attendance-table-row { display: grid; grid-template-columns: minmax(100px, 1.05fr) minmax(0, 1.5fr) minmax(85px, .75fr) minmax(72px, .7fr); align-items: center; gap: 12px; }
+.student-attendance-table-head { padding: 10px 12px; background: #f3f7fc; color: #526681; font-size: 12px; font-weight: 600; }
+.student-attendance-table-row { min-height: 56px; padding: 10px 12px; border-bottom: 1px solid #dfeafa; font-size: 13px; }
+.student-attendance-table-row > * { min-width: 0; overflow-wrap: anywhere; }
+.student-attendance-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #dfeafa; }
+.student-attendance-row > div { min-width: 0; }
+.student-attendance-row strong { overflow-wrap: anywhere; }
+.student-attendance-row p { margin-top: 4px; }
+.student-attendance-status { display: inline-flex; justify-content: center; width: fit-content; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.student-attendance-status.is-hadir { background: #e4f7ed; color: #166534; }
+.student-attendance-status.is-izin { background: #e6f0ff; color: #175ab0; }
+.student-attendance-status.is-sakit { background: #fff3d6; color: #8a5300; }
+.student-attendance-status.is-alpa { background: #fde9e8; color: #a72826; }
+.student-attendance-empty { display: grid; place-items: center; min-height: 100px; padding: 24px 12px; color: #64748b; text-align: center; }
+.student-attendance-pagination { max-width: 100%; overflow-x: auto; margin-top: 12px; }
+main:has(.student-attendance-page) > div[aria-hidden="true"] > svg:first-of-type { top: 110px; right: 2%; opacity: .14; }
+main:has(.student-attendance-page) > div[aria-hidden="true"] > svg:not(:first-of-type) { opacity: .15; }
+@media (max-width: 1023px) {
+    .student-attendance-grid { grid-template-columns: minmax(0, 1fr); }
+    .student-attendance-history { min-height: 0; }
+}
+@media (max-width: 699px) {
+    .student-attendance-page, .student-attendance-grid, .student-attendance-side { gap: 16px; }
+    .student-attendance-card { padding: 16px; }
+    .student-attendance-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .student-attendance-table-head { display: none; }
+    .student-attendance-table-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+    .student-attendance-table-row > :nth-child(2) { grid-column: 1; grid-row: 1; }
+    .student-attendance-table-row > :nth-child(1) { grid-column: 1; grid-row: 2; color: #526681; }
+    .student-attendance-table-row > :nth-child(3) { grid-column: 1; grid-row: 3; color: #526681; }
+    .student-attendance-table-row > :nth-child(4) { grid-column: 2; grid-row: 1 / 4; }
+}

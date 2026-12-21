@@ -86,6 +86,7 @@ Route::middleware(['auth', 'role:superadmin,admin,guru,pengawas'])
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/absensi', [AttendanceController::class, 'index'])->name('absensi.index');
+        Route::get('/absensi/rekap', [AttendanceController::class, 'recap'])->name('absensi.recap');
         Route::get('/jadwal', [AcademicScheduleController::class, 'index'])->name('jadwal.index');
         Route::get('/jadwal/export', [AcademicScheduleController::class, 'export'])->name('jadwal.export');
 

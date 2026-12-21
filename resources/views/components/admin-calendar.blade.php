@@ -1,11 +1,11 @@
-@props(['name', 'value', 'label', 'max', 'birthday' => false])
+@props(['name', 'value', 'label', 'max', 'birthday' => false, 'markedDates' => []])
 @php
     $today = now('Asia/Jakarta')->toDateString();
     if (!is_string($value) || !preg_match('/^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}$/', $value) || $value > $max || !checkdate((int) substr($value, 5, 2), (int) substr($value, 8), (int) substr($value, 0, 4))) {
         $value = '';
     }
 @endphp
-<div class="admin-calendar" x-data="calendar(@js($value), @js($today), @js($max), @js($birthday))"
+<div class="admin-calendar" x-data="calendar(@js($value), @js($today), @js($max), @js($birthday), @js($markedDates))"
      @click.outside="open = false" @keydown.escape.stop="close()"
      @focusout="if ($event.relatedTarget && !$el.contains($event.relatedTarget)) open = false">
     <input type="hidden" name="{{ $name }}" value="{{ $value }}" :value="value">
@@ -36,9 +36,13 @@
             <template x-for="cell in cells" :key="cell.id">
                 <button type="button" :style="{gridColumnStart: cell.column}" :aria-label="cell.full"
                         :aria-pressed="cell.selected" :aria-current="cell.current ? (months ? 'true' : 'date') : null"
-                        :tabindex="cell.focused ? 0 : -1" :disabled="cell.disabled" x-text="cell.label" @click="select(cell.id)"></button>
+                        :tabindex="cell.focused ? 0 : -1" :disabled="cell.disabled"
+                        :class="{ 'has-attendance': cell.marked }" x-text="cell.label" @click="select(cell.id)"></button>
             </template>
         </div>
+        @if($markedDates !== [])
+            <p class="calendar-attendance-legend" x-show="!months && !years"><span aria-hidden="true"></span>Ada absensi</p>
+        @endif
         <div class="mt-3 flex justify-between border-t border-slate-100 pt-3 text-[13px] font-semibold">
             <button type="button" class="p-1 text-slate-500" @click="close()">Tutup</button>
             @if ($birthday)

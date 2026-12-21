@@ -5,6 +5,7 @@ export default (data) => ({
     confirmDelete: null,
     store: data.store,
     rows: [],
+    formError: '',
     nextKey: 0,
     init() {
         this.reset();
@@ -34,13 +35,14 @@ export default (data) => ({
         return data.meetings[this.date] || [];
     },
     makeRow(values = {}) {
+        const [startHour = '', startMinute = '00'] = (values.start || '').split(':');
+        const [endHour = '', endMinute = '00'] = (values.end || '').split(':');
         return {
             key: this.nextKey++,
             classId: String(values.classId || data.filterClass || ''),
             subjectId: String(values.subjectId || ''),
             teacherId: String(values.teacherId || ''),
-            start: values.start || '',
-            end: values.end || '',
+            startHour, startMinute, endHour, endMinute,
         };
     },
     selectDay(date) {
@@ -54,6 +56,7 @@ export default (data) => ({
         }
     },
     reset() {
+        this.formError = '';
         this.editing = null;
         this.confirmDelete = null;
         this.formDate = this.date;
@@ -62,19 +65,20 @@ export default (data) => ({
     addRow() {
         if (this.rows.length >= 50) return;
         const previous = this.rows[this.rows.length - 1];
-        this.rows.push(this.makeRow({ classId: previous.classId, start: previous.end }));
+        this.rows.push(this.makeRow({ classId: previous.classId, start: previous.endHour ? previous.endHour + ':' + previous.endMinute : '' }));
     },
     startAdding() {
         this.reset();
         this.$nextTick(() => {
             this.$refs.editor.scrollIntoView({ block: 'nearest' });
-            this.$refs.editor.querySelector('select')?.focus({ preventScroll: true });
+            this.$refs.editor.querySelector('[role=combobox]')?.focus({ preventScroll: true });
         });
     },
     removeRow(index) {
         if (this.rows.length > 1) this.rows.splice(index, 1);
     },
     edit(item) {
+        this.formError = '';
         this.editing = item;
         this.confirmDelete = null;
         this.formDate = item.date;
@@ -85,5 +89,23 @@ export default (data) => ({
         if (window.matchMedia('(max-width: 1023px)').matches) {
             this.$nextTick(() => this.$refs.panel.scrollIntoView({ block: 'start' }));
         }
+    },
+    validateRows() {
+        this.formError = '';
+        for (const [index, row] of this.rows.entries()) {
+            const fields = [row.classId, row.subjectId, row.teacherId, row.startHour, row.startMinute, row.endHour, row.endMinute];
+            const missing = fields.findIndex(value => value === '');
+            if (missing !== -1) {
+                this.formError = 'Lengkapi semua pilihan pada Mapel ' + (index + 1) + '.';
+                this.$refs.editor.querySelectorAll('[role=combobox]')[index * 7 + missing]?.focus();
+                return false;
+            }
+            if (row.endHour + ':' + row.endMinute <= row.startHour + ':' + row.startMinute) {
+                this.formError = 'Jam selesai harus setelah jam mulai pada Mapel ' + (index + 1) + '.';
+                this.$refs.editor.querySelectorAll('[role=combobox]')[index * 7 + 5]?.focus();
+                return false;
+            }
+        }
+        return true;
     },
 });
