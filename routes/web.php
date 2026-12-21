@@ -45,6 +45,7 @@ Route::prefix('siswa/materi')->controller(StudentMaterialController::class)->gro
     Route::get('/{id}/file/{file}', 'file')->name('student.materials.file');
     Route::post('/{id}/halaman', 'page')->name('student.materials.page');
     Route::post('/{id}/kuis', 'quiz')->name('student.materials.quiz');
+    Route::post('/{id}/kumpulkan', 'submitAssignment')->name('student.materials.submit');
     Route::post('/{id}/waktu', 'track')->name('student.materials.track');
     Route::post('/{id}/selesai', 'complete')->name('student.materials.complete');
 });
@@ -96,6 +97,9 @@ Route::middleware(['auth', 'role:superadmin,admin,guru,pengawas'])
             Route::post('/absensi/guru/catat', [AttendanceController::class, 'check'])->name('absensi.check');
             Route::post('materi/impor-kuis', [MaterialController::class, 'importQuiz'])->name('materi.quiz.import');
             Route::patch('materi/{materi}/buka-kuis', [MaterialController::class, 'releaseQuiz'])->name('materi.quiz.release');
+            Route::get('materi/{materi}/pengumpulan', [MaterialController::class, 'submissions'])->name('materi.submissions');
+            Route::get('materi/{materi}/pengumpulan/{submission}/file', [MaterialController::class, 'submissionFile'])->name('materi.submissions.file');
+            Route::patch('materi/{materi}/pengumpulan/{submission}', [MaterialController::class, 'gradeSubmission'])->name('materi.submissions.grade');
             Route::resource('materi', MaterialController::class)->except(['index', 'show']);
         });
         Route::resource('materi', MaterialController::class)->only(['index', 'show']);

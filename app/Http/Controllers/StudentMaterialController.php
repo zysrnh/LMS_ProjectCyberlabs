@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ExamAccess;
 use App\Models\LearningMaterial;
 use App\Models\StudentRegistration;
+use App\Models\MaterialSubmission;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\JsonResponse;
@@ -12,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -70,13 +72,48 @@ class StudentMaterialController implements HasMiddleware
 
         $unreadPdfs = $progress->completed_at ? [] : $item->unreadPdfFiles($progress);
         $readingFinished = $unreadPdfs === [];
+        $submission = $item->material_type === 'lkpd'
+            ? $item->submissions()->where('user_id', $siswa->id)->first()
+            : null;
 
         $unfinished = $siswa->kelas->publishedMaterials()
             ->whereDoesntHave('progress', fn ($query) => $query->where('user_id', $siswa->id)->whereNotNull('completed_at'))
             ->with('subject')
             ->get();
 
-        return view('siswa.material', compact('siswa', 'item', 'progress', 'positions', 'readingFinished', 'unreadPdfs', 'unfinished') + ['examsOpen' => ExamAccess::isOpen()]);
+        return view('siswa.material', compact('siswa', 'item', 'progress', 'positions', 'readingFinished', 'unreadPdfs', 'unfinished', 'submission') + ['examsOpen' => ExamAccess::isOpen()]);
+    }
+
+    public function submitAssignment(Request $request, int $id): RedirectResponse
+    {
+        $item = $this->material($id);
+        abort_unless($item->material_type === 'lkpd', 404);
+        abort_if($item->assignment_due_at?->isPast(), 422, 'Batas pengumpulan tugas sudah lewat.');
+        $data = $request->validate([
+            'submission' => 'required|file|extensions:pdf,doc,docx,jpg,jpeg,png|max:10240',
+        ], ['submission.required' => 'Pilih file jawaban terlebih dahulu.', 'submission.*' => 'Jawaban harus berupa PDF, Word, JPG, atau PNG dengan ukuran maksimal 10 MB.']);
+        $file = $data['submission'];
+        $path = $file->store('materi/submissions', 'local');
+        abort_unless($path, 422, 'Jawaban gagal disimpan.');
+        $submission = $item->submissions()->where('user_id', $this->student()->id)->first();
+        $oldPath = $submission?->file_path;
+        $submission ??= new MaterialSubmission(['learning_material_id' => $item->id, 'user_id' => $this->student()->id]);
+        $submission->fill([
+            'file_path' => $path,
+            'original_name' => $file->getClientOriginalName(),
+            'mime_type' => $file->getMimeType(),
+            'file_size' => $file->getSize(),
+            'submitted_at' => now(),
+            'score' => null,
+            'feedback' => null,
+            'graded_by' => null,
+            'graded_at' => null,
+        ])->save();
+        if ($oldPath && $oldPath !== $path) {
+            Storage::disk('local')->delete($oldPath);
+        }
+
+        return back()->with('status', 'Jawaban tugas berhasil dikirim.');
     }
 
     public function quiz(Request $request, int $id): RedirectResponse

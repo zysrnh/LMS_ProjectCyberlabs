@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Models\LearningMaterial;
 use App\Models\MataPelajaran;
 use App\Models\MaterialProgress;
+use App\Models\MaterialSubmission;
 use App\Services\MaterialQuiz;
 use App\Services\WordMaterial;
 use Illuminate\Database\Eloquent\Builder;
@@ -95,6 +96,44 @@ class MaterialController
         return view('admin.materi.show', ['item' => $item, 'report' => $item->published_at ? $this->data->materialReport($item) : null]);
     }
 
+    public function submissions(int $materi): View
+    {
+        $item = $this->materials()->with(['kelas.paket', 'subject'])->findOrFail($materi);
+        abort_unless($item->material_type === 'lkpd', 404);
+        $submissions = $item->submissions()->with('user')->orderByDesc('submitted_at')->get();
+
+        return view('admin.materi.submissions', compact('item', 'submissions'));
+    }
+
+    public function gradeSubmission(Request $request, int $materi, int $submission): RedirectResponse
+    {
+        $item = $this->materials()->findOrFail($materi);
+        abort_unless($item->material_type === 'lkpd', 404);
+        $entry = $item->submissions()->findOrFail($submission);
+        $maxScore = $item->assignment_max_score ?? 100;
+        $data = $request->validate([
+            'score' => ['nullable', 'numeric', 'min:0', 'max:'.$maxScore],
+            'feedback' => ['nullable', 'string', 'max:5000'],
+        ]);
+        $entry->update([
+            'score' => $data['score'] ?? null,
+            'feedback' => $data['feedback'] ?? null,
+            'graded_by' => $request->user()->id,
+            'graded_at' => now(),
+        ]);
+
+        return back()->with('status', 'Penilaian tugas berhasil disimpan.');
+    }
+
+    public function submissionFile(int $materi, int $submission): StreamedResponse
+    {
+        $item = $this->materials()->findOrFail($materi);
+        $entry = $item->submissions()->findOrFail($submission);
+        abort_unless(Storage::disk('local')->exists($entry->file_path), 404);
+
+        return Storage::disk('local')->download($entry->file_path, $entry->original_name, ['Content-Type' => $entry->mime_type]);
+    }
+
     public function file(int $materi, string $file): StreamedResponse
     {
         return $this->materials()->findOrFail($materi)->attachment($file);
@@ -138,7 +177,11 @@ class MaterialController
             'chapter' => 'required|string|max:120',
             'subchapter' => 'nullable|string|max:120',
             'title' => 'required|string|max:180',
+            'material_type' => 'nullable|in:materi,lkpd',
             'body' => 'nullable|string|max:100000',
+            'assignment_instructions' => 'nullable|string|max:100000',
+            'assignment_due_at' => 'nullable|date',
+            'assignment_max_score' => 'nullable|integer|min:1|max:1000',
             'youtube' => 'nullable|string|max:500|url:https',
             'status' => 'required|in:draft,published',
             'quiz_access' => 'nullable|in:after_read,teacher',
@@ -156,6 +199,7 @@ class MaterialController
             'uploads.*.mimes' => 'Pilih PDF, gambar JPG, PNG, WebP, atau dokumen Word, Excel, dan PowerPoint.',
             'uploads.*.max' => 'Ukuran tiap file maksimal 10 MB.',
         ], ['title' => 'Judul', 'chapter' => 'Bab', 'kelas_id' => 'Kelas', 'paket_id' => 'Paket', 'mata_pelajaran_id' => 'Mata pelajaran']);
+        $data['material_type'] = $data['material_type'] ?? 'materi';
         if (! $this->packages()->whereKey($data['paket_id'])->whereHas('kelas', fn (Builder $q) => $q->whereKey($data['kelas_id']))->exists()) {
             throw ValidationException::withMessages(['kelas_id' => 'Pilih kelas yang sesuai dengan paket.']);
         }
@@ -175,8 +219,11 @@ class MaterialController
         $uploads = $request->file('uploads', []);
         $removed = array_intersect_key($item->files ?? [], array_flip($data['remove'] ?? []));
         $files = array_diff_key($item->files ?? [], $removed);
-        if (! $files && ! $uploads && ! $video && ! $request->filled('body')) {
+        if ($data['material_type'] !== 'lkpd' && ! $files && ! $uploads && ! $video && ! $request->filled('body')) {
             throw ValidationException::withMessages(['body' => 'Tambahkan teks, video YouTube, atau file materi.']);
+        }
+        if ($data['material_type'] === 'lkpd' && ! $request->filled('assignment_instructions')) {
+            throw ValidationException::withMessages(['assignment_instructions' => 'Instruksi tugas wajib diisi.']);
         }
         if (count($files) + count($uploads) > 8) {
             throw ValidationException::withMessages(['uploads' => 'Satu materi bisa memuat hingga 8 file.']);
@@ -225,7 +272,14 @@ class MaterialController
                 if ($item->quiz_access !== $access || $item->isDirty('quiz')) {
                     $item->quiz_released_at = null;
                 }
-                $item->fill($request->only(['kelas_id', 'mata_pelajaran_id', 'chapter', 'subchapter', 'title', 'body']));
+                $item->fill($request->only(['kelas_id', 'mata_pelajaran_id', 'chapter', 'subchapter', 'title', 'material_type', 'body', 'assignment_instructions', 'assignment_due_at', 'assignment_max_score']));
+                if ($item->material_type === 'lkpd') {
+                    $item->quiz = [];
+                } else {
+                    $item->assignment_instructions = null;
+                    $item->assignment_due_at = null;
+                    $item->assignment_max_score = null;
+                }
                 $item->quiz_access = $access;
                 $item->youtube_id = $video;
                 $item->cover = $cover;

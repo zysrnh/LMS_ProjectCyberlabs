@@ -10,11 +10,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LearningMaterial extends Model
 {
-    protected $fillable = ['kelas_id', 'mata_pelajaran_id', 'chapter', 'subchapter', 'title', 'body', 'youtube_id', 'files', 'published_at', 'quiz_access'];
+    protected $fillable = ['kelas_id', 'mata_pelajaran_id', 'chapter', 'subchapter', 'title', 'material_type', 'body', 'assignment_instructions', 'assignment_due_at', 'assignment_max_score', 'youtube_id', 'files', 'published_at', 'quiz_access'];
 
     protected function casts(): array
     {
-        return ['quiz' => 'array', 'cover' => 'array', 'files' => 'array', 'published_at' => 'datetime', 'quiz_released_at' => 'datetime'];
+        return ['quiz' => 'array', 'cover' => 'array', 'files' => 'array', 'published_at' => 'datetime', 'quiz_released_at' => 'datetime', 'assignment_due_at' => 'datetime'];
     }
 
     public function quizAvailable(?MaterialProgress $progress): bool
@@ -57,6 +57,11 @@ class LearningMaterial extends Model
     public function progress(): HasMany
     {
         return $this->hasMany(MaterialProgress::class);
+    }
+
+    public function submissions(): HasMany
+    {
+        return $this->hasMany(MaterialSubmission::class, 'learning_material_id');
     }
 
     public function attachment(string $file): StreamedResponse

@@ -91,4 +91,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Attempt::class, 'user_id');
     }
+
+    public function materialSubmissions(): HasMany
+    {
+        return $this->hasMany(MaterialSubmission::class);
+    }
 }

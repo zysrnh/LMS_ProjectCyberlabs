@@ -1,9 +1,20 @@
 <x-admin-layout>
     <x-slot:title>Materi</x-slot:title>
+    @php
+        $assignmentDue = old('assignment_due_at', $item->assignment_due_at?->format('Y-m-d\\TH:i'));
+        $assignmentDueDate = is_string($assignmentDue) ? substr($assignmentDue, 0, 10) : '';
+        $assignmentDueTime = is_string($assignmentDue) ? substr($assignmentDue, 11, 5) : '';
+        $assignmentCalendarMax = now('Asia/Jakarta')->addYears(5)->toDateString();
+        $assignmentTimeOptions = collect(range(0, 23))->flatMap(fn ($hour) => collect([0, 30])->map(fn ($minute) => [
+            'value' => sprintf('%02d:%02d', $hour, $minute),
+            'label' => sprintf('%02d:%02d WIB', $hour, $minute),
+        ]))->values()->all();
+    @endphp
     <form class="lesson-space space-y-4 material-wizard" method="post" enctype="multipart/form-data" novalidate
           x-data="{
               step: @js($errors->hasAny(['quiz']) ? 3 : ($errors->hasAny(['title','body','youtube','uploads','uploads.*','cover']) ? 2 : 1)),
               section: 'text',
+              materialType: @js(old('material_type', $item->material_type ?? 'materi')),
               go(next) {
                   if (next > this.step) {
                       const panel = this.$refs['panel' + this.step];
@@ -41,7 +52,7 @@
                 <button type="button" class="wizard-step" :class="{ 'is-current': step === {{ $number }}, 'is-done': step > {{ $number }} }"
                         :aria-current="step === {{ $number }} ? 'step' : null"
                         :disabled="step < {{ $number }}" @click="go({{ $number }})">
-                    <span class="wizard-number">{{ $number }}</span><span>{{ $label }}</span>
+                    <span class="wizard-number">{{ $number }}</span><span>{{ in_array($number, [2, 3], true) ? '' : $label }}<span x-show="{{ $number }} === 2" x-text="materialType === 'lkpd' ? 'Isi tugas' : 'Isi materi'"></span><span x-show="{{ $number }} === 3" x-text="materialType === 'lkpd' ? 'Simpan tugas' : 'Kuis dan simpan'"></span></span>
                 </button>
             @endforeach
         </nav>
@@ -62,8 +73,8 @@
         <section class="lesson-card space-y-4 wizard-panel" x-show="step === 2" x-ref="panel2"
                  @show-material-field="section = 'text'">
             <div>
-                <h2 class="text-lg font-semibold" tabindex="-1" x-ref="heading2">Isi materi</h2>
-                <p class="text-slate-500">Isi setidaknya satu dari teks, video YouTube, atau lampiran.</p>
+                <h2 class="text-lg font-semibold" tabindex="-1" x-ref="heading2" x-text="materialType === 'lkpd' ? 'Isi tugas' : 'Isi materi'"></h2>
+                <p class="text-slate-500" x-text="materialType === 'lkpd' ? 'Tulis instruksi tugas dan tambahkan lampiran jika diperlukan.' : 'Isi setidaknya satu dari teks, video YouTube, atau lampiran.'"></p>
             </div>
             <div class="material-tabs" role="group" aria-label="Jenis isi materi">
                 @foreach(['text' => 'Teks', 'video' => 'Video', 'cover' => 'Sampul', 'files' => 'Lampiran'] as $key => $label)
@@ -74,9 +85,50 @@
                 <label for="title">Judul materi</label>
                 <input class="lesson-input" required name="title" maxlength="180" id="title" placeholder="Contoh, Membaca diagram batang" value="{{ old('title',$item->title) }}">
             </div>
+            <div x-show="section === 'text'" class="grid gap-3 rounded-2xl border border-blue-100 bg-blue-50/40 p-4 sm:grid-cols-3">
+                <div>
+                    <label for="material_type">Jenis</label>
+                    <x-custom-select
+                        name="material_type"
+                        id="material_type"
+                        model-expr="materialType"
+                        :value="old('material_type', $item->material_type ?? 'materi')"
+                        :options="[
+                            ['value' => 'materi', 'label' => 'Materi belajar'],
+                            ['value' => 'lkpd', 'label' => 'Tugas'],
+                        ]"
+                        :searchable="false"
+                    />
+                </div>
+                <div class="sm:col-span-2" x-show="materialType === 'lkpd'">
+                    <p class="text-sm text-slate-600">Tugas menambahkan pengumpulan jawaban siswa dan penilaian guru pada materi ini.</p>
+                </div>
+            </div>
             <div x-show="section === 'text'">
                 <label for="body">Teks materi</label>
                 <textarea class="lesson-input material-body-input" name="body" rows="4" id="body" maxlength="100000" placeholder="Tulis penjelasan atau petunjuk belajar di sini">{{ old('body',$item->body) }}</textarea>
+            </div>
+            <div x-show="materialType === 'lkpd'" class="space-y-3 rounded-2xl border border-amber-100 bg-amber-50/40 p-4">
+                <h3 class="font-semibold">Pengaturan tugas</h3>
+                <div>
+                    <label for="assignment_instructions">Instruksi tugas</label>
+                    <textarea class="lesson-input" required x-bind:required="materialType === 'lkpd'" name="assignment_instructions" id="assignment_instructions" rows="4" maxlength="100000" placeholder="Jelaskan tugas yang harus dikerjakan siswa">{{ old('assignment_instructions', $item->assignment_instructions) }}</textarea>
+                </div>
+                <div class="grid gap-3 sm:grid-cols-2" x-data="{ dueDate: @js($assignmentDueDate), dueTime: @js($assignmentDueTime) }">
+                    <div>
+                        <label for="assignment_due_at">Batas pengumpulan <span class="text-slate-500">(opsional)</span></label>
+                        <input type="hidden" name="assignment_due_at" id="assignment_due_at" :value="dueDate && dueTime ? `${dueDate}T${dueTime}` : ''">
+                        <x-admin-calendar name="assignment_due_date_ui" label="Batas pengumpulan" :max="$assignmentCalendarMax" :value="$assignmentDueDate" @date-selected="dueDate = $event.detail" />
+                    </div>
+                    <div>
+                        <label for="assignment_due_time">Jam pengumpulan <span class="text-slate-500">(opsional)</span></label>
+                        <x-custom-select name="assignment_due_time_ui" id="assignment_due_time" model-expr="dueTime" placeholder="Pilih jam" :value="$assignmentDueTime" :options="$assignmentTimeOptions" :searchable="false" />
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="assignment_max_score">Nilai maksimal</label>
+                        <input class="lesson-input" type="number" min="1" max="1000" name="assignment_max_score" id="assignment_max_score" value="{{ old('assignment_max_score', $item->assignment_max_score ?? 100) }}">
+                    </div>
+                </div>
             </div>
             <div x-show="section === 'video'">
                 <label for="youtube">Tautan YouTube</label>
@@ -104,8 +156,14 @@
             </div>
         </section>
         <div class="wizard-panel" x-show="step === 3" x-ref="panel3">
-            <h2 class="sr-only" tabindex="-1" x-ref="heading3">Kuis dan simpan</h2>
-            @include('admin.materi.quiz')
+            <h2 class="sr-only" tabindex="-1" x-ref="heading3" x-text="materialType === 'lkpd' ? 'Simpan tugas' : 'Kuis dan simpan'"></h2>
+            <div x-show="materialType === 'lkpd'" class="lesson-card space-y-2">
+                <h3 class="text-lg font-semibold">Tugas siap disimpan</h3>
+                <p class="text-slate-600">Siswa akan mengunggah jawaban dari halaman materi. Setelah diterbitkan, pengumpulan dan penilaian tersedia untuk guru.</p>
+            </div>
+            <div x-show="materialType !== 'lkpd'">
+                @include('admin.materi.quiz')
+            </div>
         </div>
         <div class="wizard-actions">
             <button type="button" class="lesson-btn" x-show="step > 1" @click="go(step - 1)">Kembali</button>

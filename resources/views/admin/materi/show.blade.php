@@ -32,6 +32,14 @@
                 @endunless
             </header>
             @if($item->body !== null)<p class="mt-5 max-w-3xl whitespace-pre-wrap text-base leading-7 text-slate-700">{{ $item->body }}</p>@endif
+            @if($item->material_type === 'lkpd')
+                <section class="mt-5 rounded-2xl border border-amber-100 bg-amber-50/50 p-4">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-amber-800">Tugas</p>
+                    <h2 class="mt-1 text-lg font-bold">Instruksi pengumpulan</h2>
+                    <p class="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">{{ $item->assignment_instructions }}</p>
+                    <p class="mt-3 text-sm text-slate-600">Nilai maksimal {{ $item->assignment_max_score ?? 100 }}@if($item->assignment_due_at) · Batas {{ $item->assignment_due_at->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB @endif</p>
+                </section>
+            @endif
             @if($item->youtube_id)
                 <iframe class="mt-6 aspect-video w-full max-w-3xl rounded-2xl" title="{{ $item->title }}" src="https://www.youtube-nocookie.com/embed/{{ $item->youtube_id }}" allowfullscreen></iframe>
             @endif
@@ -63,6 +71,9 @@
                 </div>
             @endif
         </article>
+        @if($item->material_type === 'lkpd' && !auth()->user()->isPengawas())
+            <a class="lesson-btn primary self-start" href="{{ route('admin.materi.submissions', $item) }}">Lihat pengumpulan siswa</a>
+        @endif
         @if($item->quiz)
             <section class="lesson-card quiz-access-panel">
                 <div>

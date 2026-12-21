@@ -81,6 +81,36 @@
                     <a href="{{ $url }}?original=1" download class="inline-flex min-h-10 items-center font-medium text-blue-700 hover:underline">↓ Unduh Word asli</a>
                 @endisset
             @endforeach
+            @if($item->material_type === 'lkpd')
+                <section class="reading-assignment lesson-card">
+                    <div>
+                        <p class="quiz-eyebrow">Tugas</p>
+                        <h2 class="text-lg font-bold">Instruksi tugas</h2>
+                        <p class="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">{{ $item->assignment_instructions }}</p>
+                        <p class="mt-3 text-sm text-slate-600">Nilai maksimal {{ $item->assignment_max_score ?? 100 }}@if($item->assignment_due_at) · Batas {{ $item->assignment_due_at->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB @endif</p>
+                    </div>
+                    @if($submission)
+                        <div class="mt-4 rounded-xl bg-teal-50 p-3 text-sm text-teal-800">
+                            <p class="font-semibold">Jawaban sudah dikirim</p>
+                            <p>{{ $submission->original_name }} · {{ $submission->submitted_at->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB</p>
+                            @if($submission->score !== null)<p class="mt-1 font-semibold">Nilai: {{ rtrim(rtrim(number_format((float) $submission->score, 2, ',', '.'), '0'), ',') }}</p>@endif
+                            @if($submission->feedback)<p class="mt-1">Komentar: {{ $submission->feedback }}</p>@endif
+                        </div>
+                    @endif
+                    @if(!$item->assignment_due_at || !$item->assignment_due_at->isPast())
+                        <form class="mt-4 flex flex-wrap items-end gap-3" method="post" action="{{ route('student.materials.submit', $item) }}" enctype="multipart/form-data">
+                            @csrf
+                            <div class="min-w-0 flex-1">
+                                <label for="submission">{{ $submission ? 'Ganti jawaban' : 'File jawaban' }}</label>
+                                <input class="lesson-input" id="submission" type="file" name="submission" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required>
+                            </div>
+                            <button class="lesson-btn primary">{{ $submission ? 'Kirim ulang' : 'Kirim jawaban' }}</button>
+                        </form>
+                    @elseif(!$submission)
+                        <p class="mt-4 text-sm font-medium text-red-700">Batas pengumpulan sudah lewat.</p>
+                    @endif
+                </section>
+            @endif
             </div>
             <form action="{{ route('student.materials.complete',$item) }}" method="post" class="reading-actions">
                 @csrf
