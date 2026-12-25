@@ -1,10 +1,11 @@
-// Browsers without cross-document transitions still get a short navigation cue.
+// Subtle page entry/exit cues, including standalone PWA mode and browsers without cross-document view transitions.
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 const nativeNavigation = 'onpageswap' in window && 'onpagereveal' in window
     && CSS.supports('view-transition-name', 'page-content');
 
-if (!nativeNavigation && !reducedMotion.matches) {
-    const content = document.querySelector('main');
+if ((!nativeNavigation || isStandalone) && !reducedMotion.matches) {
+    const content = document.querySelector('main') || document.querySelector('.student-shell');
     let leaving = false;
 
     const enter = () => {
@@ -12,13 +13,15 @@ if (!nativeNavigation && !reducedMotion.matches) {
         if (!content || reducedMotion.matches) return;
         content.getAnimations().forEach(animation => animation.cancel());
         content.animate([
-            { opacity: 0.85, transform: 'translateY(5px)' },
+            { opacity: 0.72, transform: 'translateY(8px)' },
             { opacity: 1, transform: 'translateY(0)' },
-        ], { duration: 180, easing: 'ease-out' });
+        ], { duration: 220, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
     };
 
     window.addEventListener('pageshow', enter);
-    if (document.readyState === 'complete') enter();
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        enter();
+    }
 
     document.addEventListener('click', async event => {
         const link = event.target.closest('a[href]');
@@ -36,8 +39,8 @@ if (!nativeNavigation && !reducedMotion.matches) {
         leaving = true;
         const animation = content.animate([
             { opacity: 1, transform: 'translateY(0)' },
-            { opacity: 0.8, transform: 'translateY(-4px)' },
-        ], { duration: 110, easing: 'ease-in' });
+            { opacity: 0.78, transform: 'translateY(-4px)' },
+        ], { duration: 120, easing: 'ease-in' });
         await animation.finished.catch(() => {});
         location.assign(url.href);
     });

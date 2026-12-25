@@ -13,6 +13,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-white font-sans text-[15px] leading-[1.6] text-gray-900 antialiased">
+    <x-pwa-splash/>
     {{ $slot }}
     <x-toast :message="session('success')"/>
 </body>

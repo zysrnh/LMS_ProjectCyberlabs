@@ -16,6 +16,7 @@
     @mousemove.window="mx = ($event.clientX / window.innerWidth - 0.5) * 26; my = ($event.clientY / window.innerHeight - 0.5) * 26"
     class="relative min-h-screen overflow-x-hidden bg-[#F7F9FC] font-sans text-[15px] leading-[1.6] text-gray-900 antialiased"
 >
+    <x-pwa-splash/>
     {{-- Dekorasi pastel flat + gerak interaktif --}}
     <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
         <div
