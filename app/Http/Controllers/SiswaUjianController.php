@@ -141,6 +141,7 @@ class SiswaUjianController extends Controller
             'published' => $activity->where('is_published', true)->count(),
             'recent' => $activity->whereNotNull('submitted_at')->take(4),
             'examsOpen' => ExamAccess::isOpen(),
+            'pointSummary' => app(\App\Services\LearningPointService::class)->studentSummary($siswa),
         ]);
     }
 
@@ -548,6 +549,8 @@ class SiswaUjianController extends Controller
                 'nilai_pg' => $nilaiPg,
                 'nilai_akhir' => $nilaiAkhir,
             ]);
+
+            app(\App\Services\LearningPointService::class)->awardExamCompleted((int) $locked->user_id, $locked->ujian, $locked->submitted_at);
         });
     }
 }

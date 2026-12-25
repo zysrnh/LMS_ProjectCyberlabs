@@ -40,6 +40,24 @@
             </a>
         @endforeach
 
+        @if (isset($pointSummary))
+            <a href="{{ route('student.leaderboard') }}" class="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-white p-4 transition duration-150 hover:border-blue-300 motion-safe:hover:-translate-y-0.5">
+                <div class="min-w-0">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('ui.learning_points') }}</p>
+                    <div class="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                        <span class="text-2xl font-bold tabular-nums text-navy-900">{{ number_format($pointSummary['total_points']) }} <span class="text-sm font-semibold text-slate-500">{{ __('ui.points') }}</span></span>
+                        @if ($pointSummary['rank'])
+                            <span class="text-sm font-semibold text-[#1860C3]">{{ __('ui.class_rank') }} #{{ $pointSummary['rank'] }} / {{ $pointSummary['total_students'] }}</span>
+                        @endif
+                    </div>
+                </div>
+                <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1860C3] group-hover:text-blue-900">
+                    {{ __('ui.view_leaderboard') }}
+                    <x-admin-icon name="next" class="h-4 w-4 transition motion-safe:group-hover:translate-x-0.5"/>
+                </span>
+            </a>
+        @endif
+
         <div class="grid gap-4 md:grid-cols-3">
             @php
                 $done = $lessons->filter(fn ($row) => $row->progress->first()?->completed_at)->count();

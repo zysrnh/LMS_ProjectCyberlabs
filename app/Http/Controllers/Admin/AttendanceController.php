@@ -174,9 +174,11 @@ class AttendanceController
         $allowed = $this->data->students()->where('kelas_id', $session->kelas_id)->whereIn('users.id', $ids)->count();
         abort_unless($allowed === count($ids), 403);
         DB::transaction(function () use ($session, $records, $actor): void {
+            $pointService = app(\App\Services\LearningPointService::class);
             foreach ($records as $userId => $status) {
                 if ($status === null) {
                     SessionAttendance::where('attendance_session_id', $session->id)->where('user_id', $userId)->delete();
+                    $pointService->syncAttendanceStatus((int) $userId, $session, null);
 
                     continue;
                 }
@@ -184,6 +186,7 @@ class AttendanceController
                     ['attendance_session_id' => $session->id, 'user_id' => $userId],
                     ['status' => $status, 'recorded_by' => $actor->id]
                 );
+                $pointService->syncAttendanceStatus((int) $userId, $session, $status);
             }
         });
 

@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\AttendanceController;
+use App\Http\Controllers\Admin\LeaderboardController as AdminLeaderboardController;
+use App\Http\Controllers\StudentLeaderboardController;
 use App\Http\Controllers\Admin\AcademicScheduleController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HasilUjianController;
@@ -71,6 +73,7 @@ Route::prefix('siswa/notifikasi')->name('student.notifications.')->controller(St
     Route::delete('/perangkat', 'unsubscribe')->name('unsubscribe');
 });
 Route::get('/siswa/absensi', [StudentAttendanceController::class, 'index'])->name('student.attendance');
+Route::get('/siswa/leaderboard', [StudentLeaderboardController::class, 'index'])->name('student.leaderboard');
 Route::post('/siswa/ganti-kelas', [StudentAccessController::class, 'switchClass'])->name('student.class.switch');
 Route::post('/ujian/ganti-identitas', [SiswaUjianController::class, 'gantiIdentitas'])->name('ujian.identitas.ganti');
 Route::get('/ujian/nilai', [SiswaUjianController::class, 'nilai'])->name('ujian.nilai');
@@ -106,6 +109,7 @@ Route::middleware(['auth', 'role:superadmin,admin,guru,pengawas'])
     ->name('admin.')
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/leaderboard', [AdminLeaderboardController::class, 'index'])->name('leaderboard.index');
         Route::get('/absensi', [AttendanceController::class, 'index'])->name('absensi.index');
         Route::get('/absensi/rekap', [AttendanceController::class, 'recap'])->name('absensi.recap');
         Route::get('/jadwal', [AcademicScheduleController::class, 'index'])->name('jadwal.index');

@@ -145,6 +145,8 @@ class StudentMaterialController implements HasMiddleware
             Storage::disk('local')->delete($oldPath);
         }
 
+        app(\App\Services\LearningPointService::class)->awardAssignmentSubmitted((int) $this->student()->id, $item, $submission->submitted_at);
+
         return back()->with('status', 'Jawaban tugas berhasil dikirim.');
     }
 
@@ -186,6 +188,8 @@ class StudentMaterialController implements HasMiddleware
         }
         $progress->quiz_result = compact('version', 'correct', 'total', 'essays');
         $progress->save();
+
+        app(\App\Services\LearningPointService::class)->awardMaterialQuizCompleted((int) $this->student()->id, $item, now());
 
         return redirect()->to(route('student.materials.show', $item).'#kuis')->with('status', 'Jawaban kuis tersimpan.');
     }
@@ -257,6 +261,9 @@ class StudentMaterialController implements HasMiddleware
                 ->with('status', 'Buka semua halaman PDF terlebih dahulu.');
         }
         $this->recordTime($request, $id, true);
+        if ($progress->fresh()?->completed_at) {
+            app(\App\Services\LearningPointService::class)->awardMaterialRead((int) $this->student()->id, $item, $progress->fresh()->completed_at);
+        }
 
         if ($item->quiz) {
             return redirect()->to(route('student.materials.show', $item).'#kuis')->with('success', 'Materi berhasil ditandai selesai.');
