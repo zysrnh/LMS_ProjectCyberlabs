@@ -27,7 +27,9 @@ class StudentMaterialController implements HasMiddleware
             $entry = session('student_pin_id') ? StudentRegistration::with('student.kelas.paket')
                 ->where('student_id', session('student_pin_id'))->first() : null;
             if (! $entry?->hasPinSession() || $entry->student?->role !== 'siswa' || ! $entry->student->kelas) {
-                return redirect()->guest(route('student.login'));
+                return session()->has('siswa_id')
+                    ? to_route('student.login')
+                    : redirect()->guest(route('student.login'));
             }
             $request->attributes->set('learner', $entry->student->setRelation('registration', $entry)->withStudentClassContext());
 
