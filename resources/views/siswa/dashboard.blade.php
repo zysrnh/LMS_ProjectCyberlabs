@@ -32,6 +32,8 @@
             @endif
         </header>
 
+        <x-pwa-install/>
+
         @foreach ($ongoing as $attempt)
             <a href="{{ route('ujian.kerjakan', $attempt) }}" class="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900 transition hover:bg-amber-100">
                 <x-admin-icon name="clock"/> Lanjutkan ujian {{ $attempt->ujian->mataPelajaran->nama }}

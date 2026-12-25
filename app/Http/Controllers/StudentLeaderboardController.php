@@ -18,7 +18,7 @@ class StudentLeaderboardController extends Controller
         $siswaId = session('siswa_id');
         $siswa = $siswaId ? User::with('kelas.paket')->where('id', $siswaId)->where('role', 'siswa')->first() : null;
         if (! $siswa) {
-            return to_route('student.login');
+            return redirect()->guest(route('student.login'));
         }
 
         $siswa = $siswa->withStudentClassContext();

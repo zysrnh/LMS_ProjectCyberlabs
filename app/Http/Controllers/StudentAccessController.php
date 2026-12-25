@@ -299,6 +299,6 @@ class StudentAccessController extends Controller
         session()->forget(['student_activation', 'student_class_id']);
         session(['student_pin_version' => $entry->pinVersion(), 'student_pin_id' => $entry->student_id, 'siswa_id' => $entry->student_id]);
 
-        return to_route('student.dashboard');
+        return redirect()->intended(route('student.dashboard'));
     }
 }

@@ -14,6 +14,7 @@
         'enabled' => __('ui.push_enabled'),
         'denied' => __('ui.push_denied'),
         'failed' => __('ui.push_failed'),
+        'unsupported' => __('ui.push_unsupported'),
     ]),
 })" @click.outside="open = false">
     <button type="button" @click="open = !open; if (open) refresh()"
@@ -39,11 +40,18 @@
                 </a>
             </template>
         </div>
-        <div class="border-t border-[#E5ECF6] p-3" x-show="publicKey && supported">
-            <button type="button" @click="enablePush()" :disabled="busy || permission === 'denied'"
-                class="w-full rounded-xl bg-[#EEF5FC] px-3 py-2 text-xs font-semibold text-[#1860C3] transition hover:bg-[#E4F0FF] active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50"
-                x-text="pushEnabled ? labels.enabled : permission === 'denied' ? labels.denied : labels.enable"></button>
-            <p x-show="error" x-text="error" class="mt-2 text-xs text-red-600"></p>
+        <div class="border-t border-[#E5ECF6] p-3">
+            <template x-if="publicKey && supported">
+                <div>
+                    <button type="button" @click="enablePush()" :disabled="busy || permission === 'denied'"
+                        class="w-full rounded-xl bg-[#EEF5FC] px-3 py-2 text-xs font-semibold text-[#1860C3] transition hover:bg-[#E4F0FF] active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50"
+                        x-text="pushEnabled ? labels.enabled : permission === 'denied' ? labels.denied : labels.enable"></button>
+                    <p x-show="error" x-text="error" class="mt-2 text-xs text-red-600"></p>
+                </div>
+            </template>
+            <template x-if="!supported">
+                <p class="text-xs text-slate-500" x-text="labels.unsupported"></p>
+            </template>
         </div>
     </div>
 </div>

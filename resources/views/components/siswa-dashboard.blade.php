@@ -54,7 +54,7 @@
                 <div class="inline-flex items-center">
                     <img src="{{ asset('images/brand/symbol.svg?v=kit2') }}" alt="CSBI" width="36" height="36" class="h-9 w-9 object-contain">
                 </div>
-                <form method="POST" action="{{ route('ujian.identitas.ganti') }}">
+                <form method="POST" action="{{ route('ujian.identitas.ganti') }}" data-student-logout data-unsubscribe-url="{{ route('student.notifications.unsubscribe') }}">
                     @csrf
                     <button type="submit" class="rounded-lg bg-[#F7F9FC] px-3 py-1.5 text-[13px] font-medium text-gray-600 hover:bg-red-50 hover:text-red-600">
                         {{ session('student_pin_id') ? __('ui.logout') : __('ui.switch_identity') }}
@@ -130,7 +130,7 @@
                     <div x-show="!sidebarCollapsed" class="side-art"><x-school-art/></div>
                 @endif
                 <div class="border-t border-[#E5ECF6] pt-3">
-                    <form method="POST" action="{{ route('ujian.identitas.ganti') }}">
+                    <form method="POST" action="{{ route('ujian.identitas.ganti') }}" data-student-logout data-unsubscribe-url="{{ route('student.notifications.unsubscribe') }}">
                         @csrf
                         <button
                             type="submit"
@@ -286,7 +286,7 @@
                 <p class="text-[11.5px] text-gray-500">
                     {{ $siswa->kelas->paket->nama }} · {{ $siswa->kelas->nama }}
                 </p>
-                <form method="POST" action="{{ route('ujian.identitas.ganti') }}" class="mt-2">
+                <form method="POST" action="{{ route('ujian.identitas.ganti') }}" class="mt-2" data-student-logout data-unsubscribe-url="{{ route('student.notifications.unsubscribe') }}">
                     @csrf
                     <button
                         type="submit"

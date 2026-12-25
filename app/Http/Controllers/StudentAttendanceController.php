@@ -19,7 +19,7 @@ class StudentAttendanceController
             ? StudentRegistration::with('student.kelas.paket')->where('student_id', session('student_pin_id'))->first()
             : null;
         if (! $entry?->hasPinSession() || ! $entry->student?->isSiswa() || ! $entry->student->kelas) {
-            return to_route('student.login');
+            return redirect()->guest(route('student.login'));
         }
 
         $student = $entry->student->setRelation('registration', $entry)->withStudentClassContext();

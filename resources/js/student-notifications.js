@@ -1,3 +1,5 @@
+import { registerAppServiceWorker } from './pwa';
+
 function decodeKey(value) {
     const padding = '='.repeat((4 - value.length % 4) % 4);
     const binary = atob((value + padding).replace(/-/g, '+').replace(/_/g, '/'));
@@ -20,11 +22,33 @@ export default function studentNotifications(config) {
             this.timer = window.setInterval(() => this.refresh(), 45000);
             if (this.supported && this.publicKey) {
                 try {
-                    const registration = await navigator.serviceWorker.getRegistration('/sw-notifications.js');
-                    this.pushEnabled = Boolean(await registration?.pushManager.getSubscription());
+                    const registration = await navigator.serviceWorker.getRegistration('/');
+                    const existing = await registration?.pushManager?.getSubscription();
+                    if (existing) {
+                        this.pushEnabled = await this.syncSubscription(existing);
+                    }
                 } catch {
                     this.pushEnabled = false;
                 }
+            }
+        },
+        async syncSubscription(subscription) {
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+            if (!csrf) return false;
+            try {
+                const response = await fetch(this.subscribeUrl, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrf,
+                        Accept: 'application/json',
+                    },
+                    body: JSON.stringify(subscription.toJSON()),
+                });
+                return response.ok;
+            } catch {
+                return false;
             }
         },
         async refresh() {
@@ -43,32 +67,49 @@ export default function studentNotifications(config) {
                 await fetch(this.readUrl.replace('__id__', encodeURIComponent(item.id)), {
                     method: 'POST', credentials: 'same-origin',
                     headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, Accept: 'application/json' },
-                });
+                }).catch(() => {});
             }
             window.location.assign(item.url);
         },
         async enablePush() {
-            if (!this.supported || !this.publicKey || this.busy) return;
-            this.busy = true;
+            if (this.busy) return;
             this.error = '';
+
+            if (!this.supported) {
+                this.error = this.labels.unsupported;
+                return;
+            }
+            if (!this.publicKey) {
+                this.error = this.labels.failed;
+                return;
+            }
+
+            this.busy = true;
             try {
                 this.permission = await Notification.requestPermission();
+                if (this.permission === 'denied') {
+                    this.error = this.labels.denied;
+                    return;
+                }
                 if (this.permission !== 'granted') return;
-                await navigator.serviceWorker.register('/sw-notifications.js');
-                const registration = await Promise.race([
-                    navigator.serviceWorker.ready,
-                    new Promise((_, reject) => window.setTimeout(() => reject(new Error(this.labels.failed)), 10000)),
-                ]);
-                const subscription = await registration.pushManager.getSubscription()
-                    || await registration.pushManager.subscribe({
-                        userVisibleOnly: true, applicationServerKey: decodeKey(this.publicKey),
+
+                const registration = await registerAppServiceWorker();
+                if (!registration?.pushManager) {
+                    throw new Error(this.labels.failed);
+                }
+
+                let subscription = await registration.pushManager.getSubscription();
+                if (!subscription) {
+                    subscription = await registration.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: decodeKey(this.publicKey),
                     });
-                const response = await fetch(this.subscribeUrl, {
-                    method: 'POST', credentials: 'same-origin',
-                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, Accept: 'application/json' },
-                    body: JSON.stringify(subscription.toJSON()),
-                });
-                if (!response.ok) throw new Error(this.labels.failed);
+                }
+
+                const synced = await this.syncSubscription(subscription);
+                if (!synced) {
+                    throw new Error(this.labels.failed);
+                }
                 this.pushEnabled = true;
             } catch {
                 this.error = this.labels.failed;

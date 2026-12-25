@@ -52,24 +52,29 @@ class StudentNotifier
             return;
         }
 
-        $webPush = new WebPush(['VAPID' => [
-            'subject' => config('services.webpush.subject'),
-            'publicKey' => $publicKey,
-            'privateKey' => $privateKey,
-        ]]);
-        foreach ($subscriptions as $saved) {
-            try {
-                $webPush->queueNotification(Subscription::create([
-                    'endpoint' => $saved->endpoint,
-                    'publicKey' => $saved->p256dh,
-                    'authToken' => $saved->auth,
-                    'contentEncoding' => $saved->content_encoding,
-                ]), json_encode(['title' => $notice->title, 'body' => $notice->message, 'url' => url($notice->url)]));
-            } catch (Throwable $error) {
-                Log::warning('Invalid push subscription', ['user_id' => $student->id, 'error' => $error->getMessage()]);
-            }
-        }
         try {
+            $webPush = new WebPush(['VAPID' => [
+                'subject' => config('services.webpush.subject'),
+                'publicKey' => $publicKey,
+                'privateKey' => $privateKey,
+            ]]);
+            foreach ($subscriptions as $saved) {
+                try {
+                    $webPush->queueNotification(Subscription::create([
+                        'endpoint' => $saved->endpoint,
+                        'publicKey' => $saved->p256dh,
+                        'authToken' => $saved->auth,
+                        'contentEncoding' => $saved->content_encoding,
+                    ]), json_encode([
+                        'title' => $notice->title,
+                        'body' => $notice->message,
+                        'url' => url($notice->url),
+                        'tag' => $notice->kind,
+                    ]));
+                } catch (Throwable $error) {
+                    Log::warning('Invalid push subscription', ['user_id' => $student->id, 'error' => $error->getMessage()]);
+                }
+            }
             foreach ($webPush->flush() as $report) {
                 if ($report->isSubscriptionExpired()) {
                     PushSubscription::where('endpoint_hash', hash('sha256', $report->getEndpoint()))->delete();

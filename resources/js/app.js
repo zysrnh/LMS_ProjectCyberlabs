@@ -6,6 +6,7 @@ import calendar from './calendar';
 import attendanceSelect from './attendance-select';
 import meetingCalendar from './meeting-calendar';
 import studentNotifications from './student-notifications';
+import { pwaInstall, initPwaAndLogoutCleanup } from './pwa';
 import assignmentPreview from './assignment-preview';
 import './dashboard';
 import './material-attachments';
@@ -35,9 +36,11 @@ Alpine.data('calendar', calendar);
 Alpine.data('attendanceSelect', attendanceSelect);
 Alpine.data('meetingCalendar', meetingCalendar);
 Alpine.data('studentNotifications', studentNotifications);
+Alpine.data('pwaInstall', pwaInstall);
 Alpine.data('assignmentPreview', assignmentPreview);
 Alpine.data('materialQuiz', materialQuiz);
 Alpine.start();
+initPwaAndLogoutCleanup();
 
 document.querySelectorAll('[data-pdf]').forEach(root => {
     let reader;

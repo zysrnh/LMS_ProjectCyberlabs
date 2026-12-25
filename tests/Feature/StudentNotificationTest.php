@@ -7,6 +7,7 @@ use App\Models\Kelas;
 use App\Models\LearningMaterial;
 use App\Models\MataPelajaran;
 use App\Models\Paket;
+use App\Models\PushSubscription;
 use App\Models\StudentRegistration;
 use App\Notifications\StudentNotice;
 use App\Services\StudentNotifier;
@@ -142,5 +143,108 @@ class StudentNotificationTest extends TestCase
             'siswa_id' => $student->id,
             'student_pin_version' => $registration->pinVersion(),
         ])->get(route('student.tasks'))->assertOk()->assertSee('Tugas Uji Notifikasi')->assertSee('20:00 WIB');
+    }
+
+    public function test_shared_device_subscription_rebinds_and_unsubscribes_cleanly(): void
+    {
+        $package = Paket::create(['nama' => 'Paket A']);
+        $class = Kelas::create(['paket_id' => $package->id, 'nama' => 'Kelas 1']);
+        $s1 = User::factory()->create(['role' => 'siswa', 'kelas_id' => $class->id]);
+        $s2 = User::factory()->create(['role' => 'siswa', 'kelas_id' => $class->id]);
+
+        $r1 = StudentRegistration::create(['name' => $s1->name, 'kelas_id' => $class->id, 'profile' => []]);
+        $r1->forceFill(['student_id' => $s1->id, 'pin_hash' => bcrypt('123456')])->save();
+        $r2 = StudentRegistration::create(['name' => $s2->name, 'kelas_id' => $class->id, 'profile' => []]);
+        $r2->forceFill(['student_id' => $s2->id, 'pin_hash' => bcrypt('654321')])->save();
+
+        $endpoint = 'https://fcm.googleapis.com/fcm/send/shared-device';
+
+        // Student 1 subscribes
+        $this->withSession([
+            'student_pin_id' => $s1->id,
+            'siswa_id' => $s1->id,
+            'student_pin_version' => $r1->pinVersion(),
+        ])->postJson(route('student.notifications.subscribe'), [
+            'endpoint' => $endpoint,
+            'keys' => ['p256dh' => 'k1', 'auth' => 'a1'],
+        ])->assertOk();
+
+        // Student 1 unsubscribes on logout
+        $this->deleteJson(route('student.notifications.unsubscribe'), [
+            'endpoint' => $endpoint,
+        ])->assertOk();
+        $this->assertDatabaseMissing('push_subscriptions', ['endpoint_hash' => hash('sha256', $endpoint)]);
+
+        // Student 2 logs in and binds the same browser endpoint without duplication
+        $this->withSession([
+            'student_pin_id' => $s2->id,
+            'siswa_id' => $s2->id,
+            'student_pin_version' => $r2->pinVersion(),
+        ])->postJson(route('student.notifications.subscribe'), [
+            'endpoint' => $endpoint,
+            'keys' => ['p256dh' => 'k2', 'auth' => 'a2'],
+        ])->assertOk();
+
+        $this->assertDatabaseCount('push_subscriptions', 1);
+        $this->assertDatabaseHas('push_subscriptions', [
+            'user_id' => $s2->id,
+            'endpoint_hash' => hash('sha256', $endpoint),
+        ]);
+    }
+
+    public function test_notification_click_when_logged_out_redirects_to_intended_url_after_pin_login(): void
+    {
+        $package = Paket::create(['nama' => 'Paket A', 'is_active' => true]);
+        $class = Kelas::create(['paket_id' => $package->id, 'nama' => 'Kelas 1']);
+        $student = User::factory()->create(['role' => 'siswa', 'kelas_id' => $class->id, 'name' => 'Siswa Push']);
+        $reg = StudentRegistration::create(['name' => 'Siswa Push', 'kelas_id' => $class->id, 'profile' => []]);
+        $reg->forceFill(['student_id' => $student->id, 'pin_hash' => bcrypt('123456')])->save();
+
+        // Opening task link while logged out redirects to student login with intended URL saved
+        $this->get(route('student.tasks'))->assertRedirect(route('student.login'));
+
+        $this->post(route('student.login'), [
+            'name' => 'Siswa Push',
+            'pin' => '123456',
+        ])->assertRedirect(route('student.tasks'));
+    }
+
+    public function test_invalid_push_config_does_not_fail_task_publication(): void
+    {
+        config([
+            'services.webpush.public_key' => 'invalid-public-key',
+            'services.webpush.private_key' => 'invalid-private-key',
+        ]);
+
+        $package = Paket::create(['nama' => 'Paket A', 'is_active' => true]);
+        $class = Kelas::create(['paket_id' => $package->id, 'nama' => 'Kelas 1']);
+        $subject = MataPelajaran::create(['nama' => 'IPA']);
+        $teacher = User::factory()->create(['role' => 'guru']);
+        $teacher->paketAjar()->attach($package->id);
+        $student = User::factory()->create(['role' => 'siswa', 'kelas_id' => $class->id]);
+        PushSubscription::create([
+            'user_id' => $student->id,
+            'endpoint' => 'https://fcm.googleapis.com/fcm/send/broken-test',
+            'endpoint_hash' => hash('sha256', 'https://fcm.googleapis.com/fcm/send/broken-test'),
+            'p256dh' => 'invalid',
+            'auth' => 'invalid',
+            'content_encoding' => 'aes128gcm',
+        ]);
+
+        $this->actingAs($teacher)->post(route('admin.materi.store'), [
+            'paket_id' => $package->id,
+            'kelas_id' => $class->id,
+            'mata_pelajaran_id' => $subject->id,
+            'chapter' => 'Bab 2',
+            'title' => 'Tugas Tahan Error Push',
+            'material_type' => 'lkpd',
+            'assignment_instructions' => 'Kerjakan soal.',
+            'assignment_due_at' => now('Asia/Jakarta')->addDays(2)->format('Y-m-d H:i:s'),
+            'assignment_max_score' => 100,
+            'status' => 'published',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('learning_materials', ['title' => 'Tugas Tahan Error Push']);
+        $this->assertSame(1, $student->notifications()->count());
     }
 }

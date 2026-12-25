@@ -213,4 +213,11 @@ return [
     'activity_material_quiz' => 'Kuis',
     'activity_exam_completed' => 'Ujian',
     'activity_attendance_present' => 'Absensi',
+    'push_unsupported' => 'Browser ini belum mendukung notifikasi perangkat.',
+    'pwa_install_title' => 'Pasang Aplikasi LMS CSBI',
+    'pwa_install_desc' => 'Buka langsung dari layar utama untuk akses belajar yang lebih cepat.',
+    'pwa_install_action' => 'Pasang Aplikasi',
+    'pwa_ios_title' => 'Pasang di iPhone / iPad',
+    'pwa_ios_steps' => 'Ketuk tombol Bagikan (Share) di Safari, lalu pilih "Tambah ke Layar Utama" (Add to Home Screen).',
+    'close' => 'Tutup',
 ];

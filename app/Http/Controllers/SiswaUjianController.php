@@ -107,7 +107,7 @@ class SiswaUjianController extends Controller
     {
         $siswa = $this->currentSiswa();
         if (! $siswa || ! $siswa->kelas_id) {
-            return to_route('student.login');
+            return redirect()->guest(route('student.login'));
         }
 
         $siswa->load('kelas.paket');

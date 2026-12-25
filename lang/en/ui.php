@@ -213,4 +213,11 @@ return [
     'activity_material_quiz' => 'Quiz',
     'activity_exam_completed' => 'Exam',
     'activity_attendance_present' => 'Attendance',
+    'push_unsupported' => 'This browser does not support device notifications.',
+    'pwa_install_title' => 'Install LMS CSBI App',
+    'pwa_install_desc' => 'Launch directly from your home screen for faster access.',
+    'pwa_install_action' => 'Install App',
+    'pwa_ios_title' => 'Install on iPhone / iPad',
+    'pwa_ios_steps' => 'Tap the Share button in Safari, then choose "Add to Home Screen".',
+    'close' => 'Close',
 ];
