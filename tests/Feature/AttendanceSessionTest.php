@@ -161,4 +161,56 @@ class AttendanceSessionTest extends TestCase
             unlink($path);
         }
     }
+
+    public function test_teacher_can_update_meeting_link_and_student_can_see_it(): void
+    {
+        $package = Paket::create(['nama' => 'Paket A', 'is_active' => true]);
+        $class = Kelas::create(['nama' => 'Kelas 1', 'paket_id' => $package->id]);
+        $subject = MataPelajaran::create(['nama' => 'IPA']);
+        $teacher = User::factory()->create(['role' => 'guru']);
+        $otherTeacher = User::factory()->create(['role' => 'guru']);
+        $teacher->paketAjar()->attach($package);
+        $otherTeacher->paketAjar()->attach($package);
+        $student = User::factory()->create(['role' => 'siswa', 'kelas_id' => $class->id]);
+        $entry = StudentRegistration::create(['name' => $student->name, 'kelas_id' => $class->id, 'profile' => []]);
+        $entry->forceFill(['student_id' => $student->id, 'pin_hash' => bcrypt('123456')])->save();
+
+        $session = AttendanceSession::create([
+            'kelas_id' => $class->id,
+            'mata_pelajaran_id' => $subject->id,
+            'teacher_id' => $teacher->id,
+            'scheduled_on' => now('Asia/Jakarta')->toDateString(),
+            'starts_at' => '09:00:00',
+            'ends_at' => '10:00:00',
+        ]);
+
+        // Unassigned teacher cannot update link
+        $this->actingAs($otherTeacher)->patch(route('admin.jadwal.sessions.link', $session), [
+            'meeting_url' => 'https://zoom.us/j/999',
+        ])->assertForbidden();
+
+        // Assigned teacher updates link & topic
+        $this->actingAs($teacher)->patch(route('admin.jadwal.sessions.link', $session), [
+            'meeting_url' => 'https://zoom.us/j/123456',
+            'meeting_notes' => 'Bahas Tata Surya',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('attendance_sessions', [
+            'id' => $session->id,
+            'meeting_url' => 'https://zoom.us/j/123456',
+            'meeting_notes' => 'Bahas Tata Surya',
+        ]);
+
+        // Student sees Zoom link & topic on dashboard and attendance page
+        $this->withSession(['student_pin_id' => $student->id, 'siswa_id' => $student->id, 'student_pin_version' => $entry->pinVersion()])
+            ->get(route('student.dashboard'))
+            ->assertOk()
+            ->assertSee('https://zoom.us/j/123456')
+            ->assertSee('Bahas Tata Surya');
+
+        $this->get(route('student.attendance'))
+            ->assertOk()
+            ->assertSee('https://zoom.us/j/123456')
+            ->assertSee('Bahas Tata Surya');
+    }
 }

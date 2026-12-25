@@ -66,6 +66,40 @@
             </a>
         @endif
 
+        @if (isset($upcomingMeetings) && $upcomingMeetings->isNotEmpty())
+            <section class="rounded-2xl border border-[#E0EBF7] bg-white p-4 sm:p-5">
+                <div class="mb-3 flex items-center justify-between gap-2">
+                    <h2 class="text-base font-bold text-navy-900">{{ __('ui.meeting_schedule') }}</h2>
+                    <a href="{{ route('student.attendance') }}" class="text-xs font-semibold text-[#1860C3] hover:text-blue-900">{{ __('ui.view_all') }}</a>
+                </div>
+                <div class="space-y-2.5">
+                    @foreach ($upcomingMeetings as $meeting)
+                        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5ECF6] bg-[#F7FAFF] px-3.5 py-3">
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-bold text-navy-900">{{ $meeting->subject->nama }}</p>
+                                <p class="text-xs text-slate-600">
+                                    {{ $meeting->scheduled_on->locale(app()->getLocale())->translatedFormat('d M Y') }} · {{ substr($meeting->starts_at, 0, 5) }}–{{ substr($meeting->ends_at, 0, 5) }} WIB · {{ $meeting->teacher->name }}
+                                </p>
+                                @if ($meeting->meeting_notes)
+                                    <p class="mt-0.5 break-words text-xs text-slate-500">{{ $meeting->meeting_notes }}</p>
+                                @endif
+                            </div>
+                            @if ($meeting->meeting_url)
+                                <a
+                                    href="{{ $meeting->meeting_url }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[#1860C3] px-3.5 text-xs font-semibold text-white transition duration-150 hover:bg-blue-800 motion-safe:active:scale-95"
+                                >
+                                    {{ __('ui.join_meeting') }}
+                                </a>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
         <div class="grid gap-4 md:grid-cols-3">
             @php
                 $done = $lessons->filter(fn ($row) => $row->progress->first()?->completed_at)->count();

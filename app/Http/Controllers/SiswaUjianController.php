@@ -142,6 +142,15 @@ class SiswaUjianController extends Controller
             'recent' => $activity->whereNotNull('submitted_at')->take(4),
             'examsOpen' => ExamAccess::isOpen(),
             'pointSummary' => app(\App\Services\LearningPointService::class)->studentSummary($siswa),
+            'upcomingMeetings' => $siswa->registration?->hasPinSession()
+                ? \App\Models\AttendanceSession::where('kelas_id', $siswa->kelas_id)
+                    ->whereDate('scheduled_on', '>=', now('Asia/Jakarta')->toDateString())
+                    ->with(['subject', 'teacher'])
+                    ->orderBy('scheduled_on')
+                    ->orderBy('starts_at')
+                    ->take(3)
+                    ->get()
+                : collect(),
         ]);
     }
 

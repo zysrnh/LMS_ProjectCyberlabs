@@ -114,6 +114,7 @@ Route::middleware(['auth', 'role:superadmin,admin,guru,pengawas'])
         Route::get('/absensi/rekap', [AttendanceController::class, 'recap'])->name('absensi.recap');
         Route::get('/jadwal', [AcademicScheduleController::class, 'index'])->name('jadwal.index');
         Route::get('/jadwal/export', [AcademicScheduleController::class, 'export'])->name('jadwal.export');
+        Route::patch('/jadwal/pertemuan/{session}/link', [AcademicScheduleController::class, 'updateMeetingLink'])->name('jadwal.sessions.link');
 
         Route::middleware('role:superadmin,admin,guru')->group(function () {
             Route::post('/absensi', [AttendanceController::class, 'store'])->name('absensi.store');

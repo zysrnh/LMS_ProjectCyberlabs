@@ -38,11 +38,17 @@
                     <h2>{{ __('ui.meeting_schedule') }}</h2>
                     @forelse($upcoming as $meeting)
                         <div class="student-attendance-row">
-                            <div>
+                            <div class="min-w-0 flex-1">
                                 <strong>{{ $meeting->subject->nama }}</strong>
                                 <p class="text-sm text-slate-600">{{ $meeting->teacher->name }}</p>
-                                <p class="text-sm text-slate-600">{{ $meeting->scheduled_on->locale(app()->getLocale())->translatedFormat('j M Y') }} · {{ substr($meeting->starts_at, 0, 5) }} WIB</p>
+                                <p class="text-sm text-slate-600">{{ $meeting->scheduled_on->locale(app()->getLocale())->translatedFormat('j M Y') }} · {{ substr($meeting->starts_at, 0, 5) }}–{{ substr($meeting->ends_at, 0, 5) }} WIB</p>
+                                @if($meeting->meeting_notes)
+                                    <p class="mt-0.5 break-words text-xs text-slate-500">{{ $meeting->meeting_notes }}</p>
+                                @endif
                             </div>
+                            @if($meeting->meeting_url)
+                                <a href="{{ $meeting->meeting_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-9 shrink-0 items-center rounded-xl bg-[#1860C3] px-3 text-xs font-semibold text-white transition hover:bg-blue-800">{{ __('ui.join_meeting') }}</a>
+                            @endif
                         </div>
                     @empty
                         <p class="student-attendance-empty">{{ __('ui.no_upcoming_meetings') }}</p>

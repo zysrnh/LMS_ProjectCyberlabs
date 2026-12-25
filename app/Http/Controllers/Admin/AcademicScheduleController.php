@@ -64,6 +64,8 @@ class AcademicScheduleController extends Controller
             'teacher_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', 'guru')],
             'starts_at' => ['required', 'date_format:H:i'],
             'ends_at' => ['required', 'date_format:H:i', 'after:starts_at'],
+            'meeting_url' => ['nullable', 'url', 'max:2048', 'regex:/^https?:\/\//i'],
+            'meeting_notes' => ['nullable', 'string', 'max:500'],
         ]);
         $this->persistSessions([$data], $session);
 
@@ -82,6 +84,8 @@ class AcademicScheduleController extends Controller
             'meetings.*.teacher_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', 'guru')],
             'meetings.*.starts_at' => ['required', 'date_format:H:i'],
             'meetings.*.ends_at' => ['required', 'date_format:H:i', 'after:meetings.*.starts_at'],
+            'meetings.*.meeting_url' => ['nullable', 'url', 'max:2048', 'regex:/^https?:\/\//i'],
+            'meetings.*.meeting_notes' => ['nullable', 'string', 'max:500'],
         ]);
         $meetings = array_map(fn (array $meeting): array => ['scheduled_on' => $data['scheduled_on']] + $meeting, $data['meetings']);
         foreach ($meetings as $meeting) {
@@ -133,6 +137,31 @@ class AcademicScheduleController extends Controller
                 'schedule',
             ));
         }
+    }
+
+    public function updateMeetingLink(Request $request, AttendanceSession $session): RedirectResponse
+    {
+        $actor = $request->user();
+        abort_if($actor->isPengawas(), 403);
+        $this->data->classes()->findOrFail($session->kelas_id);
+        abort_if($actor->isGuru() && (int) $session->teacher_id !== (int) $actor->id, 403);
+
+        $data = $request->validate([
+            'meeting_url' => ['nullable', 'url', 'max:2048', 'regex:/^https?:\/\//i'],
+            'meeting_notes' => ['nullable', 'string', 'max:500'],
+        ], [
+            'meeting_url.*' => 'Masukkan link Zoom/Meet yang valid (diawali https:// atau http://).',
+        ]);
+
+        $session->update([
+            'meeting_url' => filled($data['meeting_url'] ?? null) ? trim($data['meeting_url']) : null,
+            'meeting_notes' => filled($data['meeting_notes'] ?? null) ? trim($data['meeting_notes']) : null,
+        ]);
+
+        $date = $session->scheduled_on->toDateString();
+
+        return to_route('admin.jadwal.index', ['bulan' => substr($date, 0, 7), 'tanggal' => $date])
+            ->with('status', 'Link pertemuan berhasil disimpan.');
     }
 
     public function destroySession(AttendanceSession $session): RedirectResponse

@@ -6,6 +6,8 @@
         'classId' => $item->kelas_id, 'subjectId' => $item->mata_pelajaran_id, 'teacherId' => $item->teacher_id,
         'title' => $item->subject->nama, 'className' => $item->kelas->paket->nama.' · '.$item->kelas->nama,
         'teacher' => $item->teacher->name, 'start' => substr($item->starts_at, 0, 5), 'end' => substr($item->ends_at, 0, 5),
+        'meetingUrl' => $item->meeting_url ?? '', 'meetingNotes' => $item->meeting_notes ?? '',
+        'linkAction' => route('admin.jadwal.sessions.link', $item),
         'update' => route('admin.jadwal.sessions.update', $item), 'delete' => route('admin.jadwal.sessions.destroy', $item),
         'attendance' => route('admin.absensi.index', ['tanggal' => $item->scheduled_on->toDateString(), 'kelas_id' => $item->kelas_id, 'tab' => 'siswa', 'sesi_id' => $item->id]),
     ])->values())->all();
@@ -81,8 +83,15 @@
                             <strong x-text="item.title"></strong>
                             <span x-text="item.className"></span>
                             <span x-text="item.start + '–' + item.end + ' WIB · ' + item.teacher"></span>
+                            <p x-show="item.meetingNotes" class="mt-1 text-xs text-slate-600" x-text="item.meetingNotes"></p>
                             <div class="meeting-item-actions">
                                 <a :href="item.attendance">Absensi</a>
+                                <a x-show="item.meetingUrl" :href="item.meetingUrl" target="_blank" rel="noopener noreferrer" class="text-[#1860C3]">Buka Link</a>
+                                @if(auth()->user()->isAdmin() || auth()->user()->isGuru())
+                                    <button type="button" x-show="{{ auth()->user()->isAdmin() ? 'true' : 'item.teacherId === ' . auth()->id() }}" @click="editingLink = (editingLink === item.id ? null : item.id); confirmDelete = null">
+                                        <span x-text="item.meetingUrl ? 'Ubah Link' : '+ Link Zoom/Meet'"></span>
+                                    </button>
+                                @endif
                                 @if(auth()->user()->isAdmin())
                                     <button type="button" @click="edit(item)">Ubah</button>
                                     <button type="button" @click="confirmDelete = item.id">Hapus</button>
@@ -94,6 +103,24 @@
                                     </form>
                                 @endif
                             </div>
+                            @if(auth()->user()->isAdmin() || auth()->user()->isGuru())
+                                <form x-show="editingLink === item.id" x-cloak method="POST" :action="item.linkAction" class="mt-3 space-y-2 rounded-xl border border-[#E5ECF6] bg-white p-3">
+                                    @csrf
+                                    @method('PATCH')
+                                    <label class="block text-xs font-semibold text-slate-700">
+                                        Link Zoom / Google Meet
+                                        <input type="url" name="meeting_url" :value="item.meetingUrl" placeholder="https://zoom.us/j/... atau https://meet.google.com/..." class="meeting-field mt-1 w-full">
+                                    </label>
+                                    <label class="block text-xs font-semibold text-slate-700">
+                                        Topik / Catatan Pertemuan
+                                        <input type="text" name="meeting_notes" :value="item.meetingNotes" maxlength="500" placeholder="Contoh: Bahas Bab 3 & persiapan tugas" class="meeting-field mt-1 w-full">
+                                    </label>
+                                    <div class="flex items-center gap-2 pt-1">
+                                        <button type="submit" class="rounded-lg bg-[#1860C3] px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800">Simpan Link</button>
+                                        <button type="button" @click="editingLink = null" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">Batal</button>
+                                    </div>
+                                </form>
+                            @endif
                         </article>
                     </template>
                     <p class="meeting-empty" x-show="!dayMeetings.length">Belum ada pertemuan pada tanggal ini.</p>
@@ -142,6 +169,12 @@
                                         <input type="hidden" :name="editing ? 'ends_at' : 'meetings[' + index + '][ends_at]'" :value="row.endHour ? row.endHour + ':' + row.endMinute : ''">
                                     </div>
                                 </div>
+                                <label class="meeting-label">Link Zoom / Meet (opsional)
+                                    <input class="meeting-field" type="url" :name="editing ? 'meeting_url' : 'meetings[' + index + '][meeting_url]'" x-model="row.meetingUrl" placeholder="https://zoom.us/j/... atau https://meet.google.com/...">
+                                </label>
+                                <label class="meeting-label">Topik / Catatan (opsional)
+                                    <input class="meeting-field" type="text" maxlength="500" :name="editing ? 'meeting_notes' : 'meetings[' + index + '][meeting_notes]'" x-model="row.meetingNotes" placeholder="Contoh: Pembahasan materi Bab 2">
+                                </label>
                                 <button type="button" class="meeting-remove" x-show="!editing && rows.length > 1" @click="removeRow(index)">Hapus baris</button>
                             </fieldset>
                         </template>

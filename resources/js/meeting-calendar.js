@@ -2,6 +2,7 @@ export default (data) => ({
     date: data.initialDate,
     formDate: data.initialDate,
     editing: null,
+    editingLink: null,
     confirmDelete: null,
     store: data.store,
     rows: [],
@@ -18,12 +19,12 @@ export default (data) => ({
         if (old.meetings) {
             this.rows = Object.values(old.meetings).map(row => this.makeRow({
                 classId: row.kelas_id, subjectId: row.mata_pelajaran_id, teacherId: row.teacher_id,
-                start: row.starts_at, end: row.ends_at,
+                start: row.starts_at, end: row.ends_at, meetingUrl: row.meeting_url, meetingNotes: row.meeting_notes,
             }));
         } else {
             this.rows = [this.makeRow({
                 classId: old.kelas_id, subjectId: old.mata_pelajaran_id, teacherId: old.teacher_id,
-                start: old.starts_at, end: old.ends_at,
+                start: old.starts_at, end: old.ends_at, meetingUrl: old.meeting_url, meetingNotes: old.meeting_notes,
             })];
         }
     },
@@ -43,6 +44,8 @@ export default (data) => ({
             subjectId: String(values.subjectId || ''),
             teacherId: String(values.teacherId || ''),
             startHour, startMinute, endHour, endMinute,
+            meetingUrl: String(values.meetingUrl || ''),
+            meetingNotes: String(values.meetingNotes || ''),
         };
     },
     selectDay(date) {
@@ -58,6 +61,7 @@ export default (data) => ({
     reset() {
         this.formError = '';
         this.editing = null;
+        this.editingLink = null;
         this.confirmDelete = null;
         this.formDate = this.date;
         this.rows = [this.makeRow()];
@@ -80,11 +84,12 @@ export default (data) => ({
     edit(item) {
         this.formError = '';
         this.editing = item;
+        this.editingLink = null;
         this.confirmDelete = null;
         this.formDate = item.date;
         this.rows = [this.makeRow({
             classId: item.classId, subjectId: item.subjectId, teacherId: item.teacherId,
-            start: item.start, end: item.end,
+            start: item.start, end: item.end, meetingUrl: item.meetingUrl, meetingNotes: item.meetingNotes,
         })];
         if (window.matchMedia('(max-width: 1023px)').matches) {
             this.$nextTick(() => this.$refs.panel.scrollIntoView({ block: 'start' }));
