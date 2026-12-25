@@ -31,7 +31,10 @@
                     </div>
                 @endunless
             </header>
-            @if($item->body !== null)<p class="mt-5 max-w-3xl whitespace-pre-wrap text-base leading-7 text-slate-700">{{ $item->body }}</p>@endif
+            @php($renderedBody = $item->renderedBody(false))
+            @if($renderedBody !== '')
+                <div class="csbi-article-content mt-5 max-w-4xl text-base leading-7 text-slate-700">{!! $renderedBody !!}</div>
+            @endif
             @if($item->material_type === 'lkpd')
                 <section class="mt-5 rounded-2xl border border-amber-100 bg-amber-50/50 p-4">
                     <p class="text-xs font-semibold uppercase tracking-wide text-amber-800">Tugas</p>

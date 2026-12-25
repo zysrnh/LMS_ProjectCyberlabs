@@ -56,6 +56,7 @@ Route::get('/siswa/profil', [StudentProfileController::class, 'edit'])->name('st
 Route::patch('/siswa/profil', [StudentProfileController::class, 'update'])->name('student.profile.update');
 Route::prefix('siswa/materi')->controller(StudentMaterialController::class)->group(function () {
     Route::get('/', 'index')->name('student.materials');
+    Route::get('/editor-gambar/{file}', 'editorImage')->where('file', '[A-Za-z0-9._-]+')->name('student.materials.editor-image');
     Route::get('/{id}', 'show')->name('student.materials.show');
     Route::get('/{id}/file/{file}', 'file')->name('student.materials.file');
     Route::post('/{id}/halaman', 'page')->name('student.materials.page');
@@ -121,12 +122,15 @@ Route::middleware(['auth', 'role:superadmin,admin,guru,pengawas'])
             Route::post('/absensi/sesi/{session}', [AttendanceController::class, 'storeSession'])->name('absensi.sessions.store');
             Route::post('/absensi/guru/catat', [AttendanceController::class, 'check'])->name('absensi.check');
             Route::post('materi/impor-kuis', [MaterialController::class, 'importQuiz'])->name('materi.quiz.import');
+            Route::post('materi/editor-gambar', [MaterialController::class, 'uploadEditorImage'])->name('materi.editor-image');
+            Route::post('materi/editor-impor-word', [MaterialController::class, 'importWordToEditor'])->name('materi.editor-import-word');
             Route::patch('materi/{materi}/buka-kuis', [MaterialController::class, 'releaseQuiz'])->name('materi.quiz.release');
             Route::get('materi/{materi}/pengumpulan', [MaterialController::class, 'submissions'])->name('materi.submissions');
             Route::get('materi/{materi}/pengumpulan/{submission}/file', [MaterialController::class, 'submissionFile'])->name('materi.submissions.file');
             Route::patch('materi/{materi}/pengumpulan/{submission}', [MaterialController::class, 'gradeSubmission'])->name('materi.submissions.grade');
             Route::resource('materi', MaterialController::class)->except(['index', 'show']);
         });
+        Route::get('materi/editor-gambar/{file}', [MaterialController::class, 'editorImage'])->where('file', '[A-Za-z0-9._-]+')->name('materi.editor-image.show');
         Route::resource('materi', MaterialController::class)->only(['index', 'show']);
         Route::get('penugasan', [MaterialController::class, 'assignments'])->name('penugasan.index');
         Route::get('materi/{materi}/file/{file}', [MaterialController::class, 'file'])->name('materi.file');

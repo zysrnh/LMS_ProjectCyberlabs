@@ -8,6 +8,7 @@ import meetingCalendar from './meeting-calendar';
 import studentNotifications from './student-notifications';
 import { pwaInstall, initPwaAndLogoutCleanup } from './pwa';
 import assignmentPreview from './assignment-preview';
+import materialWordEditor from './material-editor';
 import './dashboard';
 import './material-attachments';
 import './material-time';
@@ -39,6 +40,7 @@ Alpine.data('studentNotifications', studentNotifications);
 Alpine.data('pwaInstall', pwaInstall);
 Alpine.data('assignmentPreview', assignmentPreview);
 Alpine.data('materialQuiz', materialQuiz);
+Alpine.data('materialWordEditor', materialWordEditor);
 Alpine.start();
 initPwaAndLogoutCleanup();
 

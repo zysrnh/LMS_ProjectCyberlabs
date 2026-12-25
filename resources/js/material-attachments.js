@@ -17,6 +17,7 @@ function setupFiles(panel) {
         get('[data-count]').textContent = count + ' dari 8 file';
         get('[data-prompt]').textContent = count ? 'Tambah lampiran' : 'Pilih lampiran';
         get('[data-picker]').hidden = count >= 8;
+        panel.dispatchEvent(new CustomEvent('material-attachments-updated', { bubbles: true, detail: { count } }));
     }
 
     function add(info, file = null) {

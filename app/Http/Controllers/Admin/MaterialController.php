@@ -8,9 +8,12 @@ use App\Models\MaterialProgress;
 use App\Models\MaterialSubmission;
 use App\Notifications\StudentNotice;
 use App\Services\StudentNotifier;
+use App\Services\MaterialHtmlSanitizer;
 use App\Services\MaterialQuiz;
+use App\Services\WordDocumentHtmlImporter;
 use App\Services\WordMaterial;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -185,6 +188,53 @@ class MaterialController
         return $quiz->import($request->file('document')->getRealPath());
     }
 
+    public function uploadEditorImage(Request $request): JsonResponse
+    {
+        $request->validate([
+            'image' => 'required|image|mimes:jpeg,jpg,png,webp,gif|extensions:jpg,jpeg,png,webp,gif|max:3072|dimensions:max_width=5000,max_height=5000',
+        ], [
+            'image.*' => 'Pilih gambar JPG, PNG, WebP, atau GIF maksimal 3 MB (maks. 5.000 px).',
+        ]);
+
+        $image = $request->file('image');
+        $extension = strtolower($image->extension() ?: 'png');
+        $fileName = (string) Str::uuid().'.'.($extension === 'jpeg' ? 'jpg' : $extension);
+        $path = $image->storeAs('materi/editor-images', $fileName, 'local');
+        if (! $path) {
+            throw ValidationException::withMessages(['image' => 'Gambar gagal diunggah. Coba lagi.']);
+        }
+
+        return response()->json([
+            'url' => route('admin.materi.editor-image.show', $fileName, false),
+        ]);
+    }
+
+    public function importWordToEditor(Request $request, WordDocumentHtmlImporter $importer): JsonResponse
+    {
+        $request->validate([
+            'document' => 'required|file|extensions:docx|max:10240',
+        ], [
+            'document.*' => 'Pilih dokumen Word (.docx) dengan ukuran maksimal 10 MB.',
+        ]);
+
+        return response()->json([
+            'html' => $importer->import($request->file('document')->getRealPath()),
+        ]);
+    }
+
+    public function editorImage(string $file): StreamedResponse
+    {
+        $file = basename($file);
+        abort_unless(preg_match('/^[A-Za-z0-9-]+\.(jpg|jpeg|png|webp|gif)$/i', $file) === 1, 404);
+        $path = 'materi/editor-images/'.$file;
+        abort_unless(Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path, $file, [
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ], 'inline');
+    }
+
     public function releaseQuiz(Request $request, int $materi): RedirectResponse
     {
         $item = $this->materials()->findOrFail($materi);
@@ -218,7 +268,7 @@ class MaterialController
             'subchapter' => 'nullable|string|max:120',
             'title' => 'required|string|max:180',
             'material_type' => 'nullable|in:materi,lkpd',
-            'body' => 'nullable|string|max:100000',
+            'body' => 'nullable|string|max:500000',
             'assignment_instructions' => 'nullable|string|max:100000',
             'assignment_due_at' => 'nullable|date',
             'assignment_max_score' => 'nullable|integer|min:1|max:1000',
@@ -256,11 +306,13 @@ class MaterialController
             $item->quiz = app(MaterialQuiz::class)->validate(json_decode($request->quiz, true));
         }
 
+        $cleanBody = app(MaterialHtmlSanitizer::class)->sanitize($request->input('body'));
+
         $uploads = $request->file('uploads', []);
         $removed = array_intersect_key($item->files ?? [], array_flip($data['remove'] ?? []));
         $files = array_diff_key($item->files ?? [], $removed);
-        if ($data['material_type'] !== 'lkpd' && ! $files && ! $uploads && ! $video && ! $request->filled('body')) {
-            throw ValidationException::withMessages(['body' => 'Tambahkan teks, video YouTube, atau file materi.']);
+        if ($data['material_type'] !== 'lkpd' && ! $files && ! $uploads && ! $video && $cleanBody === null) {
+            throw ValidationException::withMessages(['body' => 'Tambahkan isi materi di editor, video YouTube, atau lampiran PDF.']);
         }
         if ($data['material_type'] === 'lkpd' && ! $request->filled('assignment_instructions')) {
             throw ValidationException::withMessages(['assignment_instructions' => 'Instruksi tugas wajib diisi.']);
@@ -299,7 +351,7 @@ class MaterialController
                 }
                 $files[(string) Str::uuid()] = $file;
             }
-            DB::transaction(function () use ($item, $request, $data, $video, $files, $cover): void {
+            DB::transaction(function () use ($item, $request, $data, $video, $files, $cover, $cleanBody): void {
                 if ($item->exists) {
                     $current = $this->materials()->lockForUpdate()->findOrFail($item->id);
                     if ($current->files !== $item->files || $current->cover !== $item->cover) {
@@ -312,7 +364,8 @@ class MaterialController
                 if ($item->quiz_access !== $access || $item->isDirty('quiz')) {
                     $item->quiz_released_at = null;
                 }
-                $item->fill($request->only(['kelas_id', 'mata_pelajaran_id', 'chapter', 'subchapter', 'title', 'material_type', 'body', 'assignment_instructions', 'assignment_due_at', 'assignment_max_score']));
+                $item->fill($request->only(['kelas_id', 'mata_pelajaran_id', 'chapter', 'subchapter', 'title', 'material_type', 'assignment_instructions', 'assignment_due_at', 'assignment_max_score']));
+                $item->body = $cleanBody;
                 if (! empty($data['assignment_due_at'])) {
                     $item->assignment_due_at = Carbon::parse($data['assignment_due_at'], 'Asia/Jakarta')->utc();
                 }
@@ -364,13 +417,19 @@ class MaterialController
 
     public function destroy(int $materi): RedirectResponse
     {
-        $files = DB::transaction(function () use ($materi): array {
+        [$files, $editorImages] = DB::transaction(function () use ($materi): array {
             $item = $this->materials()->lockForUpdate()->findOrFail($materi);
+            $images = app(MaterialHtmlSanitizer::class)->extractEditorImageFiles($item->body);
             $item->delete();
 
-            return $item->cover ? [...$item->files, $item->cover] : $item->files;
+            return [$item->cover ? [...$item->files, $item->cover] : $item->files, $images];
         });
         $this->deleteFiles($files);
+        foreach ($editorImages as $imageFile) {
+            if (! LearningMaterial::where('body', 'like', '%'.$imageFile.'%')->exists()) {
+                Storage::disk('local')->delete('materi/editor-images/'.$imageFile);
+            }
+        }
 
         return to_route('admin.materi.index')->with('status', 'Materi sudah dihapus.');
     }

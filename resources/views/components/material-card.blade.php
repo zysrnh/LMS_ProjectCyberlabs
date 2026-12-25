@@ -2,7 +2,8 @@
 @php
     $progress = $admin ? null : $row->progress->first();
     $percent = $progress?->pages ? floor(100 * $progress->visits_count / $progress->pages) : null;
-    $description = $row->body ?? ($row->youtube_id ? 'Video pembelajaran' : 'Lampiran materi');
+    $excerpt = $row->bodyExcerpt(100);
+    $description = $excerpt !== '' ? $excerpt : ($row->youtube_id ? 'Video pembelajaran' : 'Lampiran materi');
 @endphp
 <div class="book-stage">
     <x-material-cover :row="$row" :admin="$admin"/>
@@ -10,7 +11,7 @@
 <div class="book-caption">
     <p class="line-clamp-2 text-xs font-medium text-blue-700">{{ $row->chapter }} @if($row->subchapter) · {{ $row->subchapter }} @endif</p>
     <h3 class="line-clamp-2">{{ $row->title }}</h3>
-    <p class="line-clamp-2 text-xs leading-relaxed text-slate-600 sm:text-sm">{{ str($description)->squish()->limit(100) }}</p>
+    <p class="line-clamp-2 text-xs leading-relaxed text-slate-600 sm:text-sm">{{ $description }}</p>
 </div>
 <div class="book-info">
     @if($admin)

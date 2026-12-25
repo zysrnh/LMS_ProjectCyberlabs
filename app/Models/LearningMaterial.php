@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\MaterialHtmlSanitizer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,6 +16,21 @@ class LearningMaterial extends Model
     protected function casts(): array
     {
         return ['quiz' => 'array', 'cover' => 'array', 'files' => 'array', 'published_at' => 'datetime', 'quiz_released_at' => 'datetime', 'assignment_due_at' => 'datetime'];
+    }
+
+    public function renderedBody(bool $studentContext = false): string
+    {
+        return app(MaterialHtmlSanitizer::class)->toDisplayHtml($this->body, $studentContext);
+    }
+
+    public function editorBody(): string
+    {
+        return app(MaterialHtmlSanitizer::class)->toEditorHtml($this->body);
+    }
+
+    public function bodyExcerpt(int $limit = 100): string
+    {
+        return app(MaterialHtmlSanitizer::class)->excerpt($this->body, $limit);
     }
 
     public function quizAvailable(?MaterialProgress $progress): bool

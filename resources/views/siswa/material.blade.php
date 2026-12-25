@@ -62,7 +62,10 @@
                 </div>
             </div>
             <div class="reading-content">
-            @if($item->body !== null)<div class="reading-text"><h2>Isi materi</h2><p class="whitespace-pre-wrap">{{ $item->body }}</p></div>@endif
+            @php($renderedBody = $item->renderedBody(true))
+            @if($renderedBody !== '')
+                <div class="reading-text csbi-article-content"><h2>Isi materi</h2>{!! $renderedBody !!}</div>
+            @endif
             @if($item->youtube_id)
                 <iframe class="aspect-video w-full max-w-3xl rounded-2xl" title="{{ $item->title }}" src="https://www.youtube-nocookie.com/embed/{{ $item->youtube_id }}" allowfullscreen></iframe>
             @endif

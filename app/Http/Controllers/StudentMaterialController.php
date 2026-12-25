@@ -201,6 +201,20 @@ class StudentMaterialController implements HasMiddleware
         return $this->material($id)->attachment($file);
     }
 
+    public function editorImage(string $file): StreamedResponse
+    {
+        $file = basename($file);
+        abort_unless(preg_match('/^[A-Za-z0-9-]+\.(jpg|jpeg|png|webp|gif)$/i', $file) === 1, 404);
+        $path = 'materi/editor-images/'.$file;
+        abort_unless(Storage::disk('local')->exists($path), 404);
+        abort_unless($this->materials()->where('body', 'like', '%'.$file.'%')->exists(), 404);
+
+        return Storage::disk('local')->response($path, $file, [
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ], 'inline');
+    }
+
     public function page(Request $request, int $id): JsonResponse
     {
         $item = $this->material($id);
