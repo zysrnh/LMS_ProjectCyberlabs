@@ -6,7 +6,7 @@
         ['student.materials', __('ui.materials'), 'paket'],
         ['student.tasks', __('ui.tasks'), 'tugas'],
         ['student.attendance', __('ui.attendance'), 'absensi'],
-        ['student.leaderboard', __('ui.leaderboard'), 'hasil'],
+        ['student.leaderboard', __('ui.leaderboard'), 'leaderboard'],
         ['ujian.mapel', __('ui.exams'), $examsOpen ? 'ujian' : 'lock'],
         ['ujian.nilai', __('ui.grades'), 'hasil'],
     ];

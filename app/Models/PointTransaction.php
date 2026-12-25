@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -29,6 +30,8 @@ class PointTransaction extends Model
         'points',
         'reason',
         'occurred_at',
+        'revoked_at',
+        'revoked_reason',
     ];
 
     protected function casts(): array
@@ -37,11 +40,34 @@ class PointTransaction extends Model
             'points' => 'integer',
             'source_id' => 'integer',
             'occurred_at' => 'datetime',
+            'revoked_at' => 'datetime',
         ];
     }
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->whereNull('revoked_at');
+    }
+
+    public function isRevoked(): bool
+    {
+        return $this->revoked_at !== null;
+    }
+
+    public function activityLabel(): string
+    {
+        return match ($this->activity_type) {
+            self::TYPE_MATERIAL_READ => __('ui.activity_material_read'),
+            self::TYPE_ASSIGNMENT_SUBMITTED => __('ui.activity_assignment_submitted'),
+            self::TYPE_MATERIAL_QUIZ_COMPLETED => __('ui.activity_material_quiz'),
+            self::TYPE_EXAM_COMPLETED => __('ui.activity_exam_completed'),
+            self::TYPE_ATTENDANCE_PRESENT => __('ui.activity_attendance_present'),
+            default => __('ui.activity'),
+        };
     }
 }

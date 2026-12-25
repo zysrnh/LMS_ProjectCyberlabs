@@ -49,6 +49,12 @@
                         @if ($pointSummary['rank'])
                             <span class="text-sm font-semibold text-[#1860C3]">{{ __('ui.class_rank') }} #{{ $pointSummary['rank'] }} / {{ $pointSummary['total_students'] }}</span>
                         @endif
+                        @if (($pointSummary['current_streak'] ?? 0) > 0)
+                            <span class="inline-flex items-center gap-1 rounded-lg bg-[#FEF1E8] px-2 py-0.5 text-xs font-bold tabular-nums text-[#C66A0A]">
+                                <x-admin-icon name="flame" class="h-3.5 w-3.5"/>
+                                {{ $pointSummary['current_streak'] }} {{ __('ui.days') }}
+                            </span>
+                        @endif
                     </div>
                 </div>
                 <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1860C3] group-hover:text-blue-900">

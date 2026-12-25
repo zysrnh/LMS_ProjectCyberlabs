@@ -7,7 +7,6 @@ use App\Models\Attempt;
 use App\Models\Kelas;
 use App\Models\LearningMaterial;
 use App\Models\MataPelajaran;
-use App\Models\MaterialProgress;
 use App\Models\MaterialSubmission;
 use App\Models\Paket;
 use App\Models\PointTransaction;
@@ -22,7 +21,7 @@ class LearningPointsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_awards_points_once_per_activity_and_handles_attendance_changes(): void
+    public function test_awards_points_once_per_activity_and_handles_attendance_revocation_and_restore(): void
     {
         $paket = Paket::create(['nama' => 'Paket A', 'is_active' => true]);
         $kelas = Kelas::create(['paket_id' => $paket->id, 'nama' => 'Kelas 6']);
@@ -61,7 +60,6 @@ class LearningPointsTest extends TestCase
 
         $service = app(LearningPointService::class);
 
-        // Award each activity twice to verify idempotency
         $service->awardMaterialRead($siswa->id, $material);
         $service->awardMaterialRead($siswa->id, $material);
         $service->awardAssignmentSubmitted($siswa->id, $material);
@@ -73,14 +71,22 @@ class LearningPointsTest extends TestCase
         $service->syncAttendanceStatus($siswa->id, $session, 'hadir');
         $service->syncAttendanceStatus($siswa->id, $session, 'hadir');
 
-        $this->assertSame(75, $service->totalPointsForUser($siswa->id)); // 10 + 15 + 20 + 25 + 5
+        $this->assertSame(75, $service->totalPointsForUser($siswa->id));
 
-        // Revoke attendance when changed to izin, then restore when changed back to hadir
+        // Revoke attendance -> soft-revoked in ledger with reason, excluded from total
         $service->syncAttendanceStatus($siswa->id, $session, 'izin');
         $this->assertSame(70, $service->totalPointsForUser($siswa->id));
+        $revokedTx = PointTransaction::where('user_id', $siswa->id)
+            ->where('activity_type', PointTransaction::TYPE_ATTENDANCE_PRESENT)
+            ->first();
+        $this->assertNotNull($revokedTx?->revoked_at);
+        $this->assertStringContainsString('Izin', (string) $revokedTx?->revoked_reason);
 
+        // Restore attendance -> restored on same row without duplication
         $service->syncAttendanceStatus($siswa->id, $session, 'hadir');
         $this->assertSame(75, $service->totalPointsForUser($siswa->id));
+        $this->assertSame(5, PointTransaction::where('user_id', $siswa->id)->count());
+        $this->assertNull($revokedTx->fresh()->revoked_at);
     }
 
     public function test_backfill_is_idempotent(): void
@@ -154,13 +160,12 @@ class LearningPointsTest extends TestCase
         $this->artisan('points:backfill')->assertSuccessful();
         $this->assertSame(75, app(LearningPointService::class)->totalPointsForUser($siswa->id));
 
-        // Running backfill a second time must not duplicate points
         $this->artisan('points:backfill')->assertSuccessful();
         $this->assertSame(5, PointTransaction::where('user_id', $siswa->id)->count());
         $this->assertSame(75, app(LearningPointService::class)->totalPointsForUser($siswa->id));
     }
 
-    public function test_leaderboard_ordering_and_access_control(): void
+    public function test_streak_analytics_admin_layout_and_access_control(): void
     {
         $paket = Paket::create(['nama' => 'Paket C', 'is_active' => true]);
         $kelas = Kelas::create(['paket_id' => $paket->id, 'nama' => 'Kelas 10']);
@@ -170,27 +175,55 @@ class LearningPointsTest extends TestCase
         $s2 = User::factory()->create(['role' => 'siswa', 'kelas_id' => $kelas->id, 'name' => 'Siswa Dua']);
 
         $service = app(LearningPointService::class);
-        $service->award($s1->id, PointTransaction::TYPE_MATERIAL_READ, LearningMaterial::class, 1, 'Read 1', now()->subMinute());
-        $service->award($s2->id, PointTransaction::TYPE_MATERIAL_READ, LearningMaterial::class, 1, 'Read 1', now());
+        // s1: 3-day active streak (today, yesterday, 2 days ago)
+        $service->award($s1->id, PointTransaction::TYPE_MATERIAL_READ, LearningMaterial::class, 1, 'Materi Bab 1', now('Asia/Jakarta')->subDays(2));
+        $service->award($s1->id, PointTransaction::TYPE_MATERIAL_READ, LearningMaterial::class, 2, 'Materi Bab 2', now('Asia/Jakarta')->subDay());
+        $service->award($s1->id, PointTransaction::TYPE_MATERIAL_READ, LearningMaterial::class, 3, 'Materi Bab 3', now('Asia/Jakarta'));
 
-        $board = $service->leaderboard($kelas->id);
-        $this->assertSame($s2->id, $board[0]['user_id']); // same points, s2 has newer activity
-        $this->assertSame(1, $board[0]['rank']);
-        $this->assertSame(2, $board[1]['rank']);
+        // s2: higher points (25 + 15 = 40) on 1 day only
+        $service->award($s2->id, PointTransaction::TYPE_EXAM_COMPLETED, Ujian::class, 1, 'Ujian Matematika', now('Asia/Jakarta'));
+        $service->award($s2->id, PointTransaction::TYPE_ASSIGNMENT_SUBMITTED, LearningMaterial::class, 1, 'Tugas Bab 1', now('Asia/Jakarta'));
+
+        $pointsBoard = $service->leaderboard($kelas->id, null, null, 'points');
+        $this->assertSame($s2->id, $pointsBoard[0]['user_id']);
+        $this->assertSame(40, $pointsBoard[0]['total_points']);
+
+        $streakBoard = $service->leaderboard($kelas->id, null, null, 'streak');
+        $this->assertSame($s1->id, $streakBoard[0]['user_id']);
+        $this->assertSame(3, $streakBoard[0]['current_streak']);
+        $this->assertSame(3, $streakBoard[0]['best_streak']);
+
+        $analytics = $service->analytics($pointsBoard);
+        $this->assertSame(2, $analytics['summary']['total_students']);
+        $this->assertSame(70, $analytics['summary']['total_points']);
+        $this->assertSame(35.0, $analytics['summary']['avg_points']);
+        $this->assertSame(3, $analytics['summary']['highest_streak']);
+        $this->assertCount(7, $analytics['daily_7']);
+        $this->assertCount(30, $analytics['daily_30']);
+        $this->assertCount(2, $analytics['top_students']);
 
         // Student leaderboard page
         $this->withSession(['siswa_id' => $s1->id])
             ->get(route('student.leaderboard'))
             ->assertOk()
             ->assertSee('Siswa Dua')
-            ->assertDontSee($s2->email);
+            ->assertDontSee($s2->email)
+            ->assertDontSee('Dummy');
 
-        // Admin leaderboard page
+        // Admin leaderboard page uses CSBI admin layout (admin-shell), not Breeze layout
         $admin = User::factory()->create(['role' => 'admin']);
         $this->actingAs($admin)
             ->get(route('admin.leaderboard.index', ['kelas_id' => $kelas->id]))
             ->assertOk()
-            ->assertSee('Siswa Dua');
+            ->assertSee('admin-shell')
+            ->assertSee('Siswa Dua')
+            ->assertDontSee('Dummy');
+
+        // Empty state on class with no students
+        $this->actingAs($admin)
+            ->get(route('admin.leaderboard.index', ['kelas_id' => $otherKelas->id]))
+            ->assertOk()
+            ->assertSee('admin-shell');
 
         // Guru forbidden on unassigned class
         $guru = User::factory()->create(['role' => 'guru']);
