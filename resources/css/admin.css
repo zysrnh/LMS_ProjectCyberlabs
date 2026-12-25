@@ -183,7 +183,7 @@
 .calendar-attendance-legend { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: #64748b; font-size: 11px; }
 .calendar-attendance-legend span { width: 5px; height: 5px; border-radius: 50%; background: #1860c3; }
 @media (max-width: 540px), (min-width: 800px) and (max-width: 870px), (min-width: 1024px) and (max-width: 1100px) {
-    .calendar-panel { position: fixed; top: 50%; right: 50%; transform: translate(50%, -50%); max-height: 94dvh; overflow: auto; box-shadow: 0 0 0 100vmax #142c5055; }
+    .calendar-panel { position: fixed; top: 50%; bottom: auto; left: 50%; right: auto; transform: translate(-50%, -50%); width: min(320px, calc(100vw - 32px)); max-height: 90dvh; overflow: auto; box-shadow: 0 0 0 100vmax #142c5055; }
     .admin-pagination { justify-content: center; }
 }
 .admin-decor { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
@@ -512,9 +512,10 @@
 }
 .registration-choice button[aria-expanded=true] { background: white; border-color: var(--accent); }
 .registration-choice .calendar-trigger span { flex: 1; text-align: left; }
-.registration-choice .calendar-panel {
-    position: fixed; left: 50%; right: auto; top: 50%; transform: translate(-50%, -50%);
-    z-index: 55; max-height: 90dvh; overflow-y: auto; box-shadow: 0 0 0 100vmax #142c5055;
+.registration-choice .calendar-panel,
+.registration-choice .calendar-panel.opens-up {
+    position: fixed; left: 50%; right: auto; top: 50%; bottom: auto; transform: translate(-50%, -50%);
+    width: min(320px, calc(100vw - 32px)); z-index: 55; max-height: 90dvh; overflow-y: auto; box-shadow: 0 0 0 100vmax #142c5055;
 }
 .registration-choice button:focus-visible { outline: 2px solid #82baff; outline-offset: -2px; }
 .registration-choice [role=option] { min-height: 40px; font-size: 14px; }
