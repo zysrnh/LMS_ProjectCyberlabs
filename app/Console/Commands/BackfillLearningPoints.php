@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Attendance;
 use App\Models\Attempt;
 use App\Models\MaterialProgress;
 use App\Models\MaterialSubmission;
@@ -85,6 +86,19 @@ class BackfillLearningPoints extends Command
                         if (\App\Models\PointTransaction::count() > $before) {
                             $count++;
                         }
+                    }
+                }
+            });
+
+        Attendance::query()
+            ->whereNotNull('kelas_id')
+            ->where('status', 'hadir')
+            ->chunkById(200, function ($rows) use ($points, &$count): void {
+                foreach ($rows as $attendance) {
+                    $before = \App\Models\PointTransaction::count();
+                    $points->syncDailyAttendanceStatus((int) $attendance->user_id, $attendance, 'hadir');
+                    if (\App\Models\PointTransaction::count() > $before) {
+                        $count++;
                     }
                 }
             });

@@ -228,20 +228,30 @@ class AttendanceController
         abort_unless($allowed->count() === count($ids), 403);
 
         DB::transaction(function () use ($data, $actor, $classId): void {
+            $pointService = app(\App\Services\LearningPointService::class);
             foreach ($data['records'] as $userId => $status) {
+                $existing = Attendance::where('user_id', $userId)->whereDate('attendance_date', $data['tanggal'])
+                    ->lockForUpdate()->first();
                 if ($status === null) {
-                    Attendance::where('user_id', $userId)->whereDate('attendance_date', $data['tanggal'])->delete();
+                    if ($existing) {
+                        if ($data['tab'] === 'siswa') {
+                            $pointService->syncDailyAttendanceStatus((int) $userId, $existing, null);
+                        }
+                        $existing->delete();
+                    }
 
                     continue;
                 }
-                $record = Attendance::where('user_id', $userId)->whereDate('attendance_date', $data['tanggal'])
-                    ->lockForUpdate()->first() ?? new Attendance(['user_id' => $userId, 'attendance_date' => $data['tanggal']]);
+                $record = $existing ?? new Attendance(['user_id' => $userId, 'attendance_date' => $data['tanggal']]);
                 $record->fill(['kelas_id' => $classId, 'status' => $status, 'recorded_by' => $actor->id]);
                 if ($status !== 'hadir') {
                     $record->checked_in_at = null;
                     $record->checked_out_at = null;
                 }
                 $record->save();
+                if ($data['tab'] === 'siswa') {
+                    $pointService->syncDailyAttendanceStatus((int) $userId, $record, $status);
+                }
             }
         });
 

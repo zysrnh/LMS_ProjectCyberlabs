@@ -305,8 +305,27 @@ class HasilUjianController extends Controller
 
     public function destroy(Attempt $attempt): RedirectResponse
     {
+        $userId = (int) $attempt->user_id;
+        $ujianId = (int) $attempt->ujian_id;
+
         $attempt->jawaban()->delete();
         $attempt->delete();
+
+        $hasOtherCompleted = Attempt::query()
+            ->where('user_id', $userId)
+            ->where('ujian_id', $ujianId)
+            ->whereIn('status', ['selesai', 'menunggu_penilaian'])
+            ->exists();
+
+        if (! $hasOtherCompleted) {
+            app(\App\Services\LearningPointService::class)->revoke(
+                $userId,
+                \App\Models\PointTransaction::TYPE_EXAM_COMPLETED,
+                \App\Models\Ujian::class,
+                $ujianId,
+                'Ujian direset oleh admin'
+            );
+        }
 
         return redirect()
             ->route('admin.hasil.index')

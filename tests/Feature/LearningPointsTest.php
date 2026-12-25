@@ -231,4 +231,72 @@ class LearningPointsTest extends TestCase
             ->get(route('admin.leaderboard.index', ['kelas_id' => $otherKelas->id]))
             ->assertForbidden();
     }
+
+    public function test_http_attendance_and_exam_reset_sync_points(): void
+    {
+        $paket = Paket::create(['nama' => 'Paket D', 'is_active' => true]);
+        $kelas = Kelas::create(['paket_id' => $paket->id, 'nama' => 'Kelas 8']);
+        $mapel = MataPelajaran::create(['nama' => 'Bahasa Indonesia']);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $guru = User::factory()->create(['role' => 'guru']);
+        $siswa = User::factory()->create(['role' => 'siswa', 'kelas_id' => $kelas->id]);
+
+        $today = now('Asia/Jakarta')->toDateString();
+        $session = AttendanceSession::create([
+            'kelas_id' => $kelas->id,
+            'mata_pelajaran_id' => $mapel->id,
+            'teacher_id' => $guru->id,
+            'scheduled_on' => $today,
+            'starts_at' => '08:00:00',
+            'ends_at' => '09:00:00',
+        ]);
+
+        // 1. Session attendance HTTP flow
+        $this->actingAs($admin)
+            ->post(route('admin.absensi.sessions.store', $session), [
+                'records' => [$siswa->id => 'hadir'],
+            ])
+            ->assertRedirect();
+        $this->assertSame(5, app(LearningPointService::class)->totalPointsForUser($siswa->id));
+
+        $this->actingAs($admin)
+            ->post(route('admin.absensi.sessions.store', $session), [
+                'records' => [$siswa->id => 'izin'],
+            ])
+            ->assertRedirect();
+        $this->assertSame(0, app(LearningPointService::class)->totalPointsForUser($siswa->id));
+
+        // 2. Daily attendance HTTP flow
+        $this->actingAs($admin)
+            ->post(route('admin.absensi.store'), [
+                'tab' => 'siswa',
+                'tanggal' => $today,
+                'kelas_id' => $kelas->id,
+                'records' => [$siswa->id => 'hadir'],
+            ])
+            ->assertRedirect();
+        $this->assertSame(5, app(LearningPointService::class)->totalPointsForUser($siswa->id));
+
+        // 3. Exam reset revokes exam points
+        $ujian = Ujian::create([
+            'paket_id' => $paket->id,
+            'kelas_id' => $kelas->id,
+            'mata_pelajaran_id' => $mapel->id,
+            'judul' => 'UAS B.Indo',
+            'durasi_menit' => 60,
+        ]);
+        $attempt = Attempt::create([
+            'user_id' => $siswa->id,
+            'ujian_id' => $ujian->id,
+            'status' => 'selesai',
+            'submitted_at' => now(),
+        ]);
+        app(LearningPointService::class)->awardExamCompleted($siswa->id, $ujian);
+        $this->assertSame(30, app(LearningPointService::class)->totalPointsForUser($siswa->id));
+
+        $this->actingAs($admin)
+            ->delete(route('admin.hasil.destroy', $attempt))
+            ->assertRedirect();
+        $this->assertSame(5, app(LearningPointService::class)->totalPointsForUser($siswa->id));
+    }
 }

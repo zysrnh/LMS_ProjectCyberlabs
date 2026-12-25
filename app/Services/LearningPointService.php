@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Attendance;
 use App\Models\AttendanceSession;
 use App\Models\Kelas;
 use App\Models\LearningMaterial;
@@ -194,6 +195,38 @@ class LearningPointService
             AttendanceSession::class,
             (int) $session->id,
             'Absensi diubah menjadi '.$statusLabel.' ('.$session->scheduled_on->format('d/m/Y').')'
+        );
+    }
+
+    public function syncDailyAttendanceStatus(int $userId, Attendance $record, ?string $status): void
+    {
+        $dateLabel = $record->attendance_date?->format('d/m/Y') ?? '-';
+        if ($status === 'hadir') {
+            $this->award(
+                $userId,
+                PointTransaction::TYPE_ATTENDANCE_PRESENT,
+                Attendance::class,
+                (int) $record->id,
+                'Absensi Hadir: '.$dateLabel,
+                $record->attendance_date
+            );
+
+            return;
+        }
+
+        $statusLabel = match ($status) {
+            'izin' => 'Izin',
+            'sakit' => 'Sakit',
+            'alpa' => 'Alpa',
+            default => 'Dihapus',
+        };
+
+        $this->revoke(
+            $userId,
+            PointTransaction::TYPE_ATTENDANCE_PRESENT,
+            Attendance::class,
+            (int) $record->id,
+            'Absensi diubah menjadi '.$statusLabel.' ('.$dateLabel.')'
         );
     }
 
