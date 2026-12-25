@@ -360,23 +360,7 @@
                     @if ($pointsBoard->isEmpty())
                         <p class="rounded-xl border border-dashed border-[#E5ECF6] bg-[#F7F9FC] p-5 text-center text-sm text-slate-500">{{ __('ui.no_points_yet') }}</p>
                     @else
-                        <div class="space-y-2">
-                            @foreach ($pointsBoard as $row)
-                                @php $isTop3 = $row['rank'] <= 3; @endphp
-                                <div class="flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition duration-150 {{ $isTop3 ? 'border-blue-100 bg-[#F7FAFF]' : 'border-transparent hover:bg-[#F7F9FC]' }}">
-                                    <div class="flex min-w-0 items-center gap-3">
-                                        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold tabular-nums {{ $row['rank'] === 1 ? 'bg-[#1860C3] text-white' : ($row['rank'] === 2 ? 'bg-[#22B5AA] text-white' : ($row['rank'] === 3 ? 'bg-[#F26B1D] text-white' : 'bg-slate-100 text-slate-600')) }}">
-                                            {{ $row['rank'] }}
-                                        </span>
-                                        <div class="min-w-0">
-                                            <p class="truncate text-sm {{ $isTop3 ? 'font-bold text-navy-900' : 'font-medium text-navy-900' }}">{{ $row['name'] }}</p>
-                                            <p class="truncate text-xs text-slate-500">{{ $row['paket_name'] }} · {{ $row['kelas_name'] }}</p>
-                                        </div>
-                                    </div>
-                                    <span class="shrink-0 text-sm font-bold tabular-nums text-[#1860C3]">{{ number_format($row['total_points'], 0, ',', '.') }} {{ __('ui.points') }}</span>
-                                </div>
-                            @endforeach
-                        </div>
+                        <x-leaderboard-podium :items="$pointsBoard" mode="points" :show-class="true"/>
                         <div class="mt-4">
                             <x-admin-pagination :pages="$pointsBoard"/>
                         </div>
@@ -388,29 +372,7 @@
                     @if ($streakBoard->isEmpty())
                         <p class="rounded-xl border border-dashed border-[#E5ECF6] bg-[#F7F9FC] p-5 text-center text-sm text-slate-500">{{ __('ui.no_points_yet') }}</p>
                     @else
-                        <div class="space-y-2">
-                            @foreach ($streakBoard as $row)
-                                @php $isTop3 = $row['rank'] <= 3; @endphp
-                                <div class="flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition duration-150 {{ $isTop3 ? 'border-amber-100 bg-[#FFFBF5]' : 'border-transparent hover:bg-[#F7F9FC]' }}">
-                                    <div class="flex min-w-0 items-center gap-3">
-                                        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold tabular-nums {{ $row['rank'] === 1 ? 'bg-[#F26B1D] text-white' : ($row['rank'] === 2 ? 'bg-[#1860C3] text-white' : ($row['rank'] === 3 ? 'bg-[#22B5AA] text-white' : 'bg-slate-100 text-slate-600')) }}">
-                                            {{ $row['rank'] }}
-                                        </span>
-                                        <div class="min-w-0">
-                                            <p class="truncate text-sm {{ $isTop3 ? 'font-bold text-navy-900' : 'font-medium text-navy-900' }}">{{ $row['name'] }}</p>
-                                            <p class="truncate text-xs text-slate-500">
-                                                {{ __('ui.best_streak') }}: <strong class="tabular-nums text-navy-900">{{ $row['best_streak'] }} {{ __('ui.days') }}</strong>
-                                                · <span class="tabular-nums">{{ number_format($row['total_points'], 0, ',', '.') }} {{ __('ui.points') }}</span>
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <span class="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#FEF1E8] px-2.5 py-1 text-xs font-bold tabular-nums text-[#C66A0A]">
-                                        <x-admin-icon name="flame" class="h-3.5 w-3.5"/>
-                                        {{ $row['current_streak'] }} {{ __('ui.days') }}
-                                    </span>
-                                </div>
-                            @endforeach
-                        </div>
+                        <x-leaderboard-podium :items="$streakBoard" mode="streak" :show-class="true"/>
                         <div class="mt-4">
                             <x-admin-pagination :pages="$streakBoard"/>
                         </div>
