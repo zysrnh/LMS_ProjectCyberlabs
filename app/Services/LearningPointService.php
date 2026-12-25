@@ -36,7 +36,9 @@ class LearningPointService
             return null;
         }
 
-        return DB::transaction(function () use ($userId, $activityType, $sourceType, $sourceId, $points, $reason, $occurredAt): ?PointTransaction {
+        $timestamp = ($occurredAt ?? now())->copy()->timezone(config('app.timezone'));
+
+        return DB::transaction(function () use ($userId, $activityType, $sourceType, $sourceId, $points, $reason, $timestamp): ?PointTransaction {
             $existing = PointTransaction::query()
                 ->where('user_id', $userId)
                 ->where('activity_type', $activityType)
@@ -66,7 +68,7 @@ class LearningPointService
                     'source_id' => $sourceId,
                     'points' => $points,
                     'reason' => $reason,
-                    'occurred_at' => $occurredAt ?? now(),
+                    'occurred_at' => $timestamp,
                 ]);
             } catch (QueryException $e) {
                 if ((string) $e->getCode() === '23000' || str_contains(strtolower($e->getMessage()), 'unique')) {

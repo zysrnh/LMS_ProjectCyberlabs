@@ -82,5 +82,8 @@
                 {{ __('ui.already_have_pin') }} <a class="font-semibold text-[#1860C3] hover:underline" href="{{ route('student.login') }}">{{ __('ui.login') }}</a>
             @endif
         </div>
+        <div class="mt-4">
+            <x-pwa-install/>
+        </div>
     </div>
 </x-guest-layout>

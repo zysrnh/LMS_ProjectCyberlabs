@@ -1,6 +1,19 @@
 let deferredInstallPrompt = null;
 const INSTALL_DISMISS_KEY = 'csbi_pwa_ios_dismissed';
 
+if (typeof window !== 'undefined') {
+    window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        window.dispatchEvent(new CustomEvent('csbi-pwa-installable'));
+    });
+
+    window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        window.dispatchEvent(new CustomEvent('csbi-pwa-installed'));
+    });
+}
+
 export async function registerAppServiceWorker() {
     if (!('serviceWorker' in navigator)) return null;
 
@@ -31,7 +44,7 @@ export function pwaInstall() {
     const isSafari = /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|Chrome/i.test(ua);
 
     return {
-        canInstall: false,
+        canInstall: Boolean(deferredInstallPrompt) && !isStandalone,
         showIosHint: !isStandalone && isIos && isSafari && localStorage.getItem(INSTALL_DISMISS_KEY) !== '1',
         installed: isStandalone,
         installing: false,
@@ -39,15 +52,12 @@ export function pwaInstall() {
             if (deferredInstallPrompt && !this.installed) {
                 this.canInstall = true;
             }
-            window.addEventListener('beforeinstallprompt', event => {
-                event.preventDefault();
-                deferredInstallPrompt = event;
+            window.addEventListener('csbi-pwa-installable', () => {
                 if (!this.installed) {
                     this.canInstall = true;
                 }
             });
-            window.addEventListener('appinstalled', () => {
-                deferredInstallPrompt = null;
+            window.addEventListener('csbi-pwa-installed', () => {
                 this.canInstall = false;
                 this.installed = true;
                 this.showIosHint = false;

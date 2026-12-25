@@ -16,7 +16,7 @@
             'label' => sprintf('%02d:%02d WIB', $hour, $minute),
         ]))->values()->all();
     @endphp
-    <form class="lesson-space space-y-4 material-wizard" method="post" enctype="multipart/form-data" novalidate
+    <form class="lesson-space space-y-4 pb-24 lg:pb-6 material-wizard" method="post" enctype="multipart/form-data" novalidate
           x-data="{
               step: @js($errors->hasAny(['quiz']) ? 3 : ($errors->hasAny(['title','body','youtube','uploads','uploads.*','cover']) ? 2 : 1)),
               section: 'text',
@@ -45,8 +45,8 @@
         @csrf
         @if($item->exists) @method('PUT') @endif
         <div class="flex items-center gap-3">
-            <a class="lesson-btn !px-3" href="{{ $item->exists ? route('admin.materi.show',$item) : route('admin.materi.index') }}" aria-label="Kembali"><x-admin-icon name="next" class="rotate-180"/></a>
-            <h1 class="text-2xl font-bold">{{ $item->exists ? 'Edit materi' : 'Tambah materi' }}</h1>
+            <a class="lesson-btn !px-3" :href="materialType === 'lkpd' ? @js(route('admin.penugasan.index')) : @js(route('admin.materi.index'))" aria-label="Kembali"><x-admin-icon name="next" class="rotate-180"/></a>
+            <h1 class="text-2xl font-bold" x-text="$el.dataset.exists === '1' ? (materialType === 'lkpd' ? 'Edit tugas' : 'Edit materi') : (materialType === 'lkpd' ? 'Tambah tugas' : 'Tambah materi')" data-exists="{{ $item->exists ? '1' : '0' }}">{{ $item->exists ? ($item->material_type === 'lkpd' ? 'Edit tugas' : 'Edit materi') : ($item->material_type === 'lkpd' ? 'Tambah tugas' : 'Tambah materi') }}</h1>
         </div>
         @if($errors->any())
             <ul role="alert" class="rounded-xl bg-red-50 p-4 text-red-700">

@@ -168,7 +168,7 @@
                         <x-admin-icon :name="$icon" class="h-6 w-6"/>
                     </span>
                     <div class="min-w-0">
-                        <p class="truncate text-[13px] font-medium text-slate-500">{{ $label }}</p>
+                        <p class="text-[12px] font-medium leading-snug text-slate-500 sm:text-[13px]">{{ $label }}</p>
                         <p class="text-[22px] font-bold leading-tight tracking-tight tabular-nums text-navy-900 sm:text-[26px]">{{ $val }}</p>
                     </div>
                 </div>
