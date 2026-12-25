@@ -1,4 +1,4 @@
-<x-siswa-dashboard :siswa="$siswa" title="Materi belajar" :exams-open="$examsOpen">
+<x-siswa-dashboard :siswa="$siswa" :title="$item->material_type === 'lkpd' ? 'Tugas' : 'Materi belajar'" :exams-open="$examsOpen">
     <div class="lesson-space student-reading-page break-words" data-unread-pdfs="{{ json_encode($unreadPdfs) }}">
         <div class="reading-layout">
             <aside class="reading-sidebar" aria-label="Sampul dan daftar materi" x-data="{
@@ -57,7 +57,7 @@
                 @if($progress->completed_at)
                     <p class="mt-2 text-sm text-teal-700">Selesai dalam {{ $progress->duration($progress->elapsedSeconds()) }} sejak pertama dibuka</p>
                 @else
-                    <p class="reading-intro">Baca materi, lalu tandai selesai untuk melanjutkan.</p>
+                    <p class="reading-intro">{{ $item->material_type === 'lkpd' ? 'Baca instruksi dan unggah jawaban tugas.' : 'Baca materi, lalu tandai selesai untuk melanjutkan.' }}</p>
                 @endif
                 </div>
             </div>
@@ -98,13 +98,43 @@
                         </div>
                     @endif
                     @if(!$item->assignment_due_at || !$item->assignment_due_at->isPast())
-                        <form class="mt-4 flex flex-wrap items-end gap-3" method="post" action="{{ route('student.materials.submit', $item) }}" enctype="multipart/form-data">
+                        <form class="assignment-upload-form" method="post" action="{{ route('student.materials.submit', $item) }}" enctype="multipart/form-data"
+                            x-data="assignmentPreview(@js([
+                                'invalid' => 'Pilih file PDF, Word, JPG, atau PNG.',
+                                'tooLarge' => 'Ukuran file maksimal 10 MB.',
+                            ]))" @submit="submit($event)">
                             @csrf
-                            <div class="min-w-0 flex-1">
-                                <label for="submission">{{ $submission ? 'Ganti jawaban' : 'File jawaban' }}</label>
-                                <input class="lesson-input" id="submission" type="file" name="submission" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required>
+                            <div class="assignment-upload-row">
+                                <div class="min-w-0 flex-1">
+                                    <span class="mb-2 block font-medium">{{ $submission ? 'Ganti jawaban' : 'File jawaban' }}</span>
+                                    <input class="sr-only" x-ref="submission" id="submission" type="file" name="submission" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" @change="selectFile($event)" required>
+                                    <div class="assignment-file-picker">
+                                        <label for="submission" class="assignment-file-button">Pilih file</label>
+                                        <span class="min-w-0 flex-1 truncate text-sm text-slate-500" x-text="fileName || 'Belum ada file dipilih'"></span>
+                                    </div>
+                                </div>
+                                <button class="lesson-btn primary assignment-submit" :disabled="!fileName || submitting" x-text="submitting ? 'Mengirim…' : '{{ $submission ? 'Kirim ulang' : 'Kirim jawaban' }}'">{{ $submission ? 'Kirim ulang' : 'Kirim jawaban' }}</button>
                             </div>
-                            <button class="lesson-btn primary">{{ $submission ? 'Kirim ulang' : 'Kirim jawaban' }}</button>
+                            <p x-show="error" x-text="error" x-cloak role="alert" class="text-sm text-red-700"></p>
+                            <div class="assignment-preview" x-show="fileName" x-cloak>
+                                <div class="assignment-preview-head">
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold text-navy-900">Pratinjau jawaban</p>
+                                        <p class="truncate text-xs text-slate-500" x-text="fileName + ' · ' + fileSize"></p>
+                                    </div>
+                                    <button type="button" @click="clearFile()" class="shrink-0 rounded-lg px-2 py-1 text-sm font-medium text-blue-700 transition hover:bg-blue-50 motion-safe:active:scale-95">Hapus</button>
+                                </div>
+                                <template x-if="kind === 'image'">
+                                    <img :src="previewUrl" alt="Pratinjau jawaban" class="assignment-preview-image">
+                                </template>
+                                <template x-if="kind === 'pdf'">
+                                    <iframe :src="previewUrl" title="Pratinjau PDF jawaban" class="assignment-preview-pdf"></iframe>
+                                </template>
+                                <template x-if="kind === 'document'">
+                                    <p class="assignment-preview-note">Dokumen Word tidak bisa ditampilkan di browser. Periksa nama file sebelum mengirim.</p>
+                                </template>
+                                <a x-show="kind === 'image' || kind === 'pdf'" :href="previewUrl" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-10 items-center text-sm font-semibold text-blue-700 hover:underline">Buka pratinjau penuh</a>
+                            </div>
                         </form>
                     @elseif(!$submission)
                         <p class="mt-4 text-sm font-medium text-red-700">Batas pengumpulan sudah lewat.</p>

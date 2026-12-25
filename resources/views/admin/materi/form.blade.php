@@ -1,7 +1,7 @@
 <x-admin-layout>
     <x-slot:title>Materi</x-slot:title>
     @php
-        $assignmentDue = old('assignment_due_at', $item->assignment_due_at?->format('Y-m-d\\TH:i'));
+        $assignmentDue = old('assignment_due_at', $item->assignment_due_at?->copy()->timezone('Asia/Jakarta')->format('Y-m-d\\TH:i'));
         $assignmentDueDate = is_string($assignmentDue) ? substr($assignmentDue, 0, 10) : '';
         $nowForDueTime = now('Asia/Jakarta');
         $defaultDueTime = $nowForDueTime->copy()->minute($nowForDueTime->minute < 30 ? 30 : 0)->second(0);

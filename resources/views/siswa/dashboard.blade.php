@@ -1,10 +1,10 @@
-<x-siswa-dashboard :siswa="$siswa" title="Dashboard Siswa" :exams-open="$examsOpen">
+<x-siswa-dashboard :siswa="$siswa" :title="__('ui.dashboard')" :exams-open="$examsOpen">
     <div class="space-y-4 text-navy-900">
         @if ($availableClasses->isNotEmpty())
             <form method="POST" action="{{ route('student.class.switch') }}" class="flex flex-wrap items-end gap-3 rounded-2xl border border-blue-100 bg-white p-4">
                 @csrf
                 <label class="grid flex-1 gap-1 text-sm font-semibold text-navy-900">
-                    Paket dan kelas belajar
+                    {{ __('ui.learning_class') }}
                     <select name="kelas_id" class="rounded-xl border-blue-100 bg-slate-50 px-3 py-2.5 text-sm">
                         @foreach ($availableClasses->groupBy('paket_id') as $classes)
                             <optgroup label="{{ $classes->first()->paket->nama }}">
@@ -15,17 +15,17 @@
                         @endforeach
                     </select>
                 </label>
-                <button class="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 motion-safe:active:scale-95">Buka kelas</button>
+                <button class="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 motion-safe:active:scale-95">{{ __('ui.open_class') }}</button>
             </form>
         @endif
         <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pb-1">
             <div class="min-w-0">
-                <h1 class="break-words text-2xl font-bold tracking-tight sm:text-[27px]">Halo, {{ ($profileSummary['nickname'] ?? null) ?: str($siswa->name)->before(' ') }}!</h1>
+                <h1 class="break-words text-2xl font-bold tracking-tight sm:text-[27px]">{{ __('ui.hello', ['name' => ($profileSummary['nickname'] ?? null) ?: str($siswa->name)->before(' ')]) }}</h1>
                 <p class="mt-1 text-sm text-slate-500">{{ $siswa->kelas->paket->nama }} · {{ $siswa->kelas->nama }}</p>
             </div>
             @if (!empty($profileSummary['missing']))
                 <a href="{{ route('student.profile') }}" class="group inline-flex min-h-10 items-center gap-1.5 text-[13px] font-medium text-[#1860C3] transition hover:text-blue-900">
-                    Lengkapi profil kamu, yuk!
+                    {{ __('ui.complete_profile') }}
                     <span class="font-semibold tabular-nums">{{ $profileSummary['filled'] }}/{{ $profileSummary['total'] }}</span>
                     <x-admin-icon name="next" class="h-4 w-4 transition motion-safe:group-hover:translate-x-0.5"/>
                 </a>
@@ -46,7 +46,7 @@
             @endphp
             <a href="{{ route('student.materials') }}" class="flex items-center gap-4 rounded-2xl border border-[#E0EBF7] bg-white p-5 transition hover:border-blue-300 motion-safe:hover:-translate-y-0.5">
                 <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-700"><x-admin-icon name="paket" class="h-6 w-6"/></span>
-                <span><strong class="block">Materi belajar</strong><span class="text-[13px] text-slate-600">{{ $lessons->count() ? $done.' dari '.$lessons->count().' selesai · '.floor(100*$done/$lessons->count()).'%' : 'Buka materi kelasmu' }}</span></span>
+                <span><strong class="block">{{ __('ui.learning_materials') }}</strong><span class="text-[13px] text-slate-600">{{ $lessons->count() ? $done.' / '.$lessons->count().' '.strtolower(__('ui.completed')).' · '.floor(100*$done/$lessons->count()).'%' : __('ui.open_class_materials') }}</span></span>
                 <x-admin-icon name="next" class="ml-auto text-blue-500"/>
             </a>
             <a @if ($examsOpen) href="{{ route('ujian.mapel') }}" @else role="link" aria-disabled="true" @endif
@@ -54,14 +54,14 @@
                 <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl {{ $examsOpen ? 'bg-violet-50 text-violet-600' : 'bg-amber-50 text-amber-700' }}">
                     <x-admin-icon :name="$examsOpen ? 'ujian' : 'lock'" class="h-6 w-6"/>
                 </span>
-                <span><strong class="block">Dashboard Ujian</strong>
-                    <span class="text-[13px] text-slate-600">{{ $examsOpen ? 'Lihat daftar ujian kelasmu' : 'Akses ditutup sementara oleh admin' }}</span>
+                <span><strong class="block">{{ __('ui.student_exams_dashboard') }}</strong>
+                    <span class="text-[13px] text-slate-600">{{ $examsOpen ? __('ui.view_class_exams') : __('ui.access_closed') }}</span>
                 </span>
                 @if ($examsOpen)<x-admin-icon name="next" class="ml-auto text-blue-500"/>@endif
             </a>
             <a href="{{ route('ujian.nilai') }}" class="flex items-center gap-4 rounded-2xl border border-[#E0EBF7] bg-white p-5 transition hover:border-teal-300 motion-safe:hover:-translate-y-0.5">
                 <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-teal-50 text-teal-700"><x-admin-icon name="hasil" class="h-6 w-6"/></span>
-                <span><strong class="block">Nilai saya</strong><span class="text-[13px] text-slate-600">{{ $published ? "$published nilai sudah terbit" : 'Belum ada nilai yang terbit' }}</span></span>
+                <span><strong class="block">{{ __('ui.my_grades') }}</strong><span class="text-[13px] text-slate-600">{{ $published ? __('ui.grades_published', ['count' => $published]) : __('ui.grade_unpublished') }}</span></span>
                 <x-admin-icon name="next" class="ml-auto text-teal-600"/>
             </a>
         </div>
@@ -69,11 +69,11 @@
             <section class="rounded-2xl border border-blue-100 bg-white p-5 sm:p-6">
                 <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h2 class="text-lg font-semibold">Materi kelas</h2>
+                        <h2 class="text-lg font-semibold">{{ __('ui.class_materials') }}</h2>
                         <p class="text-sm text-slate-500">{{ $siswa->kelas->paket->nama }} · {{ $siswa->kelas->nama }}</p>
                     </div>
                     <a href="{{ route('student.materials') }}" class="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-blue-700 transition hover:text-blue-900">
-                        Semua materi <x-admin-icon name="next" class="h-4 w-4"/>
+                        {{ __('ui.all_materials') }} <x-admin-icon name="next" class="h-4 w-4"/>
                     </a>
                 </div>
                 <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -87,7 +87,7 @@
                             <div class="min-w-0 flex-1">
                                 <p class="text-xs text-slate-500">{{ $lesson->subject->nama }} · {{ $lesson->chapter }}</p>
                                 <strong class="mt-1 block break-words text-sm">{{ $lesson->title }}</strong>
-                                <p class="mt-1 text-xs text-blue-700">{{ $progress?->completed_at ? 'Selesai' : ($progress ? 'Lanjut belajar' : 'Mulai belajar') }}</p>
+                                <p class="mt-1 text-xs text-blue-700">{{ $progress?->completed_at ? __('ui.completed') : ($progress ? __('ui.continue_learning') : __('ui.start_learning')) }}</p>
                                 @if($progress?->page && $progress->pages)
                                     <p class="text-xs text-slate-600">Terakhir di halaman {{ $progress->page }} dari {{ $progress->pages }} · {{ floor(100*$progress->visits_count/$progress->pages) }}% halaman dibuka</p>
                                 @endif

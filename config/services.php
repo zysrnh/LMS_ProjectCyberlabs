@@ -6,6 +6,12 @@ return [
         'url' => env('LMS_URL', 'https://lms.csbiindonesia.com'),
     ],
 
+    'webpush' => [
+        'subject' => env('WEBPUSH_SUBJECT', 'mailto:admin@csbiindonesia.com'),
+        'public_key' => env('WEBPUSH_PUBLIC_KEY'),
+        'private_key' => env('WEBPUSH_PRIVATE_KEY'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

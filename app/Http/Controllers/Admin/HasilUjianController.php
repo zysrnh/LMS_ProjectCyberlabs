@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Attempt;
 use App\Models\Jawaban;
 use App\Models\MataPelajaran;
+use App\Notifications\StudentNotice;
+use App\Services\StudentNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -263,13 +265,22 @@ class HasilUjianController extends Controller
         $kelasId = $request->integer('kelas_id') ?: null;
         $mapelId = $request->integer('mata_pelajaran_id') ?: null;
 
-        $count = $this->data->attempts()
+        $attempts = $this->data->attempts()
             ->where('status', 'selesai')
             ->where('is_published', false)
             ->when($paketId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('paket_id', $paketId)))
             ->when($kelasId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('kelas_id', $kelasId)))
             ->when($mapelId, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('mata_pelajaran_id', $mapelId)))
-            ->update(['is_published' => true]);
+            ->with('user')->get();
+        $count = $attempts->count();
+        $this->data->attempts()->whereKey($attempts->modelKeys())->update(['is_published' => true]);
+        foreach ($attempts as $attempt) {
+            if ($attempt->user) {
+                app(StudentNotifier::class)->send($attempt->user, new StudentNotice(
+                    'Nilai ujian tersedia', 'Nilai ujianmu sudah diterbitkan.', route('ujian.nilai', [], false), 'grade',
+                ));
+            }
+        }
 
         return back()->with('status', $count > 0 ? "{$count} nilai diterbitkan" : 'Semua nilai selesai sudah diterbitkan');
     }
@@ -283,6 +294,11 @@ class HasilUjianController extends Controller
         $attempt->update([
             'is_published' => ! $attempt->is_published,
         ]);
+        if ($attempt->is_published && $attempt->user) {
+            app(StudentNotifier::class)->send($attempt->user, new StudentNotice(
+                'Nilai ujian tersedia', 'Nilai ujianmu sudah diterbitkan.', route('ujian.nilai', [], false), 'grade',
+            ));
+        }
 
         return back()->with('status', $attempt->is_published ? 'Nilai diterbitkan' : 'Publikasi dibatalkan');
     }

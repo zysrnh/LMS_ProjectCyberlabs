@@ -49,6 +49,10 @@
     .wizard-steps { gap:3px; }
 }
 .lesson-card { padding: clamp(16px, 2vw, 26px); border: 1px solid #dfeafa; background: white; border-radius: 18px; }
+.student-task-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 410px), 1fr)); gap: 24px; }
+.student-task-card { display: flex; min-width: 0; min-height: 236px; flex-direction: column; }
+.student-task-card > p:last-child { margin-top: auto; }
+@media (max-width: 640px) { .student-task-grid { gap: 16px; } .student-task-card { min-height: 0; } }
 .lesson-space label { display: block; font-weight: 500; margin-bottom: 6px; }
 .lesson-space .lesson-input { width: 100%; border: 1px solid #dce6f5; border-radius: 12px; padding: 10px 14px; min-height: 44px; font-size: 14px; line-height: 22px; transition: border-color .18s, box-shadow .18s; }
 .lesson-space .lesson-input:focus { border-color: #1860c3; outline: none; box-shadow: 0 0 0 3px #1860c319; }
@@ -386,6 +390,32 @@ html:has(.pdf-room[open]) { overflow:hidden; }
 .student-reading-page .pdf-attachment { flex-wrap: nowrap; min-width: 0; gap: 12px; padding: 16px; }
 .student-reading-page .pdf-attachment-name { flex: 1; min-width: 0; }
 .student-reading-page .pdf-filename { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.assignment-upload-form { display: grid; gap: 16px; margin-top: 24px; min-width: 0; }
+.assignment-upload-row { display: flex; align-items: end; gap: 12px; min-width: 0; }
+.assignment-file-picker { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 12px; border: 1px solid #dce6f5; border-radius: 12px; background: #fff; min-width: 0; }
+.assignment-upload-form input:focus-visible + .assignment-file-picker { border-color: #1860c3; outline: 2px solid #1860c3; outline-offset: 2px; }
+.lesson-space .assignment-file-button { display: inline-flex; align-items: center; min-height: 34px; margin: 0; padding: 6px 12px; border-radius: 8px; background: #eef5ff; color: #1659b6; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background .18s, transform .18s; }
+.assignment-file-button:hover { background: #e0edff; }
+.assignment-file-button:active { transform: scale(.98); }
+.assignment-submit { flex: none; }
+.assignment-submit:disabled, .assignment-submit:disabled:hover { opacity: .55; cursor: not-allowed; box-shadow: none; transform: none; }
+.assignment-preview { display: grid; gap: 12px; min-width: 0; padding: 16px; border: 1px solid #dfeafa; border-radius: 12px; background: #f7f9fc; }
+.assignment-preview-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; min-width: 0; }
+.assignment-preview-image { display: block; max-width: 100%; max-height: 320px; margin-inline: auto; border-radius: 8px; object-fit: contain; }
+.assignment-preview-pdf { display: block; width: 100%; height: 360px; border: 1px solid #dfeafa; border-radius: 8px; background: white; }
+.assignment-preview-note { color: #526581; font-size: 13px; line-height: 1.6; }
+@container (max-width: 540px) {
+    .assignment-upload-row { flex-direction: column; align-items: stretch; }
+    .assignment-submit { width: 100%; }
+    .assignment-preview-pdf { height: 260px; }
+}
+@media (max-width: 640px) {
+    .assignment-upload-row { flex-direction: column; align-items: stretch; }
+    .assignment-submit { width: 100%; }
+    .assignment-preview { padding: 12px; }
+    .assignment-preview-pdf { height: 260px; }
+}
+@media (prefers-reduced-motion: reduce) { .assignment-file-button { transition: none; transform: none !important; } }
 .pdf-download { background: transparent; border: 1px solid #d5e4f5; }
 .reading-actions {
     margin-top: 24px;
@@ -437,7 +467,7 @@ html:has(.pdf-room[open]) { overflow:hidden; }
 }
 @media (max-width: 767px) {
     .material-page-toolbar { flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; }
-    .material-user-group { flex-wrap: wrap; gap: 8px; }
+    .material-user-group { flex-wrap: nowrap; gap: 8px; }
     .reading-layout, .reading-sidebar-stack, .reading-detail { gap: 16px; }
     .student-reading-page .lesson-card, .reading-cover-stage { padding: 16px; }
     .student-reading-page .pdf-attachment { flex-wrap: wrap; }

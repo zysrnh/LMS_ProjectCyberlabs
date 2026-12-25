@@ -8,26 +8,26 @@
         $waiting = request()->boolean('menunggu');
         $scale = max(1, ceil(max($hours) / 4));
         $cards = [
-            ['siswa', 'Total siswa', '#1860c3', '#eaf3ff'],
-            ['guru', 'Total guru', '#0a918b', '#def8f3'],
-            ['ujian', 'Total ujian', '#8159cb', '#f1ebff'],
-            ['soal', 'Bank soal', '#c66a0a', '#fff2df'],
+            ['siswa', __('ui.total_students'), '#1860c3', '#eaf3ff'],
+            ['guru', __('ui.total_teachers'), '#0a918b', '#def8f3'],
+            ['ujian', __('ui.total_exams'), '#8159cb', '#f1ebff'],
+            ['soal', __('ui.question_bank'), '#c66a0a', '#fff2df'],
         ];
     @endphp
     <div class="overview">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight sm:text-[27px]">Halo, {{ auth()->user()->name }}!</h1>
-            <p class="mt-1 text-sm text-slate-500">Ringkasan kegiatan belajar di PKBM CSBI</p>
+            <h1 class="text-2xl font-bold tracking-tight sm:text-[27px]">{{ __('ui.hello', ['name' => auth()->user()->name]) }}</h1>
+            <p class="mt-1 text-sm text-slate-500">{{ __('ui.learning_summary') }}</p>
         </div>
         @if (auth()->user()->isAdmin())
             <section class="admin-card flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2>Absensi</h2>
-                    <p class="mt-1 text-sm text-slate-600">Kelola kehadiran dan jadwal pertemuan.</p>
+                    <h2>{{ __('ui.attendance') }}</h2>
+                    <p class="mt-1 text-sm text-slate-600">{{ __('ui.manage_attendance') }}</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <a class="academic-control" href="{{ route('admin.absensi.index') }}">Kelola absensi</a>
-                    <a class="academic-control" href="{{ route('admin.jadwal.index') }}">Jadwal & Kalender</a>
+                    <a class="academic-control" href="{{ route('admin.absensi.index') }}">{{ __('ui.manage_attendance_action') }}</a>
+                    <a class="academic-control" href="{{ route('admin.jadwal.index') }}">{{ __('ui.schedule_calendar') }}</a>
                 </div>
             </section>
             @php $open = \App\Models\ExamAccess::isOpen(); @endphp
@@ -39,11 +39,11 @@
                     <x-admin-icon :name="$open ? 'ujian' : 'lock'"/>
                 </span>
                 <div class="min-w-0 flex-auto">
-                    <h2>Akses ujian <span class="text-sm {{ $open ? 'text-teal-700' : 'text-amber-800' }}">{{ $open ? 'Terbuka' : 'Terkunci' }}</span></h2>
-                    <p class="mt-1 text-xs text-slate-600">Semua paket · Ujian yang sudah dimulai tetap bisa diselesaikan sampai waktunya habis.</p>
+                    <h2>{{ __('ui.exam_access') }} <span class="text-sm {{ $open ? 'text-teal-700' : 'text-amber-800' }}">{{ $open ? __('ui.open') : __('ui.locked') }}</span></h2>
+                    <p class="mt-1 text-xs text-slate-600">{{ __('ui.all_programs_exams') }}</p>
                 </div>
                 <button class="min-h-11 rounded-xl px-5 text-sm font-semibold transition motion-safe:active:scale-95 {{ $open ? 'border border-red-200 bg-red-50 text-red-700 hover:bg-red-100' : 'bg-[#1860C3] text-white hover:bg-blue-800' }}">
-                    {{ $open ? 'Tutup ujian' : 'Buka ujian' }}
+                    {{ $open ? __('ui.close_exam') : __('ui.open_exam') }}
                 </button>
             </form>
         @endif
@@ -68,7 +68,7 @@
             <section class="admin-card" id="grafik">
                 <div class="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                        <h2>Aktivitas ujian</h2>
+                        <h2>{{ __('ui.exam_activity') }}</h2>
                         <p class="text-xs text-slate-500">{{ array_sum($hours) }} pengumpulan · Per jam (WIB)</p>
                     </div>
                     <form action="{{ route('admin.dashboard') }}" @date-selected="$el.requestSubmit()">
@@ -95,7 +95,7 @@
                 @endif
             </section>
             <section class="admin-card">
-                <h2>Distribusi siswa</h2>
+                <h2>{{ __('ui.student_distribution') }}</h2>
                 <p class="text-xs text-slate-500">{{ $stats['paket'] }} paket · {{ $stats['kelas'] }} kelas</p>
                 <div class="distribution">
                     <div class="relative">
@@ -141,7 +141,7 @@
                 </div>
             </section>
             <section class="admin-card">
-                <h2>Perlu ditinjau</h2>
+                <h2>{{ __('ui.review_needed') }}</h2>
                 <a class="review-row" href="{{ route('admin.dashboard', ['tanggal' => $day->toDateString(), 'menunggu' => 1]) }}#aktivitas">
                     <x-admin-icon name="clock" class="text-amber-600"/>Penilaian ujian <strong class="ml-auto">{{ $stats['menunggu'] }}</strong><x-admin-icon name="next" class="h-4 w-4"/>
                 </a>

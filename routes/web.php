@@ -14,9 +14,22 @@ use App\Http\Controllers\SiswaUjianController;
 use App\Http\Controllers\StudentAccessController;
 use App\Http\Controllers\StudentAttendanceController;
 use App\Http\Controllers\StudentMaterialController;
+use App\Http\Controllers\StudentNotificationController;
 use App\Http\Controllers\StudentProfileController;
 use App\Http\Middleware\EnsureExamsOpen;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+Route::post('/bahasa', function (Request $request) {
+    $locale = $request->validate(['locale' => 'required|in:id,en'])['locale'];
+    $request->session()->put('locale', $locale);
+
+    $previous = url()->previous();
+    $destination = parse_url($previous, PHP_URL_HOST) === $request->getHost()
+        ? $previous : route('landing');
+
+    return redirect($destination)->withCookie(cookie()->forever('lms_locale', $locale));
+})->name('language.switch');
 
 Route::view('/', 'landing')->name('landing');
 
@@ -51,6 +64,12 @@ Route::prefix('siswa/materi')->controller(StudentMaterialController::class)->gro
 });
 Route::get('siswa/tugas', [StudentMaterialController::class, 'tasks'])->name('student.tasks');
 Route::get('/siswa/dashboard', [SiswaUjianController::class, 'dashboard'])->name('student.dashboard');
+Route::prefix('siswa/notifikasi')->name('student.notifications.')->controller(StudentNotificationController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('/{id}/baca', 'read')->name('read');
+    Route::post('/perangkat', 'subscribe')->name('subscribe');
+    Route::delete('/perangkat', 'unsubscribe')->name('unsubscribe');
+});
 Route::get('/siswa/absensi', [StudentAttendanceController::class, 'index'])->name('student.attendance');
 Route::post('/siswa/ganti-kelas', [StudentAccessController::class, 'switchClass'])->name('student.class.switch');
 Route::post('/ujian/ganti-identitas', [SiswaUjianController::class, 'gantiIdentitas'])->name('ujian.identitas.ganti');

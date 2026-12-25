@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -15,14 +15,14 @@
     @php
         $user = auth()->user();
         $sections = [
-            'Utama' => ['dashboard' => 'Dashboard', 'siswa' => 'Daftar Siswa'],
-            'Akademik' => ['paket' => 'Paket & Kelas', 'materi' => 'Materi', 'absensi' => 'Absensi', 'jadwal' => 'Jadwal & Kalender', 'ujian' => 'Ujian & Soal', 'hasil' => 'Hasil Ujian'],
+            __('ui.main') => ['dashboard' => __('ui.dashboard'), 'siswa' => __('ui.students')],
+            __('ui.academic') => ['paket' => __('ui.packages_classes'), 'materi' => __('ui.materials'), 'absensi' => __('ui.attendance'), 'jadwal' => __('ui.schedule_calendar'), 'ujian' => __('ui.exams_questions'), 'hasil' => __('ui.exam_results')],
         ];
         if ($user->isGuru()) {
-            unset($sections['Akademik']['paket']);
+            unset($sections[__('ui.academic')]['paket']);
         }
         if ($user->isAdmin()) {
-            $sections['Utama']['staff'] = 'Hak Akses';
+            $sections[__('ui.main')]['staff'] = __('ui.access');
         }
         $packages = $user->isGuru() ? $user->paketAjar->sortBy('nama') : \App\Models\Paket::orderBy('id')->get(['id', 'nama']);
     @endphp
@@ -82,7 +82,7 @@
                                 <div id="packages-{{ $key }}" class="side-packages" data-open="{{ $active ? 'yes' : 'no' }}"
                                      :data-open="expanded === '{{ $key }}' ? 'yes' : 'no'">
                                     <div class="min-h-0 overflow-hidden whitespace-nowrap ml-6 border-l border-blue-100 pl-4 text-sm">
-                                        <a class="block py-2 hover:text-blue-700 {{ $active && !request()->integer('paket_id') ? 'font-semibold text-blue-700' : 'text-slate-600' }}" href="{{ route($route) }}">Semua paket</a>
+                                        <a class="block py-2 hover:text-blue-700 {{ $active && !request()->integer('paket_id') ? 'font-semibold text-blue-700' : 'text-slate-600' }}" href="{{ route($route) }}">{{ __('ui.all_packages') }}</a>
                                         @foreach ($packages as $package)
                                             <a class="block py-2 hover:text-blue-700 {{ $active && request()->integer('paket_id') === $package->id ? 'font-semibold text-blue-700' : 'text-slate-600' }}" href="{{ route($route, ['paket_id' => $package->id]) }}">{{ $package->nama }}</a>
                                         @endforeach
@@ -97,10 +97,10 @@
                 <x-school-art/>
             </div>
             <div class="mt-auto">
-                <div class="side-link"><a href="{{ route('profile.edit') }}" title="Profil saya" aria-label="Profil saya"><x-admin-icon name="guru"/><span class="side-text">Profil saya</span></a></div>
+                <div class="side-link"><a href="{{ route('profile.edit') }}" title="{{ __('ui.my_profile') }}" aria-label="{{ __('ui.my_profile') }}"><x-admin-icon name="guru"/><span class="side-text">{{ __('ui.my_profile') }}</span></a></div>
                 <form class="side-link" method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button class="text-red-600" title="Keluar" aria-label="Keluar"><x-admin-icon name="exit"/><span class="side-text">Keluar</span></button>
+                    <button class="text-red-600" title="{{ __('ui.logout') }}" aria-label="{{ __('ui.logout') }}"><x-admin-icon name="exit"/><span class="side-text">{{ __('ui.logout') }}</span></button>
                 </form>
             </div>
         </aside>
@@ -123,8 +123,9 @@
                 <span class="truncate text-base font-semibold">{{ $title }}</span>
                 <div class="ml-auto hidden items-center gap-2 border-r border-slate-200 pr-5 text-[13px] text-slate-600 sm:flex">
                     <x-admin-icon name="calendar" class="h-[17px] w-[17px]"/>
-                    {{ now('Asia/Jakarta')->locale('id')->translatedFormat('l, j F Y') }}
+                    {{ now('Asia/Jakarta')->locale(app()->getLocale())->translatedFormat('l, j F Y') }}
                 </div>
+                <x-language-switcher/>
                 <a href="{{ route('profile.edit') }}" class="ml-auto flex items-center gap-2.5 sm:ml-2" aria-label="Profil {{ $user->name }}">
                     <span class="grid h-10 w-10 place-items-center rounded-full bg-blue-100 font-semibold text-blue-800">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
                     <span class="hidden max-w-[180px] truncate text-sm font-semibold sm:block">{{ $user->name }}<small class="block font-normal text-slate-500">{{ ucfirst($user->role) }}</small></span>
@@ -132,14 +133,14 @@
             </header>
             <div class="mx-auto flex max-w-[1600px] flex-col p-4 sm:p-6 xl:p-8">
                 @if ($user->isGuru() && $packages->isEmpty())
-                    <p class="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Belum ada paket mengajar. Hubungi admin untuk mendapat penugasan.</p>
+                    <p class="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{{ __('ui.no_teaching_package') }}</p>
                 @elseif ($user->isPengawas())
-                    <p class="mb-4 text-sm font-medium text-blue-800">Mode pengawas · Akses hanya untuk melihat data</p>
+                    <p class="mb-4 text-sm font-medium text-blue-800">{{ __('ui.observer_mode') }}</p>
                 @endif
                 {{ $slot }}
             </div>
             <nav class="mobile-toolbar" aria-label="Navigasi cepat">
-                @foreach (['dashboard' => 'Beranda', 'siswa' => 'Siswa', 'ujian' => 'Ujian', 'hasil' => 'Hasil'] as $key => $label)
+                @foreach (['dashboard' => __('ui.home'), 'siswa' => __('ui.student'), 'ujian' => __('ui.exams'), 'hasil' => __('ui.grades')] as $key => $label)
                     <a href="{{ route('admin.'.$key.($key === 'dashboard' ? '' : '.index')) }}"
                        @if(request()->routeIs('admin.'.$key.'*')) aria-current="page" @endif>
                         <span><x-admin-icon :name="$key"/></span>{{ $label }}

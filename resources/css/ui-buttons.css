@@ -9,6 +9,15 @@ button.ui-login-button:hover, .landing-btn.ui-login-button:hover {
     background: #24365e;
     border-color: #24365e;
 }
+.landing-header-actions .landing-btn.ui-login-button {
+    background: #1860c3;
+    border-color: #1860c3;
+    box-shadow: 0 3px 8px #1860c320;
+}
+.landing-header-actions .landing-btn.ui-login-button:hover {
+    background: #104da1;
+    border-color: #104da1;
+}
 .ui-login-button .ui-kit-icon { width: 20px; height: 20px; flex-shrink: 0; }
 .ui-login-button:focus-visible { outline: 2px solid #f06423; outline-offset: 3px; }
 @media (prefers-reduced-motion: no-preference) {

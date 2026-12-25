@@ -6,6 +6,8 @@ use App\Models\LearningMaterial;
 use App\Models\MataPelajaran;
 use App\Models\MaterialProgress;
 use App\Models\MaterialSubmission;
+use App\Notifications\StudentNotice;
+use App\Services\StudentNotifier;
 use App\Services\MaterialQuiz;
 use App\Services\WordMaterial;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,6 +15,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -121,6 +124,14 @@ class MaterialController
             'graded_by' => $request->user()->id,
             'graded_at' => now(),
         ]);
+        if ($entry->score !== null && $entry->wasChanged('score')) {
+            app(StudentNotifier::class)->send($entry->user, new StudentNotice(
+                'Nilai tugas tersedia',
+                'Tugas '.$item->title.' sudah dinilai.',
+                route('student.materials.show', $item, false),
+                'grade',
+            ));
+        }
 
         return back()->with('status', 'Penilaian tugas berhasil disimpan.');
     }
@@ -170,6 +181,7 @@ class MaterialController
 
     private function save(Request $request, LearningMaterial $item): RedirectResponse
     {
+        $wasPublished = $item->published_at !== null;
         $data = $request->validate([
             'paket_id' => 'required|integer',
             'kelas_id' => 'required|integer',
@@ -273,6 +285,9 @@ class MaterialController
                     $item->quiz_released_at = null;
                 }
                 $item->fill($request->only(['kelas_id', 'mata_pelajaran_id', 'chapter', 'subchapter', 'title', 'material_type', 'body', 'assignment_instructions', 'assignment_due_at', 'assignment_max_score']));
+                if (! empty($data['assignment_due_at'])) {
+                    $item->assignment_due_at = Carbon::parse($data['assignment_due_at'], 'Asia/Jakarta')->utc();
+                }
                 if ($item->material_type === 'lkpd') {
                     $item->quiz = [];
                 } else {
@@ -298,6 +313,15 @@ class MaterialController
             throw $error;
         }
         $this->deleteFiles($removed);
+        if ($item->published_at && ! $wasPublished) {
+            app(StudentNotifier::class)->sendToClass($item->kelas_id, new StudentNotice(
+                $item->material_type === 'lkpd' ? 'Tugas baru' : 'Materi baru',
+                $item->title.' sudah tersedia.',
+                route($item->material_type === 'lkpd' ? 'student.tasks' : 'student.materials.show',
+                    $item->material_type === 'lkpd' ? [] : $item, false),
+                $item->material_type === 'lkpd' ? 'task' : 'material',
+            ), true);
+        }
 
         return to_route('admin.materi.show', $item)->with('status', $item->published_at ? 'Materi sudah diterbitkan.' : 'Draf materi tersimpan.');
     }

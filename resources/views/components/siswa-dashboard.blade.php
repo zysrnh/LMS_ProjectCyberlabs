@@ -2,20 +2,20 @@
 
 @php
     $navItems = [
-        ['student.dashboard', 'Beranda', 'dashboard'],
-        ['student.materials', 'Materi', 'paket'],
-        ['student.tasks', 'Tugas', 'tugas'],
-        ['student.attendance', 'Absensi', 'absensi'],
-        ['ujian.mapel', 'Ujian', $examsOpen ? 'ujian' : 'lock'],
-        ['ujian.nilai', 'Nilai', 'hasil'],
+        ['student.dashboard', __('ui.home'), 'dashboard'],
+        ['student.materials', __('ui.materials'), 'paket'],
+        ['student.tasks', __('ui.tasks'), 'tugas'],
+        ['student.attendance', __('ui.attendance'), 'absensi'],
+        ['ujian.mapel', __('ui.exams'), $examsOpen ? 'ujian' : 'lock'],
+        ['ujian.nilai', __('ui.grades'), 'hasil'],
     ];
     $hasProfile = session('student_pin_id') === $siswa->id;
     if ($hasProfile) {
-        $navItems[] = ['student.profile', 'Profil', 'guru'];
+        $navItems[] = ['student.profile', __('ui.profile'), 'guru'];
     }
     $examPage = request()->routeIs('ujian.mapel');
     $materialDetail = request()->routeIs('student.materials.show');
-    $today = now('Asia/Jakarta')->locale('id');
+    $today = now('Asia/Jakarta')->locale(app()->getLocale());
     $monthStart = $today->copy()->startOfMonth();
     $daysInMonth = $today->daysInMonth;
     $leadingBlanks = $monthStart->dayOfWeekIso - 1;
@@ -56,7 +56,7 @@
                 <form method="POST" action="{{ route('ujian.identitas.ganti') }}">
                     @csrf
                     <button type="submit" class="rounded-lg bg-[#F7F9FC] px-3 py-1.5 text-[13px] font-medium text-gray-600 hover:bg-red-50 hover:text-red-600">
-                        {{ session('student_pin_id') ? 'Keluar' : 'Ganti identitas' }}
+                        {{ session('student_pin_id') ? __('ui.logout') : __('ui.switch_identity') }}
                     </button>
                 </form>
             </div>
@@ -119,9 +119,9 @@
                     x-transition.opacity.duration.150ms
                     class="rounded-xl border border-[#FFBF6B]/40 bg-[#FFF6E8] p-3"
                 >
-                    <p class="text-[11px] font-semibold text-[#9A5300]">Aturan Ujian</p>
+                    <p class="text-[11px] font-semibold text-[#9A5300]">{{ __('ui.exam_rules') }}</p>
                     <p class="mt-0.5 text-[11px] leading-relaxed text-[#B86E00]">
-                        Maks. 3x pindah tab sebelum otomatis terkirim.
+                        {{ __('ui.exam_rule_tabs') }}
                     </p>
                 </div>
 
@@ -133,14 +133,14 @@
                         @csrf
                         <button
                             type="submit"
-                            title="{{ session('student_pin_id') ? 'Keluar' : 'Ganti identitas' }}"
+                            title="{{ session('student_pin_id') ? __('ui.logout') : __('ui.switch_identity') }}"
                             :class="sidebarCollapsed ? 'justify-center px-0' : 'px-3.5'"
                             class="flex w-full items-center gap-2.5 rounded-xl py-2.5 text-left text-[14px] font-medium text-gray-500 transition duration-150 hover:bg-red-50 hover:text-red-600 focus:outline-none"
                         >
                             <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
                             </svg>
-                            <span x-show="!sidebarCollapsed" x-transition.opacity.duration.150ms class="whitespace-nowrap">{{ session('student_pin_id') ? 'Keluar' : 'Ganti identitas' }}</span>
+                            <span x-show="!sidebarCollapsed" x-transition.opacity.duration.150ms class="whitespace-nowrap">{{ session('student_pin_id') ? __('ui.logout') : __('ui.switch_identity') }}</span>
                         </button>
                     </form>
                 </div>
@@ -234,18 +234,19 @@
 
             @endif
             <div class="relative z-10 flex w-full flex-1 flex-col lg:min-h-0">
-                <div class="{{ $materialDetail ? 'material-page-toolbar' : 'mb-4 flex shrink-0 items-center justify-between' }}">
-                    <div class="text-[13px] font-medium text-gray-500">
+                <div class="{{ $materialDetail ? 'material-page-toolbar' : 'mb-4 flex shrink-0 flex-wrap items-center justify-between gap-3' }}">
+                    <div class="shrink-0 text-[13px] font-medium text-gray-500">
                         {{ $today->translatedFormat('l, d F Y') }}
                     </div>
                     @if($materialDetail)
-                        <a class="reading-back" href="{{ route('student.materials') }}"><x-admin-icon name="next" class="rotate-180"/> Semua materi</a>
+                        <a class="reading-back" href="{{ route('student.materials') }}"><x-admin-icon name="next" class="rotate-180"/> {{ __('ui.all_materials') }}</a>
                     @endif
-                    <div class="{{ $materialDetail ? 'material-user-group' : '' }}">
+                    <div class="{{ $materialDetail ? 'material-user-group' : 'ml-auto flex min-w-0 items-center gap-3' }}">
+                    <x-student-notifications :siswa="$siswa"/>
                     @if($materialDetail)
                         <span class="reading-context">{{ $siswa->kelas->paket->nama }} · {{ $siswa->kelas->nama }}</span>
                     @endif
-                    <a @if ($hasProfile) href="{{ route('student.profile') }}" aria-label="Profil saya" @endif
+                    <a @if ($hasProfile) href="{{ route('student.profile') }}" aria-label="{{ __('ui.my_profile') }}" @endif
                        class="flex min-w-0 items-center gap-2 rounded-full transition hover:bg-blue-50 {{ $examPage ? 'xl:hidden' : '' }}">
                         <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#EEF5FC] text-[13px] font-semibold text-[#1860C3]">
                             @if ($hasPhoto)
@@ -254,8 +255,9 @@
                             {{ $initial }}
                         @endif
                         </span>
-                        <span class="max-w-[32vw] truncate text-[13px] font-medium text-gray-800">{{ $siswa->name }}</span>
+                        <span class="hidden max-w-[22vw] truncate text-[13px] font-medium text-gray-800 sm:block">{{ $siswa->name }}</span>
                     </a>
+                    <x-language-switcher/>
                     </div>
                 </div>
 

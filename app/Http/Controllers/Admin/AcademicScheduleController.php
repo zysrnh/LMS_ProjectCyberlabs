@@ -7,6 +7,8 @@ use App\Models\AcademicEvent;
 use App\Models\AcademicSchedule;
 use App\Models\AttendanceSession;
 use App\Models\MataPelajaran;
+use App\Notifications\StudentNotice;
+use App\Services\StudentNotifier;
 use App\Services\AcademicCalendar;
 use App\Services\AcademicScheduleService;
 use App\Services\AcademicScheduleWorkbook;
@@ -95,7 +97,8 @@ class AcademicScheduleController extends Controller
 
     private function persistSessions(array $meetings, ?AttendanceSession $session = null): void
     {
-        DB::transaction(function () use ($meetings, $session): void {
+        $createdSessions = DB::transaction(function () use ($meetings, $session): array {
+            $created = [];
             \App\Models\Kelas::orderBy('id')->lockForUpdate()->get(['id']);
             foreach ($meetings as $index => $data) {
                 if ($session && $session->records()->exists() && (
@@ -116,10 +119,20 @@ class AcademicScheduleController extends Controller
                 if ($session) {
                     $session->update($data);
                 } else {
-                    AttendanceSession::create($data);
+                    $created[] = AttendanceSession::create($data);
                 }
             }
+            return $created;
         });
+        foreach ($createdSessions as $created) {
+            $subject = $created->subject?->nama ?? 'Pelajaran';
+            app(StudentNotifier::class)->sendToClass($created->kelas_id, new StudentNotice(
+                'Jadwal pertemuan baru',
+                $subject.' · '.$created->scheduled_on->locale('id')->translatedFormat('d M Y').' · '.substr($created->starts_at, 0, 5).' WIB',
+                route('student.attendance', [], false),
+                'schedule',
+            ));
+        }
     }
 
     public function destroySession(AttendanceSession $session): RedirectResponse

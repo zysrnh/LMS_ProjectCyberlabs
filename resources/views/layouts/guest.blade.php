@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -85,6 +85,7 @@
     </div>
 
     <div class="relative z-10 flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-8 sm:px-8">
+        <div class="absolute right-4 top-4 sm:right-8 sm:top-8"><x-language-switcher/></div>
         {{-- Brand atas --}}
         <a href="{{ url('/') }}" class="animate-fade-up flex items-center justify-center">
             <img src="{{ asset('images/brand/primary-light.png?v=kit2') }}" alt="CSBI" class="h-24 w-auto object-contain sm:h-32">
