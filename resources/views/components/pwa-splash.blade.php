@@ -2,18 +2,15 @@
     id="pwa-launch-splash"
     aria-hidden="true"
     style="display: none;"
-    class="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-[#F7F9FC] transition-opacity duration-300 ease-out"
+    class="fixed inset-0 z-[1000] grid place-items-center bg-white transition-opacity duration-300 ease-out"
 >
-    <div class="flex flex-col items-center gap-3 px-6 text-center">
-        <img
-            data-src="{{ asset('images/brand/animated-primary-light.svg') }}"
-            alt="CSBI"
-            width="140"
-            height="150"
-            class="h-28 w-auto object-contain"
-        >
-        <p class="text-xs font-semibold tracking-wide text-[#1860C3]">LMS CSBI</p>
-    </div>
+    <img
+        data-src="{{ asset('images/brand/animated-primary-light.svg') }}"
+        alt="CSBI"
+        width="560"
+        height="600"
+        class="h-auto w-[min(220px,52vw)]"
+    >
 </div>
 <script>
     (() => {
@@ -30,13 +27,13 @@
         try { sessionStorage.setItem('csbi_pwa_splash_done', '1'); } catch {}
         const img = splash.querySelector('img');
         if (img && img.dataset.src) img.src = img.dataset.src;
-        splash.style.display = 'flex';
+        splash.style.display = 'grid';
         const close = () => {
             splash.style.opacity = '0';
             splash.style.pointerEvents = 'none';
             window.setTimeout(() => splash.remove(), 320);
         };
         splash.addEventListener('pointerdown', close, { once: true, passive: true });
-        window.setTimeout(close, 950);
+        window.setTimeout(close, 1950);
     })();
 </script>

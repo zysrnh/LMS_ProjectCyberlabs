@@ -1,8 +1,8 @@
-const SHELL_CACHE = 'csbi-shell-v1';
+const SHELL_CACHE = 'csbi-shell-v2';
 const PRECACHE_URLS = [
     '/offline.html',
-    '/images/icons/icon-192.png',
-    '/images/icons/icon-512.png',
+    '/images/icons/icon-192.png?v=2',
+    '/images/icons/icon-512.png?v=2',
 ];
 
 self.addEventListener('install', event => {
@@ -76,8 +76,8 @@ self.addEventListener('push', event => {
     event.waitUntil(
         self.registration.showNotification(title, {
             body: payload.body || '',
-            icon: '/images/icons/icon-192.png',
-            badge: '/images/icons/icon-192.png',
+            icon: '/images/icons/icon-192.png?v=2',
+            badge: '/images/icons/icon-192.png?v=2',
             tag: payload.tag || undefined,
             data: { url: targetUrl },
         })
