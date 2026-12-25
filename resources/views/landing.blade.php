@@ -179,22 +179,44 @@
                 <x-landing-ornaments/>
                 <div class="landing-wrap landing-section grid gap-7 md:grid-cols-[1fr_2fr]">
                     <h2>{{ __('ui.common_questions') }}</h2>
-                    <div>
+                    <div x-data="{ openIndex: null }">
                         @foreach ($questions as $question => $answer)
-                            <details class="group border-b border-gray-200 first:border-t">
-                                <summary class="flex cursor-pointer items-center justify-between gap-4 py-5 text-base font-semibold">
-                                    {{ $question }}
-                                    <svg width="20" height="20" class="shrink-0 group-open:rotate-180" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                                </summary>
-                                <p class="pb-5 pr-6">{{ $answer }}</p>
-                            </details>
+                            <div class="border-b border-gray-200 first:border-t">
+                                <button
+                                    type="button"
+                                    @click="openIndex = openIndex === {{ $loop->index }} ? null : {{ $loop->index }}"
+                                    :aria-expanded="(openIndex === {{ $loop->index }}).toString()"
+                                    class="group flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left text-base font-semibold text-navy-900 transition-colors duration-150 hover:text-[#1860c3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1860c3] motion-safe:active:scale-[.995]"
+                                >
+                                    <span>{{ $question }}</span>
+                                    <svg
+                                        width="20"
+                                        height="20"
+                                        class="shrink-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out"
+                                        :class="openIndex === {{ $loop->index }} ? 'rotate-180 text-[#1860c3]' : 'text-slate-500 group-hover:text-[#1860c3]'"
+                                        viewBox="0 0 24 24"
+                                        aria-hidden="true"
+                                    ><path d="m6 9 6 6 6-6"/></svg>
+                                </button>
+                                <div
+                                    class="grid motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-200 motion-safe:ease-out"
+                                    :class="openIndex === {{ $loop->index }} ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"
+                                >
+                                    <div class="overflow-hidden">
+                                        <p class="pb-5 pr-6 text-slate-600">{{ $answer }}</p>
+                                    </div>
+                                </div>
+                            </div>
                         @endforeach
                     </div>
                 </div>
                 <footer class="border-t border-gray-200 py-6 text-sm">
                     <div class="landing-wrap flex flex-wrap items-center justify-between gap-4">
                         <span>&copy; {{ date('Y') }} PKBM CSBI</span>
-                        <a href="#beranda" class="inline-flex min-h-11 items-center gap-2 font-semibold text-[#1860c3]">{{ __('ui.back_to_top') }} ↑</a>
+                        <a href="#beranda" class="group inline-flex min-h-11 items-center gap-2 font-semibold text-[#1860c3] transition-colors duration-150 hover:text-blue-900 motion-safe:active:scale-95">
+                            {{ __('ui.back_to_top') }}
+                            <span class="inline-block motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:-translate-y-0.5">↑</span>
+                        </a>
                     </div>
                 </footer>
             </section>

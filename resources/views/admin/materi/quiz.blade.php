@@ -7,7 +7,7 @@
     <input type="hidden" name="quiz" :value="JSON.stringify(rows)" disabled :disabled="false">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-lg font-bold">Kuis materi <span class="text-blue-700" x-text="'(' + rows.length + ')'"></span></h2>
-        <a href="{{ asset('kuis-materi.docx') }}?v={{ filemtime(public_path('kuis-materi.docx')) }}" download class="font-semibold text-blue-700 hover:underline">↓ Unduh template Word</a>
+        <a href="{{ asset('kuis-materi.docx') }}?v={{ file_exists(public_path('kuis-materi.docx')) ? filemtime(public_path('kuis-materi.docx')) : '1' }}" download class="font-semibold text-blue-700 hover:underline">↓ Unduh template Word</a>
     </div>
     <p class="text-sm text-slate-600">Kuis ini hanya untuk materi ini. Impor DOCX atau tambah soal satu per satu. Maksimal 50 soal dan sekitar 3 MB gambar.</p>
     <fieldset class="quiz-access-options">
