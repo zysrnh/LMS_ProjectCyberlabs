@@ -19,7 +19,7 @@
 >
     <textarea class="sr-only" tabindex="-1" aria-hidden="true" name="{{ $name }}" id="{{ $id }}" x-ref="hiddenInput">{{ $value }}</textarea>
 
-    <div class="csbi-word-toolbar" role="toolbar" aria-label="Editor materi ala Word">
+    <div class="csbi-word-toolbar" role="toolbar" aria-label="Editor materi">
         {{-- Undo / Redo --}}
         <div class="csbi-tool-group">
             <button type="button" class="csbi-tool-btn" title="Urungkan (Ctrl+Z)" aria-label="Urungkan" @mousedown.prevent @click="exec('undo')">

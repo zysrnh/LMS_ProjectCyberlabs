@@ -89,69 +89,49 @@
                  @show-material-field="section = 'text'">
             <div>
                 <h2 class="text-lg font-semibold" tabindex="-1" x-ref="heading2" x-text="materialType === 'lkpd' ? 'Isi tugas' : 'Isi materi'"></h2>
-                <p class="text-slate-500" x-text="materialType === 'lkpd' ? 'Tulis instruksi tugas dan tambahkan lampiran jika diperlukan.' : 'Tulis langsung di Editor ala Word, unggah PDF/dokumen, atau kombinasikan keduanya.'"></p>
+                <p class="text-slate-500" x-text="materialType === 'lkpd' ? 'Tulis instruksi tugas dan tambahkan lampiran jika diperlukan.' : 'Tulis langsung di editor, unggah PDF/dokumen, atau kombinasikan keduanya.'"></p>
             </div>
-            <div class="space-y-3">
-                <div>
+            <div class="grid gap-3 rounded-2xl border border-blue-100 bg-blue-50/40 p-4 sm:grid-cols-12 sm:items-end">
+                <div class="sm:col-span-6">
                     <label for="title" x-text="materialType === 'lkpd' ? 'Judul tugas' : 'Judul materi'">Judul materi</label>
-                    <input class="lesson-input" required name="title" maxlength="180" id="title" placeholder="Contoh, Membaca diagram batang" value="{{ old('title',$item->title) }}">
+                    <input class="lesson-input bg-white" required name="title" maxlength="180" id="title" placeholder="Contoh, Membaca diagram batang" value="{{ old('title',$item->title) }}">
                 </div>
-                <div class="grid gap-3 rounded-2xl border border-blue-100 bg-blue-50/40 p-4 sm:grid-cols-3">
-                    <div>
-                        <label for="material_type">Jenis</label>
-                        <x-custom-select
-                            name="material_type"
-                            id="material_type"
-                            model-expr="materialType"
-                            :value="old('material_type', $item->material_type ?? 'materi')"
-                            :options="[
-                                ['value' => 'materi', 'label' => 'Materi belajar'],
-                                ['value' => 'lkpd', 'label' => 'Tugas'],
-                            ]"
-                            :searchable="false"
-                        />
-                    </div>
-                    <div class="sm:col-span-2 flex items-center" x-show="materialType === 'lkpd'">
-                        <p class="text-sm text-slate-600">Tugas menambahkan pengumpulan jawaban siswa dan penilaian guru pada materi ini.</p>
-                    </div>
-                    <div class="sm:col-span-2 flex flex-wrap items-center gap-2 text-xs text-slate-600" x-show="materialType !== 'lkpd'">
-                        <span class="rounded-lg border border-blue-200 bg-white px-2.5 py-1 font-medium text-blue-800" x-show="editorFilled">✓ Editor Word terisi</span>
-                        <span class="rounded-lg border border-blue-200 bg-white px-2.5 py-1 font-medium text-blue-800" x-show="attachmentCount > 0" x-text="`✓ ${attachmentCount} file lampiran`"></span>
-                        <span x-show="!editorFilled && attachmentCount === 0">Pilih metode isi materi di bawah ini (Editor Word, Upload PDF, atau keduanya).</span>
-                    </div>
+                <div class="sm:col-span-3">
+                    <label for="material_type">Jenis</label>
+                    <x-custom-select
+                        name="material_type"
+                        id="material_type"
+                        model-expr="materialType"
+                        :value="old('material_type', $item->material_type ?? 'materi')"
+                        :options="[
+                            ['value' => 'materi', 'label' => 'Materi belajar'],
+                            ['value' => 'lkpd', 'label' => 'Tugas'],
+                        ]"
+                        :searchable="false"
+                    />
                 </div>
-            </div>
-            <div x-show="materialType !== 'lkpd'" class="grid gap-2.5 sm:grid-cols-2">
-                <button type="button" @click="section = 'text'" class="flex items-start gap-3 rounded-xl border p-3.5 text-left transition"
-                    :class="section === 'text' ? 'border-[#1860C3] bg-[#EEF5FF]' : 'border-[#DCE6F5] bg-white hover:border-[#8AB4EA]'">
-                    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg" :class="section === 'text' ? 'bg-[#1860C3] text-white' : 'bg-slate-100 text-slate-600'">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                    </span>
-                    <span class="min-w-0">
-                        <strong class="block text-sm text-[#192957]">Full Editor Materi (ala Word)</strong>
-                        <span class="block text-xs text-slate-600">Tulis banyak subbab, tabel, rumus, kotak catatan & sisip gambar.</span>
-                    </span>
-                </button>
-                <button type="button" @click="section = 'files'" class="flex items-start gap-3 rounded-xl border p-3.5 text-left transition"
-                    :class="section === 'files' ? 'border-[#1860C3] bg-[#EEF5FF]' : 'border-[#DCE6F5] bg-white hover:border-[#8AB4EA]'">
-                    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg" :class="section === 'files' ? 'bg-[#1860C3] text-white' : 'bg-slate-100 text-slate-600'">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3"/></svg>
-                    </span>
-                    <span class="min-w-0">
-                        <strong class="block text-sm text-[#192957]">Upload PDF / Dokumen</strong>
-                        <span class="block text-xs text-slate-600">Unggah modul PDF siap baca dengan pelacakan halaman otomatis.</span>
-                    </span>
-                </button>
+                <div class="sm:col-span-3 flex flex-wrap items-center gap-1.5 pb-1.5 text-xs text-slate-600">
+                    <template x-if="materialType === 'lkpd'">
+                        <span>Pengumpulan jawaban & penilaian guru.</span>
+                    </template>
+                    <template x-if="materialType !== 'lkpd'">
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="rounded-lg border border-blue-200 bg-white px-2.5 py-1 font-medium text-blue-800" x-show="editorFilled">✓ Editor terisi</span>
+                            <span class="rounded-lg border border-blue-200 bg-white px-2.5 py-1 font-medium text-blue-800" x-show="attachmentCount > 0" x-text="`✓ ${attachmentCount} lampiran`"></span>
+                            <span x-show="!editorFilled && attachmentCount === 0" class="text-slate-500">Isi editor atau unggah PDF.</span>
+                        </div>
+                    </template>
+                </div>
             </div>
             <div class="material-tabs" role="group" aria-label="Jenis isi materi">
-                @foreach(['text' => 'Editor Word', 'files' => 'Upload PDF & Lampiran', 'video' => 'Video YouTube', 'cover' => 'Sampul'] as $key => $label)
+                @foreach(['text' => 'Editor Materi', 'files' => 'Upload PDF & Lampiran', 'video' => 'Video YouTube', 'cover' => 'Sampul'] as $key => $label)
                     <button type="button" :class="{ 'is-active': section === '{{ $key }}' }" :aria-pressed="section === '{{ $key }}'" @click="section = '{{ $key }}'">{{ $label }}</button>
                 @endforeach
             </div>
-            <div x-show="section === 'text'" class="space-y-3">
+            <div x-show="section === 'text'" class="space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <label for="body" class="!mb-0" x-text="materialType === 'lkpd' ? 'Catatan tambahan materi (opsional)' : 'Isi materi (Editor ala Word)'">Isi materi</label>
-                    <span class="text-xs text-slate-500">Mendukung banyak subbab dalam 1 materi · aman tanpa perlu upload PDF</span>
+                    <label for="body" class="!mb-0" x-text="materialType === 'lkpd' ? 'Catatan tambahan materi (opsional)' : 'Isi materi'">Isi materi</label>
+                    <span class="text-xs text-slate-500">Mendukung banyak subbab dalam satu materi</span>
                 </div>
                 <x-material-editor name="body" id="body" :value="$initialEditorBody" />
             </div>
