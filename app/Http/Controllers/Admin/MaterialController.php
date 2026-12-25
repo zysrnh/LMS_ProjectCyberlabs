@@ -44,16 +44,26 @@ class MaterialController
         ];
     }
 
-    public function index(Request $request): View
+    private function filteredMaterials(Request $request, bool $onlyAssignments): Builder
     {
         $request->validate(['paket_id' => 'nullable|integer', 'kelas_id' => 'nullable|integer', 'mata_pelajaran_id' => 'nullable|integer', 'q' => 'nullable|string|max:150', 'status' => 'nullable|in:draft,published']);
-        $query = $this->materials()
+
+        return $this->materials()
+            ->when($onlyAssignments,
+                fn (Builder $q) => $q->where('material_type', 'lkpd'),
+                fn (Builder $q) => $q->where(fn (Builder $type) => $type->whereNull('material_type')->orWhere('material_type', '!=', 'lkpd'))
+            )
             ->when($request->integer('paket_id'), fn (Builder $q, int $id) => $q->whereHas('kelas', fn (Builder $class) => $class->where('paket_id', $id)))
             ->when($request->integer('kelas_id'), fn (Builder $q, int $id) => $q->where('kelas_id', $id))
             ->when($request->integer('mata_pelajaran_id'), fn (Builder $q, int $id) => $q->where('mata_pelajaran_id', $id))
             ->when($request->status === 'draft', fn (Builder $q) => $q->whereNull('published_at'))
             ->when($request->status === 'published', fn (Builder $q) => $q->whereNotNull('published_at'))
             ->when($request->filled('q'), fn (Builder $q) => $q->whereAny(['title', 'chapter', 'subchapter'], 'like', '%'.$request->q.'%'));
+    }
+
+    public function index(Request $request): View
+    {
+        $query = $this->filteredMaterials($request, false);
         $progress = MaterialProgress::query()
             ->join('learning_materials as lesson', 'lesson.id', '=', 'material_progress.learning_material_id')
             ->join('users', 'users.id', '=', 'material_progress.user_id')
@@ -65,12 +75,30 @@ class MaterialController
             ->orderBy('kelas_id')->orderBy('mata_pelajaran_id')->orderBy('chapter')->orderBy('subchapter')->orderBy('id')
             ->paginate(12)->withQueryString();
 
-        return view('admin.materi.index', $this->options() + compact('items', 'drafts', 'progress'));
+        return view('admin.materi.index', $this->options() + compact('items', 'drafts', 'progress') + ['isAssignments' => false]);
     }
 
-    public function create(): View
+    public function assignments(Request $request): View
     {
-        return view('admin.materi.form', $this->options() + ['item' => new LearningMaterial]);
+        $query = $this->filteredMaterials($request, true);
+        $submissions = \App\Models\MaterialSubmission::query()
+            ->whereIn('learning_material_id', (clone $query)->select('learning_materials.id'))
+            ->selectRaw('COUNT(*) AS total, COUNT(graded_at) AS graded')
+            ->first();
+        $drafts = (clone $query)->whereNull('published_at')->count();
+        $items = $query->with(['kelas.paket', 'subject'])
+            ->orderBy('kelas_id')->orderBy('mata_pelajaran_id')->orderBy('chapter')->orderBy('subchapter')->orderBy('id')
+            ->paginate(12)->withQueryString();
+
+        return view('admin.materi.index', $this->options() + compact('items', 'drafts', 'submissions') + ['isAssignments' => true]);
+    }
+
+    public function create(Request $request): View
+    {
+        $item = new LearningMaterial;
+        $item->material_type = $request->query('type') === 'lkpd' ? 'lkpd' : 'materi';
+
+        return view('admin.materi.form', $this->options() + ['item' => $item]);
     }
 
     public function edit(int $materi): View

@@ -70,4 +70,48 @@ class MaterialAssignmentTest extends TestCase
             'graded_by' => $admin->id,
         ]);
     }
+
+    public function test_admin_materi_and_penugasan_menus_are_separated(): void
+    {
+        $package = Paket::create(['nama' => 'Paket A', 'is_active' => true]);
+        $class = Kelas::create(['nama' => 'Kelas 1', 'paket_id' => $package->id]);
+        $subject = MataPelajaran::create(['nama' => 'Matematika']);
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        LearningMaterial::create([
+            'kelas_id' => $class->id,
+            'mata_pelajaran_id' => $subject->id,
+            'title' => 'Materi Pecahan',
+            'chapter' => 'Bab 1',
+            'files' => [],
+            'material_type' => 'materi',
+            'published_at' => now(),
+        ]);
+
+        LearningMaterial::create([
+            'kelas_id' => $class->id,
+            'mata_pelajaran_id' => $subject->id,
+            'title' => 'Tugas Pecahan',
+            'chapter' => 'Bab 1',
+            'files' => [],
+            'material_type' => 'lkpd',
+            'assignment_instructions' => 'Kerjakan soal 1-5.',
+            'published_at' => now(),
+        ]);
+
+        $this->actingAs($admin)->get(route('admin.materi.index'))
+            ->assertOk()
+            ->assertSee('Materi Pecahan')
+            ->assertDontSee('Tugas Pecahan')
+            ->assertSee(route('admin.penugasan.index'));
+
+        $this->actingAs($admin)->get(route('admin.penugasan.index'))
+            ->assertOk()
+            ->assertSee('Tugas Pecahan')
+            ->assertDontSee('Materi Pecahan');
+
+        $this->actingAs($admin)->get(route('admin.materi.create', ['type' => 'lkpd']))
+            ->assertOk()
+            ->assertSee('lkpd');
+    }
 }

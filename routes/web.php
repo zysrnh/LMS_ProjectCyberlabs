@@ -127,6 +127,7 @@ Route::middleware(['auth', 'role:superadmin,admin,guru,pengawas'])
             Route::resource('materi', MaterialController::class)->except(['index', 'show']);
         });
         Route::resource('materi', MaterialController::class)->only(['index', 'show']);
+        Route::get('penugasan', [MaterialController::class, 'assignments'])->name('penugasan.index');
         Route::get('materi/{materi}/file/{file}', [MaterialController::class, 'file'])->name('materi.file');
 
         Route::get('/hasil', [HasilUjianController::class, 'index'])->name('hasil.index');

@@ -16,7 +16,7 @@
         $user = auth()->user();
         $sections = [
             __('ui.main') => ['dashboard' => __('ui.dashboard'), 'siswa' => __('ui.students'), 'leaderboard' => __('ui.leaderboard')],
-            __('ui.academic') => ['paket' => __('ui.packages_classes'), 'materi' => __('ui.materials'), 'absensi' => __('ui.attendance'), 'jadwal' => __('ui.schedule_calendar'), 'ujian' => __('ui.exams_questions'), 'hasil' => __('ui.exam_results')],
+            __('ui.academic') => ['paket' => __('ui.packages_classes'), 'materi' => __('ui.materials'), 'penugasan' => __('ui.assignments'), 'absensi' => __('ui.attendance'), 'jadwal' => __('ui.schedule_calendar'), 'ujian' => __('ui.exams_questions'), 'hasil' => __('ui.exam_results')],
         ];
         if ($user->isGuru()) {
             unset($sections[__('ui.academic')]['paket']);

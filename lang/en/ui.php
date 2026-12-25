@@ -220,4 +220,5 @@ return [
     'pwa_ios_title' => 'Install on iPhone / iPad',
     'pwa_ios_steps' => 'Tap the Share button in Safari, then choose "Add to Home Screen".',
     'close' => 'Close',
+    'assignments' => 'Assignments',
 ];

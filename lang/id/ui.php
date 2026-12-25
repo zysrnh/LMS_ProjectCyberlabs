@@ -220,4 +220,5 @@ return [
     'pwa_ios_title' => 'Pasang di iPhone / iPad',
     'pwa_ios_steps' => 'Ketuk tombol Bagikan (Share) di Safari, lalu pilih "Tambah ke Layar Utama" (Add to Home Screen).',
     'close' => 'Tutup',
+    'assignments' => 'Penugasan',
 ];
