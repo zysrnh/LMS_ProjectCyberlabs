@@ -48,8 +48,8 @@
             </div>
             @forelse ($staff as $member)
                 <form method="POST" action="{{ route('admin.staff.update', $member) }}"
-                      class="staff-row" x-data="{ role: @js($member->role), dirty: false }"
-                      @change="dirty = true" data-search="{{ mb_strtolower($member->name.' '.$member->email) }}"
+                      class="staff-row flex-wrap" x-data="{ role: @js($member->role), dirty: false, editing: false }"
+                      @change="dirty = true" @input="dirty = true" data-search="{{ mb_strtolower($member->name.' '.$member->email) }}"
                       x-show="$el.dataset.search.includes(search.trim().toLowerCase())">
                     @csrf
                     @method('PATCH')
@@ -61,7 +61,27 @@
                         </div>
                     </div>
                     @include('admin.staff-options', ['member' => $member])
-                    <button class="staff-save" :disabled="!dirty" aria-label="Simpan akses {{ $member->name }}">Simpan</button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" @click="editing = !editing" :aria-expanded="editing.toString()"
+                                class="min-h-10 rounded-xl border border-[#E5ECF6] bg-white px-3 text-xs font-semibold text-[#1860C3] transition duration-150 hover:bg-blue-50">
+                            <span x-text="editing ? 'Tutup' : 'Edit akun'"></span>
+                        </button>
+                        <button class="staff-save" :disabled="!dirty" aria-label="Simpan akses {{ $member->name }}">Simpan</button>
+                    </div>
+                    <div x-show="editing" x-cloak x-transition.opacity.duration.150ms class="w-full basis-full grid gap-3 rounded-xl border border-[#E5ECF6] bg-[#F7F9FC] p-3.5 text-xs sm:grid-cols-2 lg:grid-cols-4">
+                        <label class="grid gap-1 font-medium text-slate-700">Nama lengkap
+                            <input class="overview-input bg-white" name="name" value="{{ $member->name }}" required maxlength="255">
+                        </label>
+                        <label class="grid gap-1 font-medium text-slate-700">Email
+                            <input class="overview-input bg-white" name="email" type="email" value="{{ $member->email }}" required>
+                        </label>
+                        <label class="grid gap-1 font-medium text-slate-700">Kata sandi baru (opsional)
+                            <input class="overview-input bg-white" name="password" type="password" autocomplete="new-password" minlength="10" placeholder="Min. 10 karakter">
+                        </label>
+                        <label class="grid gap-1 font-medium text-slate-700">Ulangi kata sandi baru
+                            <input class="overview-input bg-white" name="password_confirmation" type="password" autocomplete="new-password" minlength="10" placeholder="Kosongkan jika tetap">
+                        </label>
+                    </div>
                 </form>
             @empty
                 <p class="py-6 text-center text-sm text-slate-500">Belum ada akun staf yang bisa diatur.</p>

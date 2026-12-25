@@ -127,4 +127,33 @@ class StaffAccessTest extends TestCase
         $this->expectException(UniqueConstraintViolationException::class);
         User::factory()->create(['role' => 'superadmin']);
     }
+
+    public function test_admin_can_update_teacher_name_email_and_password(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $teacher = User::factory()->create(['role' => 'guru', 'name' => 'Guru Lama', 'email' => 'lama@lms.test']);
+        $package = Paket::create(['nama' => 'Paket A']);
+
+        $this->actingAs($admin)->patch(route('admin.staff.update', $teacher), [
+            'role' => 'guru',
+            'name' => 'Guru Baru',
+            'email' => 'baru@lms.test',
+            'password' => 'sandibaru1234',
+            'password_confirmation' => 'sandibaru1234',
+            'packages' => [$package->id],
+        ])->assertRedirect();
+
+        $teacher->refresh();
+        $this->assertSame('Guru Baru', $teacher->name);
+        $this->assertSame('baru@lms.test', $teacher->email);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('sandibaru1234', $teacher->password));
+        $this->assertTrue($teacher->paketAjar->contains($package));
+
+        // Admin cannot edit another admin
+        $otherAdmin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->patch(route('admin.staff.update', $otherAdmin), [
+            'role' => 'guru',
+            'name' => 'Hack',
+        ])->assertForbidden();
+    }
 }

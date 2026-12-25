@@ -47,15 +47,30 @@ class StaffController extends Controller
 
     public function update(Request $request, User $staff): RedirectResponse
     {
-        $values = $request->validate($this->accessRules($request->user()));
+        $values = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($staff->id)],
+            'password' => ['nullable', 'string', Password::min(10), 'confirmed'],
+            ...$this->accessRules($request->user()),
+        ]);
         DB::transaction(function () use ($request, $staff, $values): void {
             $target = User::lockForUpdate()->findOrFail($staff->id);
             abort_unless(in_array($target->role, $this->roles($request->user()), true), 403);
-            $target->update(['role' => $values['role']]);
+            $payload = ['role' => $values['role']];
+            if (array_key_exists('name', $values)) {
+                $payload['name'] = $values['name'];
+            }
+            if (array_key_exists('email', $values)) {
+                $payload['email'] = $values['email'];
+            }
+            if (filled($values['password'] ?? null)) {
+                $payload['password'] = $values['password'];
+            }
+            $target->update($payload);
             $target->paketAjar()->sync($target->isGuru() ? ($values['packages'] ?? []) : []);
         });
 
-        return back()->with('status', 'Hak akses diperbarui.');
+        return back()->with('status', 'Data & hak akses staf diperbarui.');
     }
 
     /** @return list<string> */
